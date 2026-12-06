@@ -1,0 +1,314 @@
+{
+ "gold_set_id": "TONBO-STARTER-2026-12-06",
+ "status": "STARTER, pre-package. Values were read from the filings during the build session and cross-checked against the filing text by code. Priyam and Sarim must re-check each value by eye against the cited page before calling this the official gold set; expand to 50-60 fields on 10 Dec.",
+ "issuer": "Tonbo Imaging India Limited",
+ "documents": {
+  "TONBO-RHP": "data/filings/Tonbo_RHP_2026-10-10.pdf",
+  "TONBO-AP": "data/filings/Tonbo_Abridged_Prospectus_2026-10.pdf",
+  "TONBO-ANCHOR": "data/filings/Tonbo_Anchor_Intimation_2026-10-14.pdf",
+  "CRISIL-RR": "data/confidential/Tonbo_CRISIL_Rating_Rationale_2026-08-14.html (licensed, not distributed)"
+ },
+ "match_rule": "A field passes if a record from the named source document has the expected value (numbers: within tolerance_pct; text: exact). Page agreement is reported separately.",
+ "fields": [
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "offer_for_sale_shares",
+   "period": "offer",
+   "expected": "12174046",
+   "unit": "shares",
+   "pdf_page": 1,
+   "printed_page": null,
+   "tolerance_pct": 0,
+   "note": "Cover page table; the same figure is in sentence form on p.139 (printed 134)"
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "face_value",
+   "period": "offer",
+   "expected": "2",
+   "unit": "INR",
+   "pdf_page": 139,
+   "printed_page": "134",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "post_issue_shares",
+   "period": "post-issue",
+   "expected": "57282100",
+   "unit": "shares",
+   "pdf_page": 89,
+   "printed_page": "84",
+   "tolerance_pct": 0,
+   "note": "Pure OFS: shares outstanding unchanged by the Offer"
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "revenue_from_operations",
+   "period": "FY2024",
+   "expected": "4281.89",
+   "unit": "INR_mn",
+   "pdf_page": 94,
+   "printed_page": "89",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "revenue_from_operations",
+   "period": "FY2025",
+   "expected": "4690.80",
+   "unit": "INR_mn",
+   "pdf_page": 94,
+   "printed_page": "89",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "revenue_from_operations",
+   "period": "FY2026",
+   "expected": "3626.48",
+   "unit": "INR_mn",
+   "pdf_page": 94,
+   "printed_page": "89",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "revenue_from_operations",
+   "period": "Q1FY2027",
+   "expected": "360.08",
+   "unit": "INR_mn",
+   "pdf_page": 94,
+   "printed_page": "89",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "total_income",
+   "period": "FY2026",
+   "expected": "3699.39",
+   "unit": "INR_mn",
+   "pdf_page": 94,
+   "printed_page": "89",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "restated_profit",
+   "period": "FY2024",
+   "expected": "685.43",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "restated_profit",
+   "period": "FY2025",
+   "expected": "727.57",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "restated_profit",
+   "period": "FY2026",
+   "expected": "508.80",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "restated_profit",
+   "period": "Q1FY2027",
+   "expected": "-177.37",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0,
+   "note": "Printed as (177.37)"
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "ebitda",
+   "period": "FY2026",
+   "expected": "1046.18",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "ebitda",
+   "period": "Q1FY2027",
+   "expected": "-130.37",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0,
+   "note": "Printed as (130.37)"
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "net_worth",
+   "period": "FY2026",
+   "expected": "5531.59",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "net_worth",
+   "period": "Q1FY2027",
+   "expected": "5385.37",
+   "unit": "INR_mn",
+   "pdf_page": 263,
+   "printed_page": "258",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "eps_diluted",
+   "period": "FY2026",
+   "expected": "8.88",
+   "unit": "INR",
+   "pdf_page": 146,
+   "printed_page": "141",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "nav_per_share",
+   "period": "FY2026",
+   "expected": "96.57",
+   "unit": "INR",
+   "pdf_page": 146,
+   "printed_page": "141",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "ronw_reported",
+   "period": "FY2026",
+   "expected": "9.75",
+   "unit": "%",
+   "pdf_page": 146,
+   "printed_page": "141",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-RHP",
+   "field": "peer_pe_astra_microwave_products_limited",
+   "period": "FY2026",
+   "expected": "83.92",
+   "unit": "x",
+   "pdf_page": 146,
+   "printed_page": "141",
+   "tolerance_pct": 0,
+   "note": "Median of the five listed peers"
+  },
+  {
+   "source_document_id": "TONBO-AP",
+   "field": "total_borrowings",
+   "period": "FY2026",
+   "expected": "1160.64",
+   "unit": "INR_mn",
+   "pdf_page": 7,
+   "printed_page": "7",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-AP",
+   "field": "total_borrowings",
+   "period": "Q1FY2027",
+   "expected": "1297.16",
+   "unit": "INR_mn",
+   "pdf_page": 7,
+   "printed_page": "7",
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-ANCHOR",
+   "field": "issue_price",
+   "period": "offer",
+   "expected": "700.00",
+   "unit": "INR",
+   "pdf_page": 1,
+   "printed_page": null,
+   "tolerance_pct": 0,
+   "note": "Anchor Investor Allocation Price"
+  },
+  {
+   "source_document_id": "TONBO-ANCHOR",
+   "field": "anchor_shares_allotted",
+   "period": "2026-10-14",
+   "expected": "3648013",
+   "unit": "shares",
+   "pdf_page": 4,
+   "printed_page": null,
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-ANCHOR",
+   "field": "anchor_total_amount_inr",
+   "period": "2026-10-14",
+   "expected": "2553609100.00",
+   "unit": "INR",
+   "pdf_page": 4,
+   "printed_page": null,
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-ANCHOR",
+   "field": "anchor_dmf_shares",
+   "period": "2026-10-14",
+   "expected": "2105565",
+   "unit": "shares",
+   "pdf_page": 4,
+   "printed_page": null,
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "TONBO-ANCHOR",
+   "field": "anchor_insurer_shares",
+   "period": "2026-10-14",
+   "expected": "285810",
+   "unit": "shares",
+   "pdf_page": 6,
+   "printed_page": null,
+   "tolerance_pct": 0
+  },
+  {
+   "source_document_id": "CRISIL-RR",
+   "field": "credit_rating",
+   "period": "current",
+   "expected": "BBB+",
+   "unit": "rating",
+   "pdf_page": 1,
+   "printed_page": null,
+   "tolerance_pct": 0,
+   "note": "Licensed source; scored only if the rationale file is present",
+   "requires_licensed_file": true
+  },
+  {
+   "source_document_id": "CRISIL-RR",
+   "field": "rating_outlook",
+   "period": "current",
+   "expected": "Stable",
+   "unit": "outlook",
+   "pdf_page": 1,
+   "printed_page": null,
+   "tolerance_pct": 0,
+   "note": "Licensed source; scored only if the rationale file is present",
+   "requires_licensed_file": true
+  }
+ ]
+}

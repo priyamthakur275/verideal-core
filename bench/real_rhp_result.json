@@ -1,0 +1,21 @@
+{
+  "file": "Tonbo_RHP_2026-10-10.pdf",
+  "sha256": "85e1fde8bb467bb48ef2ef63f771bee0992ab0f916e91a63c911a036ec6533bf",
+  "pages": 554,
+  "text_layer_pages": 551,
+  "ocr_pages": [
+    4,
+    319,
+    448
+  ],
+  "tables": 940,
+  "pages_with_tables": 245,
+  "printed_page_detected": 549,
+  "seconds": {
+    "sha256": 0.012,
+    "parse": 58.1,
+    "rule_extraction": 0.42
+  },
+  "peak_rss_mb": 299.6,
+  "candidates": 47
+}

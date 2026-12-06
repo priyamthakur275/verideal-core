@@ -1,0 +1,28 @@
+{
+  "_instructions": "Copy to data/au/cme_2026-09-30.json, fill every null from AU's CME book (INR million, as strings), set reviewed_by, then run with VERIDEAL_EXPOSURE_FILE pointing at it. Never commit AU's internal numbers to a public repo.",
+  "synthetic": false,
+  "label": "AU-CME-2026-09-30",
+  "source_document": "AU Bank CME summary as on 30-Sep-2026 (internal, redacted package)",
+  "reviewed_by": null,
+  "proposed_investment_inr_mn": null,
+  "acquisition_price_inr": "700",
+  "industry_group": null,
+  "cme_summary_as_on": "2026-09-30",
+  "exposures": {
+    "industry_group_existing_inr_mn": null,
+    "issuer": {
+      "limit_inr_mn": null,
+      "utilised_inr_mn": null
+    },
+    "annual_ipo": {
+      "limit_inr_mn": null,
+      "utilised_inr_mn": null
+    },
+    "cme": {
+      "limit_inr_mn": null,
+      "utilised_inr_mn": null
+    }
+  },
+  "credit_rating": null,
+  "free_float_post_issue_pct": null
+}

@@ -1,0 +1,16 @@
+{
+  "_warning": "SYNTHETIC. Invented for demonstration only. NOT AU Bank data. The real CME summary (as on 30-Sep-2026) and limits come from the redacted internal data package.",
+  "label": "SYNTHETIC-SCENARIO-A",
+  "proposed_investment_inr_mn": "100",
+  "acquisition_price_inr": "700",
+  "industry_group": "Defence electronics",
+  "cme_summary_as_on": "2026-09-30",
+  "exposures": {
+    "industry_group_existing_inr_mn": "450",
+    "issuer": {"limit_inr_mn": "250", "utilised_inr_mn": "0"},
+    "annual_ipo": {"limit_inr_mn": "5000", "utilised_inr_mn": "3800"},
+    "cme": {"limit_inr_mn": "20000", "utilised_inr_mn": "17500"}
+  },
+  "credit_rating": null,
+  "free_float_post_issue_pct": null
+}

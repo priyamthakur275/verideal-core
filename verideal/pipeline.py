@@ -1,0 +1,390 @@
+"""The 7-stage MVP journey (Ingestion -> Public inputs -> Extraction -> Analytics -> Compliance -> Output
+-> Review) as a reviewable Session. Every reviewer action is audited, never mutates source records, and
+invalidates any earlier approval."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from . import anchor as anchor_mod
+from . import rating as rating_mod
+from .audit import AuditLog, Workflow
+from decimal import Decimal
+
+from .calc import fmt, run_metrics
+from .exceptions import detect
+from .extraction import LLMExtractor, RuleExtractor, cross_check, to_records
+from .models import (Confidentiality, ExceptionCategory, ICNoteSection, SourceTier, ValidationStatus, ingest_file,
+                     now_utc)
+from .parsing import parse_pdf
+from .policy import evaluate
+from .store import FactStore, load_reference
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+FILINGS = DATA / "filings"
+REAL_FILINGS = [  # (file, document_id, type, tier, version) - real public Tonbo filings
+    ("Tonbo_RHP_2026-10-10.pdf", "TONBO-RHP", "Red Herring Prospectus", SourceTier.RHP, "2026-10-10"),
+    ("Tonbo_Abridged_Prospectus_2026-10.pdf", "TONBO-AP", "Abridged Prospectus (with RHP)", SourceTier.OFFICIAL_FILING, "2026-10"),
+    ("Tonbo_Anchor_Intimation_2026-10-14.pdf", "TONBO-ANCHOR", "Anchor Intimation Letter to BSE/NSE", SourceTier.ANCHOR_FILING, "2026-10-14"),
+]
+RATING_FILE = DATA / "confidential" / "Tonbo_CRISIL_Rating_Rationale_2026-08-14.html"   # licensed; never redistributed
+
+# (section, [(field, period)], [metrics]) - sections not listed in a template are skipped
+SECTION_CONTENT = {
+    "Executive summary": ([("issuer_name", "n/a")], ["post_issue_market_cap"]),
+    "Company and industry profile": ([("issuer_name", "n/a"), ("promoters", "n/a")], []),
+    "Issue details": ([("offer_for_sale_shares", "offer"), ("issue_price", "offer"), ("lot_size", "offer"),
+                       ("fresh_issue_amount", "offer"), ("book_running_lead_managers", "offer")], ["post_issue_market_cap"]),
+    "Market-making arrangement": ([("market_maker", "offer")], []),
+    "Financial analysis": ([("revenue_from_operations", p) for p in ("FY2024", "FY2025", "FY2026")]
+                           + [("restated_profit", p) for p in ("FY2024", "FY2025", "FY2026")]
+                           + [("net_worth", "FY2026"), ("total_borrowings", "FY2026")],
+                           ["revenue_growth_FY2025", "revenue_growth_FY2026", "pat_margin_FY2026",
+                            "pat_margin_on_total_income_FY2026", "gross_debt_to_net_worth_FY2026"]),
+    "Strengths": ([("net_worth", "FY2026"), ("total_borrowings", "FY2026"), ("anchor_dmf_shares", "2026-10-14")],
+                  ["gross_debt_to_net_worth_FY2026", "pat_margin_on_total_income_FY2026", "anchor_dmf_share_pct"]),
+    "Risks": ([("revenue_from_operations", "Q1FY2027"), ("restated_profit", "Q1FY2027"), ("total_borrowings", "Q1FY2027"),
+               ("tax_proceedings_amount", "as at DRHP"), ("complaints_on_previous_drhp", "as at DRHP")],
+              ["pat_margin_Q1FY2027", "gross_debt_to_net_worth_Q1FY2027", "eps_basic_to_diluted_FY2024"]),
+    "Valuation": ([("issue_price", "offer"), ("eps_diluted", "FY2026"), ("nav_per_share", "FY2026"), ("ronw_reported", "FY2026")],
+                  ["pe_at_issue_price_FY2026_diluted", "peer_median_pe_FY2026", "price_to_book_at_issue_FY2026",
+                   "return_on_net_worth_FY2026", "ronw_on_average_net_worth_FY2026"]),
+    "Anchor assessment": ([("anchor_shares_allotted", "2026-10-14"), ("anchor_allocation_price", "2026-10-14"),
+                           ("anchor_total_amount_inr", "2026-10-14"), ("anchor_dmf_shares", "2026-10-14"),
+                           ("anchor_insurer_shares", "2026-10-14")],
+                          ["anchor_amount_computed", "anchor_share_of_offer_pct", "anchor_reconciliation",
+                           "anchor_top5_allocation_pct", "anchor_dmf_share_pct", "anchor_insurer_share_pct",
+                           "anchor_other_investor_share_pct"]),
+    "Compliance status": ([], []),
+    "Recommendation fields (human decision only)": ([], []),
+}
+NARRATIVE_PLACEHOLDER = ("[AI NARRATIVE] Not yet drafted. The LLM drafts this only from the verified and computed "
+                         "facts above; a reviewer must approve it.")
+
+
+class Session:
+    def __init__(self, template: str = "mainboard", scenario_on: bool = True, reference: bool = True,
+                 filings: bool = True):
+        self.log = AuditLog()
+        self.template = json.loads((DATA / "templates" / f"{template}.json").read_text())
+        # Day 1: point these at AU's transcribed policy and the 30-Sep-2026 CME book without touching code
+        policy_file = Path(os.environ.get("VERIDEAL_POLICY_FILE") or DATA / "policy_theme2.json")
+        exposure_file = Path(os.environ.get("VERIDEAL_EXPOSURE_FILE") or DATA / "synthetic_scenario.json")
+        self.policy = json.loads(policy_file.read_text(encoding="utf-8"))
+        self.scenario = json.loads(exposure_file.read_text(encoding="utf-8")) if scenario_on else None
+        base = json.loads((DATA / "mandatory_fields.json").read_text())["fields"]
+        self.mandatory = base + self.template["extra_mandatory_fields"]
+        self.store = load_reference(DATA / "tonbo_reference.json") if reference else FactStore([], [], now_utc())
+        self.files: dict[str, Path] = {}
+        self.parsed: dict = {}
+        self.resolutions: dict[str, dict] = {}
+        self.narratives: dict[str, str] = {}
+        self.rejected: list = []
+        self.wf = Workflow(self.log)
+        self.anchor = None
+        self.anchor_metrics = []
+        for d in self.store.documents.values():
+            self.log.record("INGEST_DOCUMENT", "system", "SYSTEM", f"{d.type}; tier {int(d.source_tier)}",
+                            after=d.document_id, source_file=d.file_name)
+        self.log.record("LOAD_TEMPLATE", "system", "SYSTEM", self.template["label"], after=self.template["template_id"])
+        if reference and filings:
+            for fname, did, dtype, tier, ver in REAL_FILINGS:
+                if (FILINGS / fname).exists():
+                    self.ingest_pdf(FILINGS / fname, did, dtype, tier, ver, recompute=False)
+            if RATING_FILE.exists():
+                self.ingest_rating(RATING_FILE, "CRISIL-RR", "2026-08-14", recompute=False)
+        self.recompute()
+
+    # ---------------- stages 1-3: ingestion and extraction ----------------
+    def ingest_pdf(self, path, document_id: str, doc_type: str, tier: SourceTier, version_or_date: str,
+                   source_owner: str = "Issuer", confidentiality: Confidentiality = Confidentiality.PUBLIC,
+                   llm_client=None, actor: str = "system", recompute: bool = True) -> dict:
+        path = Path(path)
+        doc_rec = ingest_file(path, document_id, doc_type, version_or_date, source_owner, confidentiality, tier)
+        parsed = parse_pdf(path)
+        self.files[document_id], self.parsed[document_id] = path, parsed
+        self.log.record("INGEST_DOCUMENT", actor, "SYSTEM" if actor == "system" else "MAKER",
+                        f"{doc_type}; tier {int(tier)}; {parsed.page_count} pages; checksum {doc_rec.checksum[:12]}",
+                        after=document_id, source_file=path.name)
+        ocr_pages = [p.pdf_page for p in parsed.pages if p.method == "OCR"]
+        rule = RuleExtractor().extract(parsed)
+        cands = list(rule)
+        if "anchor" in doc_type.lower():
+            self.anchor = anchor_mod.parse_letter(parsed)
+            cands += anchor_mod.candidates(self.anchor)
+        disagreements = []
+        if llm_client is not None:
+            llm = LLMExtractor(llm_client, log=self.log).extract(parsed)
+            disagreements = cross_check(rule, llm)
+            cands += llm
+        recs, rejected = to_records(cands, parsed, document_id, tier, document_id)
+        self.store.add([doc_rec], recs)
+        self.rejected += [(document_id, c, why) for c, why in rejected]
+        self.log.record("EXTRACT_FIELDS", "system", "SYSTEM",
+                        f"{len(recs)} cited fields accepted, {len(rejected)} rejected by citation check; "
+                        f"OCR pages {ocr_pages or 'none'}; extractor disagreements {len(disagreements)}",
+                        after=document_id, source_file=path.name)
+        if recompute:
+            self.recompute()
+        return {"accepted": len(recs), "rejected": [(c.field_name, why) for c, why in rejected],
+                "ocr_pages": ocr_pages, "disagreements": disagreements, "pages": parsed.page_count}
+
+    def ingest_rating(self, path, document_id: str, version_or_date: str, actor: str = "system", recompute: bool = True):
+        """Licensed Rating Rationale: confidential tier, header facts only (rating, outlook, date, facility scope)."""
+        path = Path(path)
+        doc_rec = ingest_file(path, document_id, "Credit Rating Rationale (licensed; header facts only)", version_or_date,
+                              "Credit rating agency", Confidentiality.CONFIDENTIAL, SourceTier.OFFICIAL_FILING)
+        parsed = rating_mod.parse_rationale(path)
+        recs = rating_mod.extract(parsed, document_id, SourceTier.OFFICIAL_FILING)
+        self.parsed[document_id] = parsed          # header text only; no page image is served for this source
+        self.store.add([doc_rec], recs)
+        self.log.record("INGEST_DOCUMENT", actor, "SYSTEM" if actor == "system" else "MAKER",
+                        f"Rating Rationale (confidential, licensed); {len(recs)} header facts kept; prose discarded",
+                        after=document_id, source_file=path.name)
+        if recompute:
+            self.recompute()
+        return {"accepted": len(recs)}
+
+    # ---------------- stages 4-6 ----------------
+    def recompute(self):
+        self.metrics = run_metrics(self.store)
+        if self.anchor and self.anchor.get("allocations"):
+            ofs, _ = self.store.resolve("offer_for_sale_shares", "offer")
+            self.anchor_metrics = anchor_mod.metrics(self.anchor, ofs.value if ofs is not None else None)
+        else:
+            self.anchor_metrics = []
+        self.tests, self.exposure, self.conclusion = evaluate(self.store, {m.metric: m for m in self.metrics},
+                                                              self.policy, self.scenario)
+        if self.template.get("policy_note"):
+            self.conclusion["blocked"] = True
+            self.conclusion["text"] = "AUTOMATED CONCLUSION BLOCKED - human review required"
+            self.conclusion["reasons"].insert(0, self.template["policy_note"])
+        self.exceptions = detect(self.store, self.mandatory, self.metrics + self.exposure + self.anchor_metrics, self.tests,
+                                 self.resolutions)
+        self.sections = self._sections()
+
+    def _fact_line(self, f, p):
+        r, st = self.store.resolve(f, p)
+        if r is None:
+            return f"[EXTRACTED] {f} ({p}): {'UNAVAILABLE' if st == 'MISSING' else 'UNRESOLVED CONFLICT - see exception report'}"
+        return (f"[EXTRACTED] {f} ({p}) = {r.value} {r.unit} [{r.source_file}, {r.page_or_section}; "
+                f"{r.validation_status.value}{'; reviewer-selected' if st == 'SELECTED' else ''}]")
+
+    def _sections(self) -> list[ICNoteSection]:
+        md = {m.metric: m for m in self.metrics + self.anchor_metrics}
+        out = []
+        for name in self.template["ic_sections"]:
+            facts, mets = SECTION_CONTENT.get(name, ([], []))
+            calc = [f"[COMPUTED] {n} = {fmt(md[n].result)} {md[n].unit} ({md[n].formula})" if n in md and md[n].result is not None
+                    else f"[COMPUTED] {n}: UNAVAILABLE ({md[n].exception_status.value if n in md else 'not defined'})" for n in mets]
+            srcs = set()
+            for f, p in facts:
+                r, _ = self.store.resolve(f, p)
+                if r is not None:
+                    srcs.add(f"{r.source_file}, {r.page_or_section}")
+            out.append(ICNoteSection(section_name=name, verified_facts=[self._fact_line(f, p) for f, p in facts],
+                                     calculated_facts=calc, narrative=self.narratives.get(name, NARRATIVE_PLACEHOLDER),
+                                     sources=sorted(srcs)))
+        for s in out:
+            if s.section_name == "Risks":
+                s.calculated_facts = self.risk_insights() + s.calculated_facts
+            if s.section_name == "Compliance status":
+                s.calculated_facts = [f"{t.rule}: {t.status.value} ({t.actual_value or 'n/a'})" for t in self.tests]
+            if s.section_name.startswith("Recommendation"):
+                s.narrative = (f"{self.conclusion['text']}. Decision, amount and approver: TO BE COMPLETED BY "
+                               "AUTHORISED HUMANS. VERIDEAL does not recommend.")
+        return out
+
+    def risk_insights(self) -> list[str]:
+        """Deterministic DCM risk flags from cited facts. Rule-based wording only; no model text, no recommendation."""
+        out = []
+        q_pat, _ = self.store.resolve("restated_profit", "Q1FY2027")
+        q_rev, _ = self.store.resolve("revenue_from_operations", "Q1FY2027")
+        if q_pat is not None and isinstance(q_pat.value, Decimal) and q_pat.value < 0:
+            out.append(f"[COMPUTED] RISK FLAG - interim loss: three months to 30 Jun 2026 restated loss Rs{-q_pat.value} mn"
+                       + (f" on revenue Rs{q_rev.value} mn" if q_rev is not None else "")
+                       + f" ({q_pat.source_file}, {q_pat.page_or_section}). Not annualised; the filings describe H2-weighted "
+                       "revenue. The 3-year profit test uses full years only, so a reviewer must judge this separately.")
+        b26, _ = self.store.resolve("total_borrowings", "FY2026")
+        bq1, _ = self.store.resolve("total_borrowings", "Q1FY2027")
+        if b26 is not None and bq1 is not None and bq1.value > b26.value:
+            out.append(f"[COMPUTED] RISK FLAG - borrowings up {fmt((bq1.value - b26.value) / b26.value * 100)}% in the quarter: "
+                       f"Rs{b26.value} mn (31 Mar 2026) to Rs{bq1.value} mn (30 Jun 2026) ({bq1.source_file}, {bq1.page_or_section}).")
+        md = {m.metric: m for m in self.metrics}
+        pe, med = md.get("pe_at_issue_price_FY2026_diluted"), md.get("peer_median_pe_FY2026")
+        if pe is not None and med is not None and pe.result is not None and med.result is not None:
+            out.append(f"[COMPUTED] Valuation context: {fmt(pe.result)}x FY26 diluted P/E at Rs700 vs listed-peer median "
+                       f"{fmt(med.result)}x (RHP peer table); FY26 revenue fell {fmt(-md['revenue_growth_FY2026'].result)}% YoY.")
+        return out
+
+    # ---------------- stage 7: review ----------------
+    def _invalidate_approval(self, actor):
+        if self.wf.approved_by:
+            self.log.record("APPROVAL_INVALIDATED", actor, "SYSTEM", "Data changed after approval; re-approval required")
+            self.wf.approved_by = None
+
+    def verify_field(self, record_id: str, reviewer: str, reason: str):
+        r = self.store.original(record_id)
+        before, after = self.store.apply_overlay(record_id, self.store.effective(record_id).value,
+                                                 ValidationStatus.VERIFIED, reviewer, reason, self.log.version + 1)
+        self.log.record("VERIFY_FIELD", reviewer, "CHECKER", reason, before=f"{before.value} {before.validation_status.value}",
+                        after=f"{after.value} {after.validation_status.value}", source_file=r.source_file,
+                        page_or_section=r.page_or_section)
+        self._invalidate_approval(reviewer)
+        self.recompute()
+
+    def correct_field(self, record_id: str, value, reviewer: str, reason: str):
+        r = self.store.original(record_id)
+        before, after = self.store.apply_overlay(record_id, value, ValidationStatus.VERIFIED, reviewer, reason,
+                                                 self.log.version + 1)
+        self.log.record("CORRECT_FIELD", reviewer, "CHECKER", reason, before=str(before.value), after=str(after.value),
+                        source_file=r.source_file, page_or_section=r.page_or_section)
+        self._invalidate_approval(reviewer)
+        self.recompute()
+
+    def resolve_conflict(self, exception_id: str, record_id: str, reviewer: str, rationale: str):
+        exc = next((e for e in self.exceptions if e.exception_id == exception_id), None)
+        if exc is None or exc.category != ExceptionCategory.CONFLICTING_VALUE:
+            raise KeyError("no open conflict with that id")
+        if not rationale.strip():
+            raise ValueError("resolution needs a rationale")
+        r = self.store.effective(record_id)
+        if r is None or f"{r.field_name} {r.period}" != exc.subject:
+            raise ValueError("record does not belong to this conflict")
+        self.store.select(r.field_name, r.period, record_id)
+        self.resolutions[exception_id] = {"selected_value": str(r.value), "rationale": rationale,
+                                          "selected_source": f"{r.source_file}, {r.page_or_section}",
+                                          "resolved_by": reviewer, "resolved_at": now_utc()}
+        self.log.record("RESOLVE_CONFLICT", reviewer, "CHECKER", rationale, before=f"{exception_id} open",
+                        after=f"{r.field_name} {r.period} = {r.value} ({record_id})", source_file=r.source_file,
+                        page_or_section=r.page_or_section)
+        self._invalidate_approval(reviewer)
+        self.recompute()
+
+    def acknowledge_exception(self, exception_id: str, reviewer: str, rationale: str):
+        exc = next((e for e in self.exceptions if e.exception_id == exception_id), None)
+        if exc is None:
+            raise KeyError(exception_id)
+        if exc.category == ExceptionCategory.CONFLICTING_VALUE:
+            raise ValueError("conflicts are resolved by selecting a source record")
+        if not rationale.strip():
+            raise ValueError("needs a rationale")
+        self.resolutions[exception_id] = {"selected_value": "ACKNOWLEDGED", "rationale": rationale,
+                                          "selected_source": "reviewer", "resolved_by": reviewer,
+                                          "resolved_at": now_utc()}
+        self.log.record("ACKNOWLEDGE_EXCEPTION", reviewer, "CHECKER", rationale, after=exception_id)
+        self.recompute()
+
+    def set_narrative(self, section: str, text: str, author: str):
+        if not text.startswith("[AI NARRATIVE]") and not text.startswith("[REVIEWER]"):
+            text = "[AI NARRATIVE] " + text
+        self.narratives[section] = text
+        self.log.record("SET_NARRATIVE", author, "MAKER", f"Narrative for {section}", after=text[:80])
+        self._invalidate_approval(author)
+        self.recompute()
+
+    def draft_narratives(self, llm_client=None, author: str = "llm") -> dict:
+        """[AI NARRATIVE] drafting through verideal.llm_narrator: the model sees only each section's cited records
+        and computed metrics; any number not in them, or any recommendation language, gets the draft rejected,
+        retried once with the violations, then blocked for manual drafting. Every step is audited."""
+        from .llm_narrator import draft_all
+        results = draft_all(self, llm_client, actor=author)
+        self._invalidate_approval(author)
+        self.recompute()
+        return results
+
+    def prepare(self, maker: str):
+        self.wf.prepare(maker)
+
+    def approve(self, checker: str, role: str, reason: str):
+        open_high = [e for e in self.exceptions if e.severity in ("HIGH", "CRITICAL") and not e.resolved]
+        self.wf.approve(checker, role, reason)
+        if open_high:
+            self.log.record("APPROVAL_NOTE", checker, "CHECKER",
+                            f"Approved with {len(open_high)} open HIGH/CRITICAL exceptions acknowledged in note")
+
+    def regenerate(self, out_dir, actor: str = "system") -> dict:
+        from .ic_note import render_docx
+        from .xlsx_export import build
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        self.log.record("REGENERATE_OUTPUTS", actor, "SYSTEM" if actor == "system" else "MAKER",
+                        "IPO Working, IC note, exception report, audit trail", bump_version=True)
+        res = self.as_dict()
+        v = self.log.version
+        paths = {"ipo_working": out / f"VERIDEAL_IPO_Working_v{v}.xlsx", "ic_note": out / f"VERIDEAL_IC_Note_Draft_v{v}.docx",
+                 "exception_report": out / f"VERIDEAL_Exception_Report_v{v}.md", "audit_trail": out / f"VERIDEAL_Audit_Trail_v{v}.csv"}
+        build(res, str(paths["ipo_working"]))
+        render_docx(res, str(paths["ic_note"]))
+        paths["exception_report"].write_text(exception_report_md(res))
+        self.log.export_csv(paths["audit_trail"])
+        return {k: str(p) for k, p in paths.items()}
+
+    def as_dict(self) -> dict:
+        return dict(store=self.store, metrics=self.metrics, exposure=self.exposure, anchor=self.anchor,
+                    anchor_metrics=self.anchor_metrics, risk_insights=self.risk_insights(), tests=self.tests,
+                    conclusion=self.conclusion, exceptions=self.exceptions, sections=self.sections, log=self.log,
+                    workflow=self.wf, policy=self.policy, scenario=self.scenario, template=self.template)
+
+
+DEMO_RESOLUTIONS = [  # (conflict subject, preferred document_id, rationale)
+    ("restated_profit FY2026", "TONBO-RHP", "RHP restated summary shows profit Rs508.80 mn; Inc42's Rs362.6 cr is FY26 "
+                                            "revenue from operations, mislabelled as profit."),
+    ("offer_for_sale_shares offer", "TONBO-RHP", "RHP (10 Oct 2026, tier 1) cover: up to 12,174,046 shares; the Aug 2026 "
+                                                 "DRHP's 18,085,246 was revised down."),
+    ("total_subscription issue close", "SNAP-CHITTORGARH", "Chittorgarh figure carries a close-of-issue timestamp; the "
+                                                           "other has none."),
+]
+
+
+def apply_demo_review(s: Session, reviewer: str = "reviewer_b"):
+    """Scripted reviewer decisions for the demo. Every one is an audited human-role action."""
+    for subject, doc_id, why in DEMO_RESOLUTIONS:
+        exc = next((e for e in s.exceptions if e.subject == subject and e.category == ExceptionCategory.CONFLICTING_VALUE), None)
+        if exc is None:
+            continue
+        field, period = subject.rsplit(" ", 1) if not subject.endswith("issue close") else ("total_subscription", "issue close")
+        cands = [r for r in s.store.candidates(field, period) if r.document_id == doc_id]
+        if not cands:
+            continue
+        best = min(cands, key=lambda r: (int(r.source_tier), -r.confidence))
+        s.resolve_conflict(exc.exception_id, best.record_id, reviewer, why)
+
+
+def exception_report_md(res: dict) -> str:
+    lines = ["# VERIDEAL Exception Report", "",
+             f"As-of: {res['store'].as_of.isoformat()} | Policy: {res['policy']['policy_version']} | "
+             f"Template: {res['template']['label']}", "", f"**{res['conclusion']['text']}**", ""]
+    lines += [f"- {r}" for r in res["conclusion"]["reasons"]] + [""]
+    if res.get("risk_insights"):
+        lines += ["## DCM risk insights (deterministic, from cited filings)", ""] + [f"- {x}" for x in res["risk_insights"]] + [""]
+    lines += ["## Exceptions", ""]
+    lines += ["| ID | Category | Severity | Subject | Message | Required action | Resolution |", "|---|---|---|---|---|---|---|"]
+    for e in res["exceptions"]:
+        reso = f"{e.selected_value} - {e.rationale} ({e.resolved_by})" if e.resolved else "OPEN"
+        lines.append(f"| {e.exception_id} | {e.category.value} | {e.severity} | {e.subject} | {e.message} | "
+                     f"{e.required_action} | {reso} |")
+    lines += ["", "## Policy checks", "", "| Rule | Threshold | Actual | Status | Note |", "|---|---|---|---|---|"]
+    for t in res["tests"]:
+        lines.append(f"| {t.rule} | {t.threshold} | {t.actual_value or 'UNAVAILABLE'} | {t.status.value} | {t.system_note} |")
+    sc = res.get("scenario")
+    if sc and sc.get("synthetic", True):
+        lines += ["", f"Synthetic inputs are labelled {sc.get('label')} and are not AU Bank data."]
+    return "\n".join(lines)
+
+
+def run(scenario_on: bool = True, reviewer_verifies: bool = False, demo_review: bool = False,
+        template: str = "mainboard") -> dict:
+    s = Session(template=template, scenario_on=scenario_on)
+    if demo_review:
+        apply_demo_review(s)
+    if reviewer_verifies:
+        for period in ["FY2024", "FY2025", "FY2026"]:
+            rec, _ = s.store.resolve("restated_profit", period)
+            if rec is not None:
+                s.verify_field(rec.record_id, "reviewer_b", f"Checked against {rec.source_file} {rec.page_or_section}")
+    s.prepare("analyst_a")
+    d = s.as_dict()
+    d["session"] = s
+    return d

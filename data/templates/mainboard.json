@@ -1,0 +1,8 @@
+{
+  "template_id": "MAINBOARD",
+  "label": "Mainboard IPO (NSE / BSE main board)",
+  "exchanges": ["NSE", "BSE"],
+  "extra_mandatory_fields": [],
+  "ic_sections": ["Executive summary", "Company and industry profile", "Issue details", "Financial analysis", "Strengths", "Risks", "Valuation", "Anchor assessment", "Compliance status", "Recommendation fields (human decision only)"],
+  "policy_note": null
+}

@@ -1,0 +1,205 @@
+{
+  "timestamp_utc": "2026-12-06T16:50:00.143460+00:00",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "rhp_file": "Tonbo_RHP_2026-10-10.pdf",
+  "rhp_sha256": "85e1fde8bb467bb48ef2ef63f771bee0992ab0f916e91a63c911a036ec6533bf",
+  "pages_tested": [
+    94,
+    139,
+    263,
+    409
+  ],
+  "total_extracted": 23,
+  "verbatim_verified_accepted_count": 23,
+  "guard_rejected_count": 0,
+  "elapsed_seconds": 6.49,
+  "used_offline_fallback": false,
+  "verified_fields": [
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2026",
+      "value": "3626.48",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2025",
+      "value": "4690.80",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2024",
+      "value": "4281.89",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2026",
+      "value": "508.80",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2025",
+      "value": "727.57",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2024",
+      "value": "685.43",
+      "unit": "INR_mn",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2026",
+      "value": "8.88",
+      "unit": "INR",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2025",
+      "value": "12.70",
+      "unit": "INR",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2024",
+      "value": "13.63",
+      "unit": "INR",
+      "page_or_section": "p.94 (printed 89)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "offer_for_sale_shares",
+      "period": "offer",
+      "value": "12174046",
+      "unit": "shares",
+      "page_or_section": "p.139 (printed 134)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "face_value",
+      "period": "offer",
+      "value": "2",
+      "unit": "INR",
+      "page_or_section": "p.139 (printed 134)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2026",
+      "value": "3626.48",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2025",
+      "value": "4690.80",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "revenue_from_operations",
+      "period": "FY2024",
+      "value": "4281.89",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2026",
+      "value": "508.80",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2025",
+      "value": "727.57",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "restated_profit",
+      "period": "FY2024",
+      "value": "685.43",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "net_worth",
+      "period": "FY2026",
+      "value": "5531.59",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "net_worth",
+      "period": "FY2025",
+      "value": "4901.38",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "net_worth",
+      "period": "FY2024",
+      "value": "2301.30",
+      "unit": "INR_mn",
+      "page_or_section": "p.263 (printed 258)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2026",
+      "value": "8.88",
+      "unit": "INR",
+      "page_or_section": "p.409 (printed 404)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2025",
+      "value": "12.70",
+      "unit": "INR",
+      "page_or_section": "p.409 (printed 404)",
+      "quote_verified": true
+    },
+    {
+      "field_name": "eps_diluted",
+      "period": "FY2024",
+      "value": "13.63",
+      "unit": "INR",
+      "page_or_section": "p.409 (printed 404)",
+      "quote_verified": true
+    }
+  ],
+  "rejected_candidates": []
+}

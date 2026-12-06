@@ -1,0 +1,18 @@
+{
+  "label": "554-page synthetic stress benchmark",
+  "pages_indexed": 554,
+  "file_mb": 0.74,
+  "sha256": "02e7b411a5414b99",
+  "tables_extracted": 554,
+  "printed_page_numbers_matched": 554,
+  "seconds": {
+    "hash": 0.001,
+    "parse_text_and_tables": 22.1,
+    "rule_extraction": 0.09,
+    "reparse_from_cache": 0.01
+  },
+  "pages_per_second": 25.0,
+  "peak_rss_mb": 146.9,
+  "ocr_pages": 0,
+  "note": "Text-layer pages; scanned pages add OCR time (~1-2 s per page at 300 dpi on this machine)."
+}

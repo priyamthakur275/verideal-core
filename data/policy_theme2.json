@@ -1,0 +1,20 @@
+{
+  "policy_version": "PS-THRESHOLDS-v0.1",
+  "policy_source": "AU Bank Theme 2 problem statement, Task 4 (pp.1-2). Thresholds as stated there.",
+  "clause_references_verified": false,
+  "_blocker_note": "The 13-page scanned Investment Policy extract has not been ingested, so clause references are PENDING and the policy version is uncertain. Per Task 4, automated conclusions are blocked until it is ingested and reviewed.",
+  "rules": [
+    {"rule": "R1_CREDIT_RATING", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Rating >= BBB- with Stable outlook", "min_rating": "BBB-", "required_outlook": "Stable"},
+    {"rule": "R2_POST_ISSUE_MCAP", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Post-issue market cap >= Rs2,000 crore", "min_inr_mn": "20000"},
+    {"rule": "R3_PROFITABILITY_3Y", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Profit in each of the preceding 3 financial years", "periods": ["FY2024", "FY2025", "FY2026"]},
+    {"rule": "R4_FREE_FLOAT", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Post-issue free float >= 10%", "min_pct": "10"},
+    {"rule": "R5_BANK_HOLDING", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Bank holding < 1% of post-issue equity", "max_pct_exclusive": "1"},
+    {"rule": "R6_CONCENTRATION", "policy_clause": "PENDING - Investment Policy extract", "threshold": "Industry/group allotment concentration <= Rs50 crore", "max_inr_mn": "500"},
+    {"rule": "R7_STOP_LOSS", "policy_clause": "PENDING - Investment Policy extract", "threshold": "5% stop-loss from acquisition price", "stop_loss_pct": "5", "max_snapshot_age_hours": 24}
+  ],
+  "limits": [
+    {"rule": "L1_ISSUER_LIMIT", "policy_clause": "PENDING - Investment Policy extract", "exposure_key": "issuer"},
+    {"rule": "L2_ANNUAL_IPO_LIMIT", "policy_clause": "PENDING - Investment Policy extract", "exposure_key": "annual_ipo"},
+    {"rule": "L3_CAPITAL_MARKET_EXPOSURE", "policy_clause": "PENDING - Investment Policy extract", "exposure_key": "cme"}
+  ]
+}

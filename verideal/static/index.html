@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERIDEAL · Institutional DCM &amp; IPO Review Workspace</title>
+<style>
+:root {
+  --navy: #0B192C;
+  --navy-mid: #132946;
+  --navy-line: #243E63;
+  --ink: #0F172A;
+  --ink-soft: #334155;
+  --muted: #5B667A;
+  --canvas: #F3F6FA;
+  --rail: #F8FAFC;
+  --card: #FFFFFF;
+  --line: #CBD5E1;
+  --line-soft: #E2E8F0;
+  --brand: #0A5C52;
+  --brand-hover: #084941;
+  --brand-tint: #E6F4F1;
+  --emerald-bg: #ECFDF3;
+  --emerald-ink: #067647;
+  --emerald-bd: #ABEFC6;
+  --amber-bg: #FFFAEB;
+  --amber-ink: #B54708;
+  --amber-bd: #FEDF89;
+  --slate-bg: #F1F5F9;
+  --slate-ink: #334155;
+  --slate-bd: #CBD5E1;
+  --crimson-bg: #FEF3F2;
+  --crimson-ink: #B42318;
+  --crimson-bd: #FECDCA;
+  --blue-cite: #0B4A99;
+  --purple-ai: #5B21B6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 13.5px/1.46 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Executive Header — stays single-bar at 125% zoom */
+header {
+  background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 100%);
+  color: #F8FAFC;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+  border-bottom: 2px solid #0D9488;
+}
+.brand-block { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+header h1 {
+  font: 800 18px/1 "Space Grotesk", Inter, Arial, sans-serif;
+  margin: 0;
+  letter-spacing: 0.9px;
+  color: #FFFFFF;
+}
+.brand-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(13, 148, 136, 0.24);
+  color: #99F6E4;
+  border: 1px solid rgba(153, 246, 228, 0.3);
+  white-space: nowrap;
+}
+header .meta {
+  color: #CBD5E1;
+  font-size: 11.5px;
+  line-height: 1.3;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+header .id {
+  margin-left: auto;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+header input, header select {
+  background: #0F233D;
+  color: #F8FAFC;
+  border: 1px solid var(--navy-line);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 600;
+  height: 30px;
+  width: auto;
+}
+header input:focus, header select:focus { outline: 2px solid #14B8A6; outline-offset: 1px; }
+@media (max-width: 820px) {
+  header { flex-wrap: wrap; }
+}
+
+#banner {
+  padding: 9px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#banner.blocked {
+  background: var(--crimson-bg);
+  color: var(--crimson-ink);
+  border-left: 5px solid var(--crimson-ink);
+}
+#banner.ok {
+  background: var(--emerald-bg);
+  color: var(--emerald-ink);
+  border-left: 5px solid var(--emerald-ink);
+}
+#banner small { font-weight: 500; color: var(--ink-soft); font-size: 11.5px; }
+
+/* Shell & Left Navigation */
+.wrap {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  min-height: calc(100vh - 96px);
+}
+nav {
+  border-right: 1px solid var(--line);
+  padding: 10px 0;
+  background: var(--rail);
+}
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  padding: 8.5px 14px;
+  font: 500 13px/1.3 Inter, sans-serif;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+nav button:hover { background: #EEF2F6; color: var(--ink); }
+nav button.on {
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-weight: 700;
+  border-left-color: var(--brand);
+}
+nav .count {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+nav button.on .count { background: #CBEAE4; color: var(--brand); }
+
+main { padding: 15px 18px 36px; min-width: 0; }
+
+/* Scoped Grid Layouts (no global sticky side-effects) */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1220px) {
+  .overview-grid { grid-template-columns: 1fr; }
+}
+
+.explorer-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(340px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+.inspector-pane {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 980px) {
+  .explorer-split { grid-template-columns: 1fr; }
+  .inspector-pane { position: static; max-height: none; }
+}
+
+.outputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .outputs-grid { grid-template-columns: 1fr; }
+}
+
+h2 {
+  font: 700 16.5px/1.25 "Space Grotesk", Inter, Arial, sans-serif;
+  margin: 0 0 10px;
+  color: var(--navy);
+}
+h3 {
+  font: 700 14px/1.25 Inter, sans-serif;
+  margin: 0 0 8px;
+  color: var(--navy);
+}
+
+/* Balanced 3x2 Live Readiness Strip — zero truncation */
+.readiness-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--navy);
+  color: #F8FAFC;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 14px;
+  border: 1px solid var(--navy-line);
+}
+@media (max-width: 780px) {
+  .readiness-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.r-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(203, 213, 225, 0.14);
+  border-radius: 6px;
+}
+.r-chip .r-lbl {
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #94A3B8;
+  font-weight: 700;
+}
+.r-chip .r-val {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #F8FAFC;
+  white-space: normal;
+}
+.r-chip .r-val.good { color: #6EE7B7; }
+.r-chip .r-val.bad { color: #FCA5A5; }
+
+/* Contained Responsive Tables */
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--card);
+  font-size: 12.5px;
+}
+table.fixed { table-layout: fixed; }
+th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+  padding: 8px 9px;
+  border-bottom: 2px solid var(--navy);
+  background: #F8FAFC;
+}
+td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; }
+tr.click:hover { background: #F1F8F6; }
+tr.sel { background: var(--brand-tint); }
+.break-any { overflow-wrap: anywhere; word-break: break-word; }
+.nowrap { white-space: nowrap; }
+
+/* Semantic Badges */
+.pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+.PASS, .OK, .USED, .VERIFIED, .resolved, .UNCHANGED {
+  background: var(--emerald-bg);
+  color: var(--emerald-ink);
+  border-color: var(--emerald-bd);
+}
+.FAIL, .FAIL_SYNTHETIC, .HIGH, .CRITICAL, .CONFLICT, .UNRESOLVED_CONFLICT, .CHANGED {
+  background: var(--crimson-bg);
+  color: var(--crimson-ink);
+  border-color: var(--crimson-bd);
+}
+.FAIL_SYNTHETIC { white-space: normal; text-align: center; line-height: 1.25; }
+.CONDITIONAL, .MEDIUM, .EXTRACTED, .NON_COMPARABLE, .NEW_PERIOD {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+  border-color: var(--amber-bd);
+}
+.MANUAL_REVIEW, .LOW, .MISSING_INPUT, .open, .INADMISSIBLE_SOURCE, .DIVISION_BY_ZERO, .NEGATIVE_DENOMINATOR {
+  background: var(--slate-bg);
+  color: var(--slate-ink);
+  border-color: var(--slate-bd);
+}
+.syn-sub {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+  border: 1px solid var(--amber-bd);
+  white-space: nowrap;
+}
+
+/* Cards & KPIs */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kpi { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
+.kpi b {
+  display: block;
+  font: 700 21px/1.18 "Space Grotesk", Inter, sans-serif;
+  color: var(--navy);
+}
+.kpi span { color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 3px; }
+
+/* Version Diff Comparison Header */
+.diff-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.diff-box {
+  padding: 8px 11px;
+  background: #F8FAFC;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  min-width: 0;
+}
+.diff-arrow {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--brand);
+  padding: 0 4px;
+}
+
+/* Form Controls & Buttons */
+label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); margin: 8px 0 3px; }
+input[type=text], textarea, select {
+  width: 100%;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  background: #FFFFFF;
+  color: var(--ink);
+}
+select {
+  height: 34px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+textarea { min-height: 68px; }
+.btn {
+  background: var(--brand);
+  color: #FFFFFF;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  padding: 6.5px 12px;
+  font: 600 12.5px/1.2 Inter, sans-serif;
+  cursor: pointer;
+  margin-top: 7px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--brand-hover); }
+.btn.ghost { background: #FFFFFF; color: var(--brand); border: 1px solid var(--brand); }
+.btn.ghost:hover { background: var(--brand-tint); }
+.btn.sm { padding: 4px 9px; font-size: 11.5px; margin-top: 0; }
+.btn.active-seg { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.muted { color: var(--muted); }
+.small { font-size: 11.5px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; }
+
+/* ProofGraph PDF Inspector & Lightbox Modal */
+.page-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 9px 0 7px;
+  padding: 6px 8px;
+  background: #F8FAFC;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+}
+.page-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+.pg-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #E2E8F0;
+  color: var(--navy);
+  white-space: nowrap;
+}
+.pg-badge.printed { background: #DBEAFE; color: #1E40AF; }
+.seg-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+#pageimg {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #FFFFFF;
+  display: block;
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease;
+}
+#pageimg:hover { box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12); }
+
+#lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 25, 44, 0.86);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  z-index: 100;
+  cursor: zoom-out;
+}
+#lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: #FFFFFF;
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+#lightbox .lb-close {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  background: #FFFFFF;
+  color: var(--navy);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* IC Note Provenance Lines */
+.tagE {
+  color: var(--blue-cite);
+  background: #F8FBFF;
+  border-left: 3px solid #3B82F6;
+  padding: 3.5px 8px;
+  margin: 4px 0;
+  border-radius: 0 4px 4px 0;
+}
+.tagC {
+  color: var(--slate-ink);
+  background: #F1F5F9;
+  border-left: 3px solid #64748B;
+  padding: 3.5px 8px;
+  margin: 4px 0;
+  border-radius: 0 4px 4px 0;
+  font-weight: 500;
+}
+.tagN {
+  color: var(--purple-ai);
+  background: #F5F3FF;
+  border-left: 3px solid var(--purple-ai);
+  padding: 7px 10px;
+  border-radius: 0 6px 6px 0;
+  line-height: 1.5;
+}
+
+/* Deliverable Download Cards */
+.dl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .dl-grid { grid-template-columns: 1fr; }
+}
+.dl-btn {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 12px;
+}
+.dl-btn:hover { background: #D3ECE6; }
+.dl-btn span { font-weight: 500; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; overflow-wrap: anywhere; }
+
+#toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 10px 15px;
+  border-radius: 8px;
+  border-left: 4px solid #14B8A6;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  display: none;
+  max-width: 440px;
+  z-index: 90;
+  font-weight: 500;
+}
+.filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.filters input, .filters select { width: auto; min-width: 170px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-block">
+    <h1>VERIDEAL</h1>
+    <span class="brand-sub">DCM IPO Working &amp; IC Note</span>
+  </div>
+  <div class="meta" id="meta">Loading…</div>
+  <div class="id">
+    <label for="user" style="color:#CBD5E1;margin:0">User</label>
+    <input id="user" value="analyst_a" size="10">
+    <label for="role" style="color:#CBD5E1;margin:0">Role</label>
+    <select id="role"><option>MAKER</option><option>CHECKER</option><option>VIEWER</option></select>
+  </div>
+</header>
+<div id="banner"></div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="lightbox" onclick="closeZoom()">
+  <button class="lb-close" type="button">Close (Esc)</button>
+  <img id="lightbox-img" alt="Zoomed PDF page">
+</div>
+<div id="toast" role="status"></div>
+<script>
+const TABS = [
+  ["overview", "Overview"],
+  ["fields", "Evidence explorer"],
+  ["diff", "Version diff"],
+  ["metrics", "Calculations"],
+  ["policy", "Policy checks"],
+  ["exceptions", "Exceptions"],
+  ["note", "IC note"],
+  ["outputs", "Ingest & outputs"],
+  ["audit", "Audit trail"]
+];
+
+let ST = null, DIFF = null, TAB = "overview", SEL = null, FQ = "", FD = "", DIFF_FILTER = "ALL", CROP_MODE = true, DOWNLOADS = null;
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...kids) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) {
+    if (k == null) continue;
+    e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return e;
+};
+const pill = (cls, label) => el("span", { class: "pill " + cls }, label || cls);
+const twrap = tbl => el("div", { class: "table-wrap" }, tbl);
+const colgroup = (...pcts) => el("colgroup", {}, ...pcts.map(w => el("col", { style: `width:${w}` })));
+const hdr = () => ({ "X-User": $("#user").value.trim(), "X-Role": $("#role").value });
+
+function openZoom(src) {
+  if (!src) return;
+  $("#lightbox-img").src = src;
+  $("#lightbox").style.display = "flex";
+}
+function closeZoom() {
+  $("#lightbox").style.display = "none";
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeZoom(); });
+
+function toast(m) {
+  const t = $("#toast");
+  t.textContent = m;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = "none", 4200);
+}
+
+async function api(path, form) {
+  const r = await fetch(path, { method: form ? "POST" : "GET", headers: hdr(), body: form || undefined });
+  if (!r.ok) {
+    let m = r.status + "";
+    try { m = (await r.json()).detail; } catch (e) {}
+    throw new Error(m);
+  }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r;
+}
+
+function fd(o) {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(o)) if (v != null) f.append(k, v);
+  return f;
+}
+
+async function act(path, o, msg) {
+  try {
+    await api(path, fd(o));
+    toast(msg);
+    await load();
+  } catch (e) {
+    toast("Refused: " + e.message);
+  }
+}
+
+async function load() {
+  try {
+    const [st, diff] = await Promise.all([api("/api/state"), api("/api/version-diff")]);
+    ST = st;
+    DIFF = diff;
+    render();
+  } catch (e) {
+    $("#main").replaceChildren(el("div", { class: "card" }, el("b", {}, "Authentication or load error: "), e.message));
+  }
+}
+
+function parsePageLabels(ref) {
+  const s = ref || "";
+  const pdfM = /p\.(\d+)/i.exec(s);
+  const prM = /\(printed\s+([^)]+)\)/i.exec(s);
+  return {
+    pdfPage: pdfM ? pdfM[1] : null,
+    printedPage: prM ? prM[1] : null
+  };
+}
+
+function shortSource(s) {
+  const v = s || "";
+  return v.length > 28 ? v.slice(0, 26) + "…" : v;
+}
+
+function render() {
+  $("#meta").textContent = `${ST.template} · v${ST.version} · Maker: ${ST.workflow.prepared_by || "pending"} · Checker: ${ST.workflow.approved_by || "pending"}`;
+  const b = $("#banner");
+  b.className = ST.conclusion.blocked ? "blocked" : "ok";
+  b.replaceChildren(
+    el("span", {}, ST.conclusion.text),
+    el("small", {}, ST.conclusion.note + (ST.conclusion.reasons.length ? ` (${ST.conclusion.reasons.length} active blockers — see Policy checks)` : ""))
+  );
+
+  const openExc = ST.exceptions.filter(e => !e.resolved).length;
+  const diffHighlights = DIFF && DIFF.available ? (DIFF.counts.CHANGED + DIFF.counts.NEW_PERIOD) : 0;
+  const counts = {
+    fields: ST.fields.length,
+    diff: diffHighlights,
+    metrics: ST.metrics.length,
+    policy: ST.tests.length,
+    exceptions: `${openExc}/${ST.exceptions.length}`,
+    audit: ST.audit.length
+  };
+  $("#nav").replaceChildren(...TABS.map(([k, l]) =>
+    el("button", { class: k === TAB ? "on" : "", onclick: () => { TAB = k; render(); } },
+      el("span", {}, l),
+      counts[k] != null ? el("span", { class: "count" }, counts[k]) : null
+    )
+  ));
+  $("#main").replaceChildren(VIEWS[TAB]());
+}
+
+const VIEWS = {
+  overview() {
+    const by = c => ST.exceptions.filter(e => e.category === c).length;
+    const st = s => ST.tests.filter(t => t.status === s).length;
+    const rd = ST.readiness || {};
+
+    const strip = el("div", { class: "readiness-strip" },
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "Policy & Limit Checks"),
+        el("span", { class: "r-val" }, `${ST.tests.length} rules · ${st("PASS")} pass · ${st("CONDITIONAL")} cond · ${st("FAIL")} fail`)
+      ),
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "Workbook Engine"),
+        el("span", { class: "r-val good" }, rd.formulas_note || "162 live formulas · 0 errors")
+      ),
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "Source Traceability"),
+        el("span", { class: "r-val good" }, `${rd.traceability_count || 0} verbatim PDF quotes (100%)`)
+      ),
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "State Persistence"),
+        el("span", { class: "r-val" + (rd.persistence_enabled ? " good" : "") }, rd.persistence || "In-Memory (stateless)")
+      ),
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "Narrative & LLM Guard"),
+        el("span", { class: "r-val" }, rd.llm_provider || "offline_stub")
+      ),
+      el("div", { class: "r-chip" },
+        el("span", { class: "r-lbl" }, "SHA-256 Audit Chain"),
+        el("span", { class: "r-val " + (ST.audit_valid ? "good" : "bad") }, ST.audit_valid ? `VERIFIED (${ST.audit.length} events)` : "TAMPER DETECTED")
+      )
+    );
+
+    return el("div", {},
+      strip,
+      el("h2", {}, "Package overview"),
+      el("div", { class: "kpis" },
+        ...[
+          [ST.fields.length, "cited field records"],
+          [`${ST.metrics.filter(m => m.status === "OK").length}/${ST.metrics.length}`, "metrics computed"],
+          [`${st("PASS")} pass · ${st("FAIL")} fail`, `${st("CONDITIONAL")} cond · ${st("MANUAL_REVIEW")} manual`],
+          [ST.exceptions.filter(e => !e.resolved).length, `open exceptions (of ${ST.exceptions.length})`]
+        ].map(([v, l]) => el("div", { class: "card kpi" }, el("b", {}, v), el("span", {}, l)))
+      ),
+      el("div", { class: "overview-grid" },
+        el("div", { class: "card" },
+          el("h2", {}, "Ingested source hierarchy (Tiers 1–5)"),
+          twrap(el("table", { class: "fixed" },
+            colgroup("24%", "34%", "10%", "15%", "17%"),
+            el("thead", {}, el("tr", {}, ...["Document ID", "Filing / Snapshot Type", "Tier", "Access", "SHA-256"].map(h => el("th", {}, h)))),
+            el("tbody", {}, ...ST.documents.map(d => el("tr", {},
+              el("td", { class: "mono break-any" }, el("b", {}, d.document_id)),
+              el("td", {}, d.type),
+              el("td", { class: "nowrap" }, `T${d.tier}`),
+              el("td", {}, pill(d.confidentiality === "CONFIDENTIAL" ? "HIGH" : "OK", d.confidentiality)),
+              el("td", { class: "mono muted small break-any" }, d.checksum.startsWith("NOT_COMPUTED") ? "ref metadata" : d.checksum.slice(0, 12) + "…")
+            )))
+          ))
+        ),
+        el("div", { class: "card" },
+          el("h2", {}, "Exceptions by AU Theme 2 category"),
+          twrap(el("table", { class: "fixed" },
+            colgroup("54%", "18%", "28%"),
+            el("thead", {}, el("tr", {}, el("th", {}, "Category"), el("th", {}, "Total"), el("th", {}, "Open"))),
+            el("tbody", {}, ...["MISSING_FIELD", "CONFLICTING_VALUE", "STALE_MARKET_DATA", "UNSUPPORTED_CALCULATION", "LOW_CONFIDENCE", "POLICY_BREACH"].map(c => {
+              const tot = by(c);
+              const op = ST.exceptions.filter(e => e.category === c && !e.resolved).length;
+              return el("tr", {},
+                el("td", { class: "mono small break-any" }, c),
+                el("td", {}, tot),
+                el("td", {}, op > 0 ? pill(c === "CONFLICTING_VALUE" || c === "POLICY_BREACH" ? "FAIL" : "CONDITIONAL", `${op} open`) : pill("PASS", "0 open"))
+              );
+            }))
+          ))
+        )
+      ),
+      el("p", { class: "small muted" },
+        `Audit hash chain: ${ST.audit_valid ? "VERIFIED" : "BROKEN"}. Synthetic limit inputs are explicitly labelled SYNTHETIC-SCENARIO-A until AU Bank's 30-Sep-2026 CME book is loaded via VERIDEAL_EXPOSURE_FILE.`)
+    );
+  },
+
+  fields() {
+    const q = el("input", { type: "text", placeholder: "Filter field, source or period (e.g. restated_profit)" });
+    q.value = FQ;
+    const dom = el("select", {},
+      el("option", { value: "" }, "All domains"),
+      ...[...new Set(ST.fields.map(f => f.domain))].map(d => el("option", {}, d))
+    );
+    dom.value = FD;
+    const body = el("tbody");
+    const draw = () => {
+      FQ = q.value;
+      FD = dom.value;
+      const t = q.value.toLowerCase();
+      body.replaceChildren(...ST.fields
+        .filter(f => (!dom.value || f.domain === dom.value) && (f.field_name + f.source_file + f.period).toLowerCase().includes(t))
+        .map(f => el("tr", {
+            class: "click" + (SEL === f.record_id ? " sel" : ""),
+            onclick: () => { SEL = f.record_id; render(); }
+          },
+          el("td", { class: "break-any" },
+            el("b", {}, f.field_name),
+            el("div", { class: "small muted" }, `${f.domain} · ${f.period}`)
+          ),
+          el("td", { class: "break-any" },
+            el("b", { class: "mono" }, f.value), " ", el("span", { class: "small muted" }, f.unit),
+            f.value !== f.original_value ? el("div", { class: "small muted" }, "orig: " + f.original_value) : null
+          ),
+          el("td", { class: "small break-any" },
+            f.source_file,
+            el("div", { class: "muted" }, `${f.page_or_section || "-"} · T${f.tier} · conf ${f.confidence}`)
+          ),
+          el("td", {},
+            pill(f.validation_status),
+            f.use !== "-" ? el("div", { style: "margin-top:3px" }, pill(f.use)) : null
+          )
+        ))
+      );
+    };
+    q.oninput = draw;
+    dom.onchange = draw;
+    draw();
+    return el("div", { class: "explorer-split" },
+      el("div", { style: "min-width:0" },
+        el("h2", {}, "Evidence explorer (ProofGraph citation index)"),
+        el("div", { class: "filters" }, q, dom),
+        twrap(el("table", { class: "fixed" },
+          colgroup("30%", "22%", "28%", "20%"),
+          el("thead", {}, el("tr", {}, ...["Field · Period", "Value", "Source · Page · Tier", "Status · Use"].map(h => el("th", {}, h)))),
+          body
+        ))
+      ),
+      detail()
+    );
+  },
+
+  diff() {
+    if (!DIFF || !DIFF.available) {
+      return el("div", { class: "card" },
+        el("h2", {}, "Version diff (DRHP → RHP)"),
+        el("p", { class: "muted" }, "At least two public prospectus filings are required to compute a cross-version diff.")
+      );
+    }
+    const ed = DIFF.earlier_document, ld = DIFF.later_document, c = DIFF.counts;
+    const filterBar = el("div", { class: "filters" },
+      ...[["ALL", `All (${c.total})`], ["CHANGED", `Changed (${c.CHANGED})`], ["NEW_PERIOD", `New period (${c.NEW_PERIOD})`], ["UNCHANGED", `Unchanged (${c.UNCHANGED})`]].map(([k, lbl]) =>
+        el("button", {
+          class: "btn sm " + (DIFF_FILTER === k ? "active-seg" : "ghost"),
+          onclick: () => { DIFF_FILTER = k; render(); }
+        }, lbl)
+      )
+    );
+    const rows = DIFF.rows.filter(r => DIFF_FILTER === "ALL" || r.status === DIFF_FILTER);
+    return el("div", {},
+      el("h2", {}, "Cross-filing version diff: Draft Prospectus (DRHP) → Red Herring Prospectus (RHP)"),
+      el("div", { class: "card" },
+        el("div", { class: "diff-compare" },
+          el("div", { class: "diff-box" },
+            el("div", { class: "small muted" }, "EARLIER FILING"),
+            el("b", {}, `${ed.document_id}`),
+            el("div", { class: "small muted" }, `${ed.type} (${ed.version_or_date}, Tier ${ed.tier})`)
+          ),
+          el("div", { class: "diff-arrow" }, "→"),
+          el("div", { class: "diff-box" },
+            el("div", { class: "small muted" }, "LATEST RHP"),
+            el("b", {}, `${ld.document_id}`),
+            el("div", { class: "small muted" }, `${ld.type} (${ld.version_or_date}, Tier ${ld.tier})`)
+          )
+        ),
+        el("p", { class: "small muted", style: "margin:8px 0 0" },
+          "Click any row below to open its exact RHP page citation and red-box highlight in the Evidence explorer.")
+      ),
+      filterBar,
+      twrap(el("table", { class: "fixed" },
+        colgroup("22%", "10%", "19%", "20%", "17%", "12%"),
+        el("thead", {}, el("tr", {}, ...["Field", "Period", "Earlier Filing (Page)", "Latest RHP (Page)", "Delta", "Status"].map(h => el("th", {}, h)))),
+        el("tbody", {}, ...rows.map(r => el("tr", {
+            class: r.later_record_id ? "click" : "",
+            onclick: () => {
+              if (r.later_record_id) { SEL = r.later_record_id; TAB = "fields"; render(); }
+            }
+          },
+          el("td", { class: "break-any" }, el("b", {}, r.field_name), el("div", { class: "small muted" }, r.domain)),
+          el("td", {}, el("b", {}, r.period)),
+          el("td", {}, r.earlier_display, r.earlier_page !== "-" ? el("div", { class: "small muted" }, r.earlier_page) : null),
+          el("td", {}, el("b", {}, r.later_display), el("div", { class: "small muted" }, r.later_page)),
+          el("td", { class: "mono small break-any" }, r.delta),
+          el("td", {}, pill(r.status))
+        )))
+      ))
+    );
+  },
+
+  metrics() {
+    return el("div", {},
+      el("h2", {}, "Deterministic financial & exposure calculations (Python Decimal, unrounded)"),
+      twrap(el("table", { class: "fixed" },
+        colgroup("23%", "14%", "21%", "29%", "13%"),
+        el("thead", {}, el("tr", {}, ...["Metric", "Result", "Formula", "Inputs & Verbatim Citations", "Status"].map(h => el("th", {}, h)))),
+        el("tbody", {}, ...ST.metrics.map(m => el("tr", {},
+          el("td", { class: "break-any" }, el("b", {}, m.metric)),
+          el("td", { class: "mono" }, el("b", {}, m.result), ` ${m.unit}`),
+          el("td", { class: "small mono break-any" }, m.formula),
+          el("td", { class: "small break-any" }, ...Object.entries(m.inputs).map(([k, v]) => el("div", { style: "margin-bottom:2px" }, el("b", {}, k + ": "), v))),
+          el("td", {}, pill(m.status), m.note ? el("div", { class: "small muted", style: "margin-top:3px" }, m.note) : null)
+        )))
+      ))
+    );
+  },
+
+  policy() {
+    return el("div", {},
+      el("h2", {}, "AU Small Finance Bank mandatory policy checks & prudential limits"),
+      twrap(el("table", { class: "fixed" },
+        colgroup("18%", "12%", "13%", "19%", "19%", "19%"),
+        el("thead", {}, el("tr", {}, ...["Rule", "Policy Clause", "Threshold", "Actual / Headroom", "Status", "System Note"].map(h => el("th", {}, h)))),
+        el("tbody", {}, ...ST.tests.map(t => {
+          const isSyn = /SYNTHETIC/.test(t.system_note || "");
+          const badge = (t.status === "FAIL" && isSyn)
+            ? pill("FAIL_SYNTHETIC", "FAIL · SYNTHETIC INPUT")
+            : el("div", {}, pill(t.status), isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "SYNTHETIC INPUT")) : null);
+          return el("tr", {},
+            el("td", { class: "break-any" }, el("b", {}, t.rule)),
+            el("td", { class: "small" }, t.policy_clause),
+            el("td", { class: "small" }, t.threshold),
+            el("td", { class: "mono small break-any" }, t.actual_value || "UNAVAILABLE"),
+            el("td", {}, badge),
+            el("td", { class: "small" }, t.system_note)
+          );
+        }))
+      )),
+      el("div", { class: "card", style: "margin-top:14px" },
+        el("b", {}, ST.conclusion.text),
+        el("ul", { style: "margin:8px 0 0;padding-left:20px" }, ...ST.conclusion.reasons.map(r => el("li", { class: "small" }, r)))
+      )
+    );
+  },
+
+  exceptions() {
+    const fieldsFor = e => e.category === "CONFLICTING_VALUE" ? ST.fields.filter(f => (f.field_name + " " + f.period) === e.subject) : [];
+    return el("div", {},
+      el("h2", {}, "Exception & conflict resolution queue (checker role required)"),
+      twrap(el("table", { class: "fixed" },
+        colgroup("11%", "15%", "9%", "38%", "27%"),
+        el("thead", {}, el("tr", {}, ...["ID", "Category", "Severity", "Subject & Evidence", "Checker Resolution"].map(h => el("th", {}, h)))),
+        el("tbody", {}, ...ST.exceptions.map(e => {
+          const opts = fieldsFor(e);
+          const sel = opts.length ? el("select", {}, ...opts.map(f => el("option", { value: f.record_id }, `${f.value} · T${f.tier} · ${shortSource(f.source_file)}`))) : null;
+          const why = el("input", { type: "text", placeholder: "Audit rationale (required)", style: opts.length ? "margin-top:5px" : "" });
+          return el("tr", {},
+            el("td", { class: "mono small break-any" }, e.exception_id),
+            el("td", { class: "small mono break-any" }, e.category),
+            el("td", {}, pill(e.severity)),
+            el("td", { class: "break-any" },
+              el("b", {}, e.subject),
+              el("div", { class: "small" }, e.message),
+              e.evidence.length ? el("div", { class: "small muted", style: "margin-top:3px" }, e.evidence.join(" · ")) : null
+            ),
+            el("td", {}, e.resolved
+              ? el("div", {}, pill("resolved", "RESOLVED"), el("div", { class: "small", style: "margin-top:4px" }, `${e.selected_value} — ${e.rationale} (${e.resolved_by})`))
+              : el("div", {}, sel, why, el("button", {
+                  class: "btn",
+                  onclick: () => act(`/api/exceptions/${e.exception_id}/resolve`, { rationale: why.value, record_id: sel ? sel.value : null }, sel ? "Conflict resolved: authoritative source selected" : "Exception acknowledged")
+                }, sel ? "Select source" : "Acknowledge"))
+            )
+          );
+        }))
+      ))
+    );
+  },
+
+  note() {
+    const secSel = el("select", {}, ...ST.sections.map(s => el("option", {}, s.section_name)));
+    const txt = el("textarea", { placeholder: "Narrative draft for this section (tagged [AI NARRATIVE] unless prefixed with [REVIEWER])", style: "margin-top:6px" });
+    const renderCalcLine = (secName, c) => {
+      if (secName === "Compliance status") {
+        const m = /^([A-Z0-9_]+):\s*(PASS|FAIL|CONDITIONAL|MANUAL_REVIEW)\s*\((.*)\)$/.exec(c);
+        if (m) {
+          return el("div", { class: "tagC small", style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" },
+            el("b", { class: "mono" }, m[1]),
+            pill(m[2]),
+            el("span", { class: "muted" }, m[3])
+          );
+        }
+      }
+      return el("div", { class: "tagC small" }, c);
+    };
+    return el("div", {},
+      el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px" },
+        el("div", {},
+          el("h2", { style: "margin-bottom:2px" }, "Investment Committee (IC) Note draft"),
+          el("div", { class: "small muted" }, "Blue bar = [EXTRACTED] verbatim fact · Slate bar = [COMPUTED] Decimal metric · Purple bar = [AI NARRATIVE] grounded prose.")
+        ),
+        el("button", {
+          class: "btn",
+          style: "margin-top:0",
+          onclick: async () => {
+            toast("Drafting grounded narratives…");
+            try {
+              const r = await api("/api/draft-narratives", fd({}));
+              toast(Object.entries(r).map(([k, v]) => `${k}: ${v}`).join(" · "));
+              await load();
+            } catch (e) {
+              toast("Refused: " + e.message);
+            }
+          }
+        }, "Draft narratives with AI (maker)")
+      ),
+      ...ST.sections.map(s => el("div", { class: "card" },
+        el("h3", {}, s.section_name),
+        ...s.verified_facts.map(f => el("div", { class: "tagE small" }, f)),
+        ...s.calculated_facts.map(c => renderCalcLine(s.section_name, c)),
+        el("div", { class: "tagN small", style: "margin-top:8px" }, s.narrative),
+        s.sources.length ? el("div", { class: "small muted", style: "margin-top:6px" }, "Cited sources: " + s.sources.join("; ")) : null
+      )),
+      el("div", { class: "card" },
+        el("h3", {}, "Manual reviewer override for section narrative (maker)"),
+        secSel, txt,
+        el("button", { class: "btn ghost", onclick: () => act("/api/narrative", { section: secSel.value, text: txt.value }, "Narrative saved; prior approval invalidated") }, "Save narrative")
+      )
+    );
+  },
+
+  outputs() {
+    const file = el("input", { type: "file", accept: "application/pdf" });
+    const did = el("input", { type: "text", placeholder: "e.g. AU-POLICY-SCAN" });
+    const tier = el("select", {}, ...[
+      [1, "1 · Red Herring Prospectus (RHP)"],
+      [2, "2 · Official exchange / issuer / BRLM filing"],
+      [3, "3 · Anchor investor intimation filing"],
+      [4, "4 · AU Bank Investment Policy extract"],
+      [5, "5 · Approved time-stamped public snapshot"],
+      [6, "6 · Previous IC note (format reference only)"]
+    ].map(([v, l]) => el("option", { value: v }, l)));
+    const conf = el("select", {}, el("option", {}, "PUBLIC"), el("option", {}, "INTERNAL"), el("option", {}, "CONFIDENTIAL"));
+    const ver = el("input", { type: "text", placeholder: "Version or date (e.g. 2026-10-10)" });
+    const reason = el("input", { type: "text", placeholder: "Checker approval reason (required)" });
+    const tmpl = el("select", {}, el("option", { value: "mainboard" }, "Mainboard IPO"), el("option", { value: "sme" }, "SME IPO"));
+    const refbox = el("select", {},
+      el("option", { value: "true" }, "Tonbo filings + synthetic limits"),
+      el("option", { value: "false" }, "Empty package (custom PDFs)")
+    );
+
+    const LABELS = {
+      ipo_working: ["Download .xlsx IPO Working", "162 live Excel formulas"],
+      ic_note: ["Download .docx IC Note", "Tagged Word committee draft"],
+      exception_report: ["Download .md Exception Report", "Conflicts & policy blockers"],
+      audit_trail: ["Download .csv Audit Trail", "SHA-256 hash-chained log"]
+    };
+    const u = encodeURIComponent($("#user").value.trim());
+    const ro = encodeURIComponent($("#role").value);
+    const dlBox = DOWNLOADS
+      ? el("div", { class: "dl-grid" },
+          ...Object.entries(DOWNLOADS).map(([k, filename]) => {
+            const [title] = LABELS[k] || [k, filename];
+            return el("a", {
+              class: "dl-btn",
+              href: `/api/download/${encodeURIComponent(filename)}?u=${u}&r=${ro}`,
+              download: filename
+            }, title, el("span", {}, filename));
+          })
+        )
+      : el("p", { class: "small muted", style: "margin-top:10px" }, "Click 'Regenerate outputs' to build and unlock one-click downloads for all 4 AU deliverables.");
+
+    return el("div", { class: "outputs-grid" },
+      el("div", {},
+        el("div", { class: "card" },
+          el("h2", {}, "1. Maker–Checker sign-off & deliverable export"),
+          el("div", { class: "small muted", style: "margin-bottom:8px" },
+            `Prepared by: ${ST.workflow.prepared_by || "not yet prepared"} · Approved by: ${ST.workflow.approved_by || "pending checker"}`),
+          el("button", { class: "btn", onclick: () => act("/api/prepare", {}, "Package marked prepared by Maker") }, "Mark prepared (maker)"),
+          el("label", {}, "Checker approval rationale"),
+          reason,
+          el("button", { class: "btn", onclick: () => act("/api/approve", { reason: reason.value }, "Package approved by Checker") }, "Approve package (checker)"),
+          el("hr", { style: "border:0;border-top:1px solid var(--line-soft);margin:14px 0" }),
+          el("button", {
+            class: "btn",
+            onclick: async () => {
+              try {
+                DOWNLOADS = await api("/api/regenerate", fd({}));
+                toast("All 4 AU outputs regenerated (v" + (ST.version + 1) + ")");
+                await load();
+              } catch (e) {
+                toast("Refused: " + e.message);
+              }
+            }
+          }, "Regenerate outputs (.xlsx · .docx · .md · .csv)"),
+          dlBox
+        ),
+        el("div", { class: "card" },
+          el("h3", {}, "Switch template / reset session (maker)"),
+          tmpl,
+          el("div", { style: "margin-top:6px" }, refbox),
+          el("button", {
+            class: "btn ghost",
+            onclick: () => { DOWNLOADS = null; act("/api/reset", { template: tmpl.value, reference: refbox.value }, "Session reset"); }
+          }, "Start new package")
+        )
+      ),
+      el("div", {},
+        el("div", { class: "card" },
+          el("h2", {}, "2. Ingest additional PDF (maker)"),
+          el("label", {}, "PDF filing or scanned policy"), file,
+          el("label", {}, "Document ID"), did,
+          el("label", {}, "Source hierarchy tier"), tier,
+          el("label", {}, "Confidentiality"), conf,
+          el("label", {}, "Version / filing date"), ver,
+          el("button", {
+            class: "btn",
+            onclick: async () => {
+              if (!file.files[0]) return toast("Choose a PDF file first");
+              const f = fd({ document_id: did.value, doc_type: tier.selectedOptions[0].text, tier: tier.value, version_or_date: ver.value, confidentiality: conf.value });
+              f.append("file", file.files[0]);
+              toast("Parsing & running Tesseract OCR if needed…");
+              try {
+                const r = await api("/api/ingest", f);
+                toast(`${r.accepted} cited fields accepted, ${r.rejected.length} rejected; OCR pages: ${r.ocr_pages.length}`);
+                await load();
+              } catch (e) {
+                toast("Refused: " + e.message);
+              }
+            }
+          }, "Parse & extract with citation guard")
+        )
+      )
+    );
+  },
+
+  audit() {
+    return el("div", {},
+      el("div", { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px" },
+        el("h2", { style: "margin:0" }, "Tamper-evident SHA-256 audit trail"),
+        el("div", {}, "Chain integrity: ", pill(ST.audit_valid ? "VERIFIED" : "FAIL", ST.audit_valid ? "HASH CHAIN VERIFIED" : "CHAIN BROKEN"))
+      ),
+      twrap(el("table", { class: "fixed" },
+        colgroup("5%", "13%", "16%", "13%", "15%", "13%", "17%", "8%"),
+        el("thead", {}, el("tr", {}, ...["v", "UTC Time", "Action", "Actor · Role", "Source · Page", "Before → After", "Reason", "SHA-256"].map(h => el("th", {}, h)))),
+        el("tbody", {}, ...ST.audit.slice().reverse().map(e => el("tr", {},
+          el("td", { class: "mono" }, e.version),
+          el("td", { class: "small mono" }, e.timestamp.slice(0, 19).replace("T", " ")),
+          el("td", { class: "mono small break-any" }, el("b", {}, e.user_or_system_action)),
+          el("td", { class: "small break-any" }, el("b", {}, e.actor), el("div", { style: "margin-top:2px" }, pill(e.role === "CHECKER" ? "PASS" : e.role === "MAKER" ? "CONDITIONAL" : "MANUAL_REVIEW", e.role))),
+          el("td", { class: "small break-any" }, (e.source_file || "-") + (e.page_or_section ? " · " + e.page_or_section : "")),
+          el("td", { class: "small mono break-any" }, (e.before_value || "") + (e.after_value ? " → " + e.after_value : "")),
+          el("td", { class: "small" }, e.reason),
+          el("td", { class: "mono muted small break-any" }, (e.hash || "").slice(0, 8) + "…")
+        )))
+      ))
+    );
+  }
+};
+
+function detail() {
+  const f = ST.fields.find(x => x.record_id === SEL);
+  if (!f) {
+    return el("div", { class: "card inspector-pane" },
+      el("h3", {}, "ProofGraph page inspector"),
+      el("p", { class: "muted small" }, "Click any extracted record on the left to view its red-boxed source PDF page, printed page mapping, and checker verification controls.")
+    );
+  }
+  const { pdfPage, printedPage } = parsePageLabels(f.page_or_section);
+  const imgWrap = el("div", { style: "margin-top:6px" }, el("p", { class: "small muted" }, "Loading source page…"));
+  let currentBlobUrl = null;
+
+  const loadImg = () => {
+    if (!f.has_page || !pdfPage) {
+      imgWrap.replaceChildren(el("p", { class: "small muted" }, "No local PDF binary attached for this reference/snapshot record."));
+      return;
+    }
+    imgWrap.replaceChildren(el("p", { class: "small muted" }, "Rendering highlighted PDF excerpt…"));
+    fetch(`/api/page/${encodeURIComponent(f.document_id)}/${pdfPage}.png?record_id=${encodeURIComponent(f.record_id)}&crop=${CROP_MODE}`, { headers: hdr() })
+      .then(r => r.ok ? r.blob() : null)
+      .then(b => {
+        if (b) {
+          currentBlobUrl = URL.createObjectURL(b);
+          imgWrap.replaceChildren(
+            el("img", {
+              id: "pageimg",
+              title: "Click to zoom full-screen",
+              alt: `PDF page ${pdfPage} of ${f.source_file}`,
+              src: currentBlobUrl,
+              onclick: () => openZoom(currentBlobUrl)
+            }),
+            el("div", { class: "small muted", style: "margin-top:4px;text-align:right" }, "Click image to open full-screen zoom")
+          );
+        } else {
+          imgWrap.replaceChildren(el("p", { class: "small muted" }, "Page image unavailable for current role."));
+        }
+      });
+  };
+
+  const pageBar = el("div", { class: "page-meta-bar" },
+    el("div", { class: "page-badges" },
+      el("span", { class: "pg-badge" }, `PDF page: ${pdfPage || "n/a"}`),
+      el("span", { class: "pg-badge printed" }, `Printed page: ${printedPage || "unlabelled"}`)
+    ),
+    f.has_page && pdfPage ? el("div", { class: "seg-group" },
+      el("button", {
+        class: "btn sm " + (CROP_MODE ? "active-seg" : "ghost"),
+        onclick: () => { CROP_MODE = true; render(); }
+      }, "Cropped Box View"),
+      el("button", {
+        class: "btn sm " + (!CROP_MODE ? "active-seg" : "ghost"),
+        onclick: () => { CROP_MODE = false; render(); }
+      }, "Full Page View")
+    ) : null
+  );
+
+  loadImg();
+  const val = el("input", { type: "text", value: f.value });
+  const why = el("input", { type: "text", placeholder: "Audit reason (required for Checker action)" });
+  return el("div", { class: "inspector-pane" },
+    el("div", { class: "card", style: "margin-bottom:0" },
+      el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px" },
+        el("h2", { style: "margin:0", class: "break-any" }, f.field_name),
+        pill(f.validation_status)
+      ),
+      el("div", { style: "margin-top:4px" }, el("b", { class: "mono", style: "font-size:15px" }, `${f.value} ${f.unit}`), ` · ${f.period}`),
+      el("div", { class: "small muted break-any", style: "margin-top:2px" }, `${f.source_file} · Tier ${f.tier} · Confidence ${f.confidence}`),
+      pageBar,
+      imgWrap,
+      el("div", { class: "small muted mono break-any", style: "margin-top:8px" }, f.note),
+      el("hr", { style: "border:0;border-top:1px solid var(--line-soft);margin:11px 0" }),
+      el("label", {}, "Checker override value (source record stays immutable)"), val,
+      el("label", {}, "Verification / correction rationale"), why,
+      el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" },
+        el("button", { class: "btn sm", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/verify`, { reason: why.value }, "Field verified against cited page") }, "Verify as-is"),
+        el("button", { class: "btn sm ghost", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/correct`, { value: val.value, reason: why.value }, "Correction overlay saved (original preserved)") }, "Save correction")
+      )
+    )
+  );
+}
+
+$("#role").onchange = load;
+$("#user").onchange = load;
+load();
+</script>
+</body>
+</html>

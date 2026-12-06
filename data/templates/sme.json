@@ -1,0 +1,11 @@
+{
+  "template_id": "SME",
+  "label": "SME IPO (NSE Emerge / BSE SME)",
+  "exchanges": ["NSE Emerge", "BSE SME"],
+  "extra_mandatory_fields": [
+    {"field_name": "market_maker", "domain": "issue", "criticality": "CRITICAL"},
+    {"field_name": "minimum_application_value", "domain": "issue", "criticality": "NON_CRITICAL"}
+  ],
+  "ic_sections": ["Executive summary", "Company and industry profile", "Issue details", "Market-making arrangement", "Financial analysis", "Strengths", "Risks", "Valuation", "Anchor assessment", "Compliance status", "Recommendation fields (human decision only)"],
+  "policy_note": "SME eligibility under AU's Investment Policy is not stated in the Theme 2 brief: PENDING confirmation from the policy extract."
+}

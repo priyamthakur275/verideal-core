@@ -1,0 +1,18 @@
+services:
+  verideal:
+    build: .
+    container_name: verideal-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - VERIDEAL_LLM_PROVIDER=${VERIDEAL_LLM_PROVIDER:-offline_stub}
+      # Uncomment to persist reviewer overrides, approvals & audit chain across container restarts:
+      # - VERIDEAL_STATE_DB=/app/out/verideal_state.db
+    volumes:
+      - ./out:/app/out
+      - ./data/confidential:/app/data/confidential:ro
+      - ./data/au:/app/data/au:ro
+    restart: unless-stopped
