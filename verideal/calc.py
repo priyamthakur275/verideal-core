@@ -1,5 +1,5 @@
 """Deterministic calculation engine (Task 4). Python Decimal on UNROUNDED inputs; rounding happens
-only at display time. No language model performs arithmetic anywhere in VERIDEAL.
+only at display time. No language model performs arithmetic anywhere in FolioProof.
 
 Inputs are looked up by (field, period) through the source hierarchy. If sources disagree and no
 reviewer has chosen, the metric is NOT computed (UNRESOLVED_CONFLICT): conflicts are never resolved

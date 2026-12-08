@@ -1,4 +1,4 @@
-"""Check a laptop is ready to run and demo VERIDEAL (Windows, macOS, Linux).
+"""Check a laptop is ready to run and demo FolioProof (Windows, macOS, Linux).
 
     python scripts/verify_setup.py            # environment checks, then the full test suite (~80 s)
     python scripts/verify_setup.py --quick    # environment checks only (a few seconds)
@@ -89,7 +89,7 @@ def run_checks() -> list[dict]:
     have = [f for f in FILINGS if (ROOT / "data" / "filings" / f).exists()]
     out.append(check("Tonbo public filings", "OK" if len(have) == len(FILINGS) else "FAIL",
                      f"{len(have)}/{len(FILINGS)} in data/filings",
-                     "" if len(have) == len(FILINGS) else "Re-extract verideal-core.zip; the filings ship inside it"))
+                     "" if len(have) == len(FILINGS) else "Re-extract folioproof-core-v4.1.zip; the filings ship inside it"))
     lic = (ROOT / LICENSED).exists()
     out.append(check("CRISIL rationale (licensed, optional)", "OK" if lic else "WARN",
                      "present" if lic else "absent: check 1 shows MANUAL_REVIEW and the rating test is skipped",
@@ -118,7 +118,7 @@ def run_tests() -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="VERIDEAL laptop readiness check")
+    ap = argparse.ArgumentParser(description="FolioProof laptop readiness check")
     ap.add_argument("--quick", action="store_true", help="skip the test suite")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--who", default=os.environ.get("USERNAME") or os.environ.get("USER") or "this laptop")
@@ -133,7 +133,7 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"VERIDEAL setup check for {a.who} on {report['platform']}\n")
+        print(f"FolioProof setup check for {a.who} on {report['platform']}\n")
         for r in rows:
             print(f"[{r['status']:^4}] {r['check']}: {r['detail']}")
             if r["fix"]:

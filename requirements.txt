@@ -1,4 +1,4 @@
-# VERIDEAL core. Python 3.10+ (3.11-3.13 tested here on 3.13).
+# FolioProof core. Python 3.10+ (3.11-3.13 tested here on 3.13).
 # System tools (not pip): Tesseract OCR with eng + hin language data; LibreOffice (for Excel recalculation).
 # Run `python scripts/verify_setup.py` after installing.
 fastapi>=0.110

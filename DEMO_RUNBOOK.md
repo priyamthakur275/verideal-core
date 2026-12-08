@@ -18,8 +18,8 @@ Linux: `sudo apt install python3-venv tesseract-ocr tesseract-ocr-hin libreoffic
 
 Windows (PowerShell):
 ```powershell
-Expand-Archive verideal-core.zip -DestinationPath $HOME\verideal
-cd $HOME\verideal\verideal-core
+Expand-Archive folioproof-core-v4.1.zip -DestinationPath $HOME\folioproof
+cd $HOME\folioproof\verideal-core
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -28,7 +28,7 @@ python scripts\verify_setup.py
 
 macOS / Linux:
 ```bash
-unzip verideal-core.zip -d ~/verideal && cd ~/verideal/verideal-core
+unzip folioproof-core-v4.1.zip -d ~/folioproof && cd ~/folioproof/verideal-core
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/verify_setup.py

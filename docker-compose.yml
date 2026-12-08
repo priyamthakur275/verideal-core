@@ -1,7 +1,7 @@
 services:
-  verideal:
+  folioproof:
     build: .
-    container_name: verideal-app
+    container_name: folioproof-app
     ports:
       - "8000:8000"
     env_file:

@@ -1,4 +1,4 @@
-"""Opt-in SQLite state persistence for VERIDEAL reviewer sessions (Task 6 hardening).
+"""Opt-in SQLite state persistence for FolioProof reviewer sessions (Task 6 hardening).
 
 Enabled ONLY when the environment variable `VERIDEAL_STATE_DB` points to a SQLite database path.
 When `VERIDEAL_STATE_DB` is unset or empty (the default), `verideal.app` stays purely in-memory
@@ -136,7 +136,7 @@ def _json_object_hook(d: dict):
 
 
 class SQLiteStateStore:
-    """Atomic SQLite persistence for a VERIDEAL `Session`."""
+    """Atomic SQLite persistence for a FolioProof `Session`."""
 
     def __init__(self, db_path: str | Path):
         self.db_path = Path(db_path)
@@ -278,7 +278,7 @@ class SQLiteStateStore:
         with self._connect() as conn:
             meta_rows = conn.execute("SELECT key, value FROM session_meta").fetchall()
             if not meta_rows:
-                raise KeyError(f"No saved VERIDEAL session in {self.db_path}")
+                raise KeyError(f"No saved FolioProof session in {self.db_path}")
             meta = {r["key"]: r["value"] for r in meta_rows}
 
             template_name = meta.get("template", "mainboard")

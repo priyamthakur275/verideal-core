@@ -1,5 +1,5 @@
 """554-page SYNTHETIC stress benchmark: builds a prospectus-sized PDF (text + a financial table on every page,
-printed page numbers) and measures VERIDEAL ingestion: SHA-256, page indexing, table extraction, rule
+printed page numbers) and measures FolioProof ingestion: SHA-256, page indexing, table extraction, rule
 extraction. Usage: python bench/scale_benchmark.py [pages]  -> prints JSON and writes bench/scale_result.json"""
 import json
 try:

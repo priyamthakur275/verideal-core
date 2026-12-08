@@ -2,7 +2,7 @@
 
 Team **AuditCraft**: Priyam Thakur (priyamthakur275@gmail.com) and Sarim Ali (sarimali.cs23@bmsce.ac.in).
 AUreka 2026, Theme 2: AI-Powered IPO Note and Investment Working Automation. Decision support only; FolioProof never makes or executes an investment decision.
-The Python package and `VERIDEAL_*` environment variables keep their original internal name.
+The Python package `verideal/`, the `VERIDEAL_*` environment variables and the repo folder name `verideal-core` keep their original internal name, so imports and the 91 tests are unchanged.
 
 ## Run it
 Full install steps for Windows and macOS are in `DEMO_RUNBOOK.md`.

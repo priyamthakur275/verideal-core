@@ -22,7 +22,7 @@ def test_eval_cli_outputs_valid_rubric_json(tmp_path):
     rubric = json.loads(p.stdout)
     assert set(rubric) == RUBRIC_KEYS
     card = json.loads((tmp_path / "scorecard.json").read_text())
-    assert card["rubric"] == rubric and (tmp_path / "scorecard.md").read_text().startswith("# VERIDEAL rubric scorecard")
+    assert card["rubric"] == rubric and (tmp_path / "scorecard.md").read_text().startswith("# FolioProof rubric scorecard")
     assert card["extraction"]["scored_fields"] >= 27 and card["rubric"]["extraction_accuracy_pct"] >= 95
     assert card["rubric"]["source_traceability_pct"] == 100.0
     for v in rubric.values():

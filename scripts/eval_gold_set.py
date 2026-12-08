@@ -1,4 +1,4 @@
-"""Score the live VERIDEAL pipeline against a hand-verified gold set, mapped to AU Bank's Theme 2 rubric.
+"""Score the live FolioProof pipeline against a hand-verified gold set, mapped to AU Bank's Theme 2 rubric.
 
     python scripts/eval_gold_set.py --gold data/gold_tonbo_starter.json [--cold] [--no-review] [--out out/eval]
 
@@ -223,7 +223,7 @@ def to_markdown(c: dict) -> str:
         return f"| {label} | {c['weights'][key]} | {v}% | {'≥' if key != 'numerical_accuracy_pct' and key != 'source_traceability_pct' else ''}{t[key]}% | {'MET' if v >= t[key] else 'BELOW'} |"
 
     ex = c["extraction"]
-    out = [f"# VERIDEAL rubric scorecard: {c['gold_set_id']}", "",
+    out = [f"# FolioProof rubric scorecard: {c['gold_set_id']}", "",
            f"Gold set status: {c['gold_status']}", "",
            f"Run: cold parse = {c['run']['cold_parse']}, scripted reviewer decisions = {c['run']['scripted_demo_review']}, "
            f"narrative provider = {c['run']['narrative_provider']}", "",

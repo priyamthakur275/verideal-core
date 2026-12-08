@@ -1,4 +1,4 @@
-"""Canonical VERIDEAL objects. Field names follow the AU Bank Theme 2 problem statement,
+"""Canonical FolioProof objects. Field names follow the AU Bank Theme 2 problem statement,
 section 5 ("Output object / Required components") and Task 1 (document metadata)."""
 from __future__ import annotations
 

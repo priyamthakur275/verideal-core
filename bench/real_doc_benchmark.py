@@ -1,4 +1,4 @@
-"""Benchmark VERIDEAL ingestion on a real document: python bench/real_doc_benchmark.py <pdf> <out.json>"""
+"""Benchmark FolioProof ingestion on a real document: python bench/real_doc_benchmark.py <pdf> <out.json>"""
 import json, resource, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

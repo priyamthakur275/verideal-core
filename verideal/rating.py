@@ -2,7 +2,7 @@
 
 Only the rating-action header is kept: agency, rating symbol, outlook, date and rated-facility scope. The
 rationale's analytical prose and financial tables are discarded at parse time and never stored, reproduced or
-rendered. Each kept value must appear verbatim in its quoted evidence, like every other VERIDEAL record."""
+rendered. Each kept value must appear verbatim in its quoted evidence, like every other FolioProof record."""
 from __future__ import annotations
 
 import hashlib

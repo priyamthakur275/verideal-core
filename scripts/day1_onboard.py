@@ -35,7 +35,7 @@ def onboard(au_dir: Path) -> dict:
     )
 
     manifest_lines = [
-        f"# VERIDEAL AU Bank Package Manifest (generated {datetime.now(timezone.utc).isoformat()})",
+        f"# FolioProof AU Bank Package Manifest (generated {datetime.now(timezone.utc).isoformat()})",
         "# sha256  size_bytes  relative_path",
     ]
     rhp_match = None
@@ -75,12 +75,12 @@ def onboard(au_dir: Path) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="VERIDEAL Day-1 AU Bank package onboarding")
+    ap = argparse.ArgumentParser(description="FolioProof Day-1 AU Bank package onboarding")
     ap.add_argument("--au-dir", default=str(ROOT / "data" / "au"), help="Directory containing AU's Dec 10 files")
     args = ap.parse_args(argv)
     res = onboard(Path(args.au_dir))
 
-    print(f"VERIDEAL Day-1 Onboarding ({res['au_dir']})")
+    print(f"FolioProof Day-1 Onboarding ({res['au_dir']})")
     print(f"  Hashed files : {res['file_count']} -> {res['manifest']}")
     if res["rhp_exact_match"]:
         print(f"  RHP checksum : EXACT MATCH ({res['rhp_exact_match']}) — already indexed, zero re-parse needed!")

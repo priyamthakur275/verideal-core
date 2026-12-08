@@ -1,4 +1,4 @@
-"""Generate permanent, auditable JSON proof logs for VERIDEAL's live LLM integrations.
+"""Generate permanent, auditable JSON proof logs for FolioProof's live LLM integrations.
 
 Writes:
   1. `bench/live_llm_extraction_result.json` — live `LLMExtractor` run on Tonbo's real RHP
@@ -190,7 +190,7 @@ def main() -> int:
     if isinstance(client, OfflineStubClient):
         raise SystemExit("Configure VERIDEAL_LLM_PROVIDER (e.g. gemini) in .env before running live proof.")
 
-    print(f"Running live VERIDEAL LLM proof with provider={client.name} model={client.model} ...")
+    print(f"Running live FolioProof LLM proof with provider={client.name} model={client.model} ...")
     ext_res = run_extraction_proof(client, secrets)
     print(f"  [1/2] Extraction proof saved -> bench/live_llm_extraction_result.json "
           f"({ext_res['verbatim_verified_accepted_count']}/{ext_res['total_extracted']} verbatim-verified in {ext_res['elapsed_seconds']}s)")
