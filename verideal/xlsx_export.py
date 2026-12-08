@@ -42,7 +42,7 @@ def build(res: dict, path: str) -> dict:
     ws = wb.active
     ws.title = "README"
     lines = [
-        ("VERIDEAL - IPO Working (machine draft)", BOLD),
+        ("FolioProof - IPO Working (machine draft)", BOLD),
         ("Template: " + res["template"]["label"] + "    As-of: " + store.as_of.isoformat() + "    Version: " + str(res["log"].version), BLACK),
         ("Legend: blue = [EXTRACTED] source fact (input); black = [COMPUTED] live Excel formula; green = cross-sheet link; "
          "yellow fill = SYNTHETIC demo input; [AI NARRATIVE] appears only in the IC note.", BLACK),
@@ -109,7 +109,7 @@ def build(res: dict, path: str) -> dict:
         ca.cell(row=i, column=2).number_format = "#,##0.0000"
         ca.cell(row=i, column=8).number_format = "#,##0.0000"
         ca.cell(row=i, column=9, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(H{i})),IF(ABS(B{i}-H{i})<=0.000001*MAX(1,ABS(H{i})),"MATCH","MISMATCH"),IF(B{i}=H{i},"MATCH","MISMATCH"))').font = BLACK
-    ca.cell(row=1, column=8).comment = Comment("Hard-coded copy of the Python Decimal engine result, kept only to reconcile the live formula in column B.", "VERIDEAL")
+    ca.cell(row=1, column=8).comment = Comment("Hard-coded copy of the Python Decimal engine result, kept only to reconcile the live formula in column B.", "FolioProof")
 
     # Anchor Book: every allocation row from the real Anchor Intimation Letter, with live reconciliation formulas
     anc = res.get("anchor")

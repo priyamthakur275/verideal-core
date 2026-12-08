@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from datetime import timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from .pipeline import Session
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "out" / "app"
 UPLOADS = ROOT.parent / "out" / "uploads"
-app = FastAPI(title="VERIDEAL reviewer")
+app = FastAPI(title="FolioProof reviewer")
 ROLES = {"MAKER", "CHECKER", "VIEWER"}
 
 
@@ -101,6 +102,8 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
                        "page_or_section": r.page_or_section, "tier": int(r.source_tier), "confidence": str(r.confidence),
                        "validation_status": r.validation_status.value, "note": r.note,
                        "has_page": r.document_id in s.files,
+                       "retrieved_at": r.retrieved_at.astimezone(timezone.utc).isoformat() if r.retrieved_at else None,
+                       "data_as_of": r.data_as_of.astimezone(timezone.utc).isoformat() if r.data_as_of else None,
                        "use": "CONFLICT" if st == "CONFLICT" else ("USED" if sel and sel.record_id == r.record_id else "-")})
     return {
         "template": s.template["label"], "template_id": s.template["template_id"], "as_of": s.store.as_of.isoformat(),
@@ -261,8 +264,8 @@ def approve(reason: str = Form(...), x_user: str | None = Header(None), x_role: 
 
 @app.post("/api/regenerate")
 def regenerate(x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"MAKER", "CHECKER"})
-    paths = S().regenerate(OUT, actor=user)
+    user, role = who(x_user, x_role, {"MAKER", "CHECKER"})
+    paths = S().regenerate(OUT, actor=user, role=role)
     _persist()
     return {k: Path(v).name for k, v in paths.items()}
 

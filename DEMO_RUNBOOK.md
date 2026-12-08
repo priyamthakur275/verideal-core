@@ -1,4 +1,4 @@
-# VERIDEAL demo runbook (Team AuditCraft)
+# FolioProof demo runbook (Team AuditCraft)
 
 Two laptops, same install. **Track A laptop** drives the live demo. **Track B laptop** is the hot spare: it runs the same build, has the outputs and scorecard already generated, and takes over if anything fails. Decide between yourselves who holds which laptop.
 
@@ -102,7 +102,7 @@ Keep every AU file in `data/au/` and out of any zip, repo or screen share you do
 3. **13-page scanned policy.** Ingest it as tier 4 (**Ingest & outputs** tab, or `--tier 4 --type "Investment Policy"`). Open each OCR page in the Evidence explorer. Copy `data/policy_theme2.json` to `data/au/policy_au.json`; for every rule fill `policy_clause` (clause number and page) and correct any threshold. Set `"clause_references_verified": true` only after **both** of you have checked each clause against the scan. Then set `VERIDEAL_POLICY_FILE=data/au/policy_au.json`.
 4. **CME book (30-Sep-2026).** Copy `data/templates/au_exposure_template.json` to `data/au/cme_2026-09-30.json`. Fill every `null` from the book (INR million, as text), set `reviewed_by`, keep `"synthetic": false`. Set `VERIDEAL_EXPOSURE_FILE=data/au/cme_2026-09-30.json`. The SYNTHETIC labels disappear from the workbook, note and exception report automatically; check 6 and the limits now run on AU's numbers but stay CONDITIONAL until verified.
 5. **Sample Excel and Word templates.** List every sheet, column and section that differs from ours (`out/demo/*`). Change the section order in `data/templates/mainboard.json` first; layout changes to `xlsx_export.py` and `ic_note.py` follow on 12–13 Dec.
-6. **Gold set.** Copy `data/gold_tonbo_starter.json` and grow it to 50–60 fields. Choose fields from **AU's sample note and template**, not from what VERIDEAL already extracts, so the score is a real test. One of you reads each value off the page; the other checks it.
+6. **Gold set.** Copy `data/gold_tonbo_starter.json` and grow it to 50–60 fields. Choose fields from **AU's sample note and template**, not from what FolioProof already extracts, so the score is a real test. One of you reads each value off the page; the other checks it.
 7. **Measure.** `python -m pytest -q`, then `python scripts/eval_gold_set.py --gold data/au/gold_au.json --cold`. Save `out/eval/scorecard.md` with the date. These are the numbers we quote; nothing is estimated.
 
 ## 6. About the starter scorecard

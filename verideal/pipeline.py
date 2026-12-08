@@ -125,6 +125,7 @@ class Session:
                         f"{len(recs)} cited fields accepted, {len(rejected)} rejected by citation check; "
                         f"OCR pages {ocr_pages or 'none'}; extractor disagreements {len(disagreements)}",
                         after=document_id, source_file=path.name)
+        self._invalidate_approval(actor)          # new evidence after sign-off needs a fresh approval
         if recompute:
             self.recompute()
         return {"accepted": len(recs), "rejected": [(c.field_name, why) for c, why in rejected],
@@ -193,7 +194,7 @@ class Session:
                 s.calculated_facts = [f"{t.rule}: {t.status.value} ({t.actual_value or 'n/a'})" for t in self.tests]
             if s.section_name.startswith("Recommendation"):
                 s.narrative = (f"{self.conclusion['text']}. Decision, amount and approver: TO BE COMPLETED BY "
-                               "AUTHORISED HUMANS. VERIDEAL does not recommend.")
+                               "AUTHORISED HUMANS. FolioProof does not recommend.")
         return out
 
     def risk_insights(self) -> list[str]:
@@ -304,17 +305,17 @@ class Session:
             self.log.record("APPROVAL_NOTE", checker, "CHECKER",
                             f"Approved with {len(open_high)} open HIGH/CRITICAL exceptions acknowledged in note")
 
-    def regenerate(self, out_dir, actor: str = "system") -> dict:
+    def regenerate(self, out_dir, actor: str = "system", role: str | None = None) -> dict:
         from .ic_note import render_docx
         from .xlsx_export import build
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
-        self.log.record("REGENERATE_OUTPUTS", actor, "SYSTEM" if actor == "system" else "MAKER",
+        self.log.record("REGENERATE_OUTPUTS", actor, role or ("SYSTEM" if actor == "system" else "MAKER"),
                         "IPO Working, IC note, exception report, audit trail", bump_version=True)
         res = self.as_dict()
         v = self.log.version
-        paths = {"ipo_working": out / f"VERIDEAL_IPO_Working_v{v}.xlsx", "ic_note": out / f"VERIDEAL_IC_Note_Draft_v{v}.docx",
-                 "exception_report": out / f"VERIDEAL_Exception_Report_v{v}.md", "audit_trail": out / f"VERIDEAL_Audit_Trail_v{v}.csv"}
+        paths = {"ipo_working": out / f"FolioProof_IPO_Working_v{v}.xlsx", "ic_note": out / f"FolioProof_IC_Note_Draft_v{v}.docx",
+                 "exception_report": out / f"FolioProof_Exception_Report_v{v}.md", "audit_trail": out / f"FolioProof_Audit_Trail_v{v}.csv"}
         build(res, str(paths["ipo_working"]))
         render_docx(res, str(paths["ic_note"]))
         paths["exception_report"].write_text(exception_report_md(res))
@@ -353,7 +354,7 @@ def apply_demo_review(s: Session, reviewer: str = "reviewer_b"):
 
 
 def exception_report_md(res: dict) -> str:
-    lines = ["# VERIDEAL Exception Report", "",
+    lines = ["# FolioProof Exception Report", "",
              f"As-of: {res['store'].as_of.isoformat()} | Policy: {res['policy']['policy_version']} | "
              f"Template: {res['template']['label']}", "", f"**{res['conclusion']['text']}**", ""]
     lines += [f"- {r}" for r in res["conclusion"]["reasons"]] + [""]

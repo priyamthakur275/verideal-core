@@ -1,7 +1,8 @@
-# VERIDEAL (prototype)
+# FolioProof (prototype)
 
 Team **AuditCraft**: Priyam Thakur (priyamthakur275@gmail.com) and Sarim Ali (sarimali.cs23@bmsce.ac.in).
-AUreka 2026, Theme 2: AI-Powered IPO Note and Investment Working Automation. Decision support only; VERIDEAL never makes or executes an investment decision.
+AUreka 2026, Theme 2: AI-Powered IPO Note and Investment Working Automation. Decision support only; FolioProof never makes or executes an investment decision.
+The Python package and `VERIDEAL_*` environment variables keep their original internal name.
 
 ## Run it
 Full install steps for Windows and macOS are in `DEMO_RUNBOOK.md`.

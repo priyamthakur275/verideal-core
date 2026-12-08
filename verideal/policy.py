@@ -195,6 +195,6 @@ def evaluate(store: FactStore, metrics: dict[str, CalculatedMetricRecord], polic
         "text": ("AUTOMATED CONCLUSION BLOCKED - human review required" if reasons
                  else "All checks pass - package ready for human Investment Committee decision"),
         "reasons": reasons,
-        "note": "VERIDEAL never recommends or executes an investment decision.",
+        "note": "FolioProof never recommends or executes an investment decision.",
     }
     return tests, exposure_metrics, conclusion

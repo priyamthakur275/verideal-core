@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VERIDEAL · Institutional DCM &amp; IPO Review Workspace</title>
+<title>FolioProof · Institutional DCM &amp; IPO Review Workspace</title>
 <style>
 :root {
   --navy: #0B192C;
@@ -589,7 +589,7 @@ textarea { min-height: 68px; }
 <body>
 <header>
   <div class="brand-block">
-    <h1>VERIDEAL</h1>
+    <h1>FolioProof</h1>
     <span class="brand-sub">DCM IPO Working &amp; IC Note</span>
   </div>
   <div class="meta" id="meta">Loading…</div>
@@ -1176,7 +1176,7 @@ const VIEWS = {
         el("div", {}, "Chain integrity: ", pill(ST.audit_valid ? "VERIFIED" : "FAIL", ST.audit_valid ? "HASH CHAIN VERIFIED" : "CHAIN BROKEN"))
       ),
       twrap(el("table", { class: "fixed" },
-        colgroup("5%", "13%", "16%", "13%", "15%", "13%", "17%", "8%"),
+        colgroup("4%", "11%", "16%", "10%", "16%", "18%", "17%", "8%"),
         el("thead", {}, el("tr", {}, ...["v", "UTC Time", "Action", "Actor · Role", "Source · Page", "Before → After", "Reason", "SHA-256"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.audit.slice().reverse().map(e => el("tr", {},
           el("td", { class: "mono" }, e.version),
@@ -1259,6 +1259,7 @@ function detail() {
         pill(f.validation_status)
       ),
       el("div", { style: "margin-top:4px" }, el("b", { class: "mono", style: "font-size:15px" }, `${f.value} ${f.unit}`), ` · ${f.period}`),
+      f.retrieved_at ? el("div", { class: "small", style: "margin-top:2px" }, `Snapshot retrieved: ${f.retrieved_at.slice(0, 16).replace("T", " ")} UTC` + (f.data_as_of ? ` · Data as of: ${f.data_as_of.slice(0, 16).replace("T", " ")} UTC` : "")) : null,
       el("div", { class: "small muted break-any", style: "margin-top:2px" }, `${f.source_file} · Tier ${f.tier} · Confidence ${f.confidence}`),
       pageBar,
       imgWrap,

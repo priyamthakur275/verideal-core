@@ -102,6 +102,10 @@ def test_full_five_minute_demo_runbook_e2e_with_sqlite_restart(tmp_path, monkeyp
     q1_diff = next(r for r in vdiff["rows"] if r["field_name"] == "restated_profit" and r["period"] == "Q1FY2027")
     assert q1_diff["status"] == "NEW_PERIOD" and q1_diff["later_value"] == "-177.37"
 
+    # Task 1: every public-snapshot value exposes its retrieval timestamp to the reviewer UI
+    st_now = client.get("/api/state", headers=H("analyst_a", "MAKER")).json()
+    assert all(f["retrieved_at"] for f in st_now["fields"] if f["tier"] == 5)
+
     # 5. Draft narratives as analyst_a / MAKER and verify 0 uncited numbers / 0 recommendation words
     draft_resp = client.post("/api/draft-narratives", headers=H("analyst_a", "MAKER"))
     assert draft_resp.status_code == 200
@@ -132,6 +136,7 @@ def test_full_five_minute_demo_runbook_e2e_with_sqlite_restart(tmp_path, monkeyp
     regen = client.post("/api/regenerate", headers=H("reviewer_b", "CHECKER"))
     assert regen.status_code == 200
     files = regen.json()
+    assert appmod.S().log.events[-1].role == "CHECKER"      # audit keeps the caller's real role
     assert set(files.keys()) == {"ipo_working", "ic_note", "exception_report", "audit_trail"}
 
     xlsx_dl = client.get(f"/api/download/{files['ipo_working']}?u=reviewer_b&r=CHECKER")
@@ -147,7 +152,7 @@ def test_full_five_minute_demo_runbook_e2e_with_sqlite_restart(tmp_path, monkeyp
     doc = Document(io.BytesIO(docx_dl.content))
     assert any("MACHINE-GENERATED DRAFT" in p.text for p in doc.paragraphs)
 
-    assert md_dl.status_code == 200 and md_dl.text.startswith("# VERIDEAL Exception Report")
+    assert md_dl.status_code == 200 and md_dl.text.startswith("# FolioProof Exception Report")
     assert csv_dl.status_code == 200 and "prev_hash,hash" in csv_dl.text.splitlines()[0]
 
     # 8. Verify audit_valid == True

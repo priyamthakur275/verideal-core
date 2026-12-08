@@ -148,6 +148,10 @@ def test_correction_after_approval_invalidates_it():
     assert s.wf.approved_by == "reviewer_b"
     s.correct_field("lot_size", "22", "reviewer_b", "test correction")
     assert s.wf.approved_by is None
+    s.prepare("analyst_a")
+    s.approve("reviewer_b", "CHECKER", "re-approved")
+    s.ingest_pdf(Path(__file__).parent / "fixtures" / "synthetic_rhp.pdf", "LATE-DOC", "RHP", SourceTier.RHP, "late")
+    assert s.wf.approved_by is None            # new evidence after sign-off also needs a fresh approval
     assert s.store.original("lot_size").value == Decimal("21")
 
 
