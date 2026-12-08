@@ -4,6 +4,15 @@ Team **AuditCraft**: Priyam Thakur (priyamthakur275@gmail.com) and Sarim Ali (sa
 AUreka 2026, Theme 2: AI-Powered IPO Note and Investment Working Automation. Decision support only; FolioProof never makes or executes an investment decision.
 The Python package `verideal/`, the `VERIDEAL_*` environment variables and the repo folder name `verideal-core` keep their original internal name, so imports and the 91 tests are unchanged.
 
+## Quick start (about 5 minutes)
+```bash
+python3 -m venv .venv && source .venv/bin/activate      # Windows: see DEMO_RUNBOOK.md
+python -m pip install -r requirements.txt
+python -m verideal.run_demo                              # Tonbo package -> out/demo: .xlsx, .docx, exception report, audit CSV
+uvicorn verideal.app:app --port 8000                     # reviewer app at http://localhost:8000
+```
+Needs Tesseract (with the Hindi pack) and LibreOffice for OCR and Excel recalculation; `python scripts/verify_setup.py` checks both.
+
 ## Run it
 Full install steps for Windows and macOS are in `DEMO_RUNBOOK.md`.
 ```
