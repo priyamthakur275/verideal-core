@@ -55,6 +55,22 @@ class Criticality(str, Enum):
     NON_CRITICAL = "NON_CRITICAL"
 
 
+AU_DOMAINS: tuple[str, ...] = (
+    "issuer", "issue", "financial", "valuation",
+    "market", "risk", "objects", "anchor",
+)
+DOMAIN_LABELS: dict[str, str] = {
+    "issuer": "Issuer Profile",
+    "issue": "Issue Terms",
+    "financial": "Financials",
+    "valuation": "Valuation",
+    "market": "Market & Subscription",
+    "risk": "Risk Factors",
+    "objects": "Objects of Issue",
+    "anchor": "Anchor Book",
+}
+
+
 class DocumentRecord(BaseModel):
     """Task 1: the eight metadata fields recorded for every ingested file."""
     model_config = ConfigDict(frozen=True)

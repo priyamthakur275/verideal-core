@@ -1,13 +1,17 @@
 {
-  "_note": "Mandatory fields by Task 2 domain, with criticality. Draft list; to be aligned with the AU sample IPO Working and IC Note templates.",
+  "_note": "Mandatory fields across all 8 Task 2 domains, with CRITICAL / NON_CRITICAL criticality.",
   "fields": [
     {"field_name": "issuer_name", "domain": "issuer", "criticality": "CRITICAL"},
+    {"field_name": "cin", "domain": "issuer", "criticality": "CRITICAL"},
+    {"field_name": "incorporation_date", "domain": "issuer", "criticality": "NON_CRITICAL"},
+    {"field_name": "registered_office", "domain": "issuer", "criticality": "NON_CRITICAL"},
     {"field_name": "promoters", "domain": "issuer", "criticality": "NON_CRITICAL"},
     {"field_name": "credit_rating", "domain": "issuer", "criticality": "CRITICAL"},
     {"field_name": "offer_for_sale_shares", "domain": "issue", "criticality": "CRITICAL"},
     {"field_name": "issue_price", "domain": "issue", "criticality": "CRITICAL"},
     {"field_name": "lot_size", "domain": "issue", "criticality": "NON_CRITICAL"},
     {"field_name": "post_issue_shares", "domain": "issue", "criticality": "CRITICAL"},
+    {"field_name": "post_issue_public_shareholding_pct", "domain": "issue", "criticality": "CRITICAL"},
     {"field_name": "revenue_from_operations", "domain": "financial", "criticality": "CRITICAL"},
     {"field_name": "restated_profit", "domain": "financial", "criticality": "CRITICAL"},
     {"field_name": "net_worth", "domain": "financial", "criticality": "CRITICAL"},
@@ -15,10 +19,14 @@
     {"field_name": "eps_diluted", "domain": "financial", "criticality": "CRITICAL"},
     {"field_name": "peer_pe", "domain": "valuation", "criticality": "NON_CRITICAL"},
     {"field_name": "total_subscription", "domain": "market", "criticality": "NON_CRITICAL"},
+    {"field_name": "qib_subscription", "domain": "market", "criticality": "NON_CRITICAL"},
+    {"field_name": "market_price_close", "domain": "market", "criticality": "NON_CRITICAL"},
     {"field_name": "tax_proceedings_amount", "domain": "risk", "criticality": "NON_CRITICAL"},
+    {"field_name": "risk", "domain": "risk", "criticality": "NON_CRITICAL"},
     {"field_name": "fresh_issue_amount", "domain": "objects", "criticality": "CRITICAL"},
+    {"field_name": "objects_ofs_shares", "domain": "objects", "criticality": "CRITICAL"},
+    {"field_name": "stated_objects_of_issue", "domain": "objects", "criticality": "NON_CRITICAL"},
     {"field_name": "anchor_shares_allotted", "domain": "anchor", "criticality": "CRITICAL"},
-    {"field_name": "anchor_amount_reported", "domain": "anchor", "criticality": "NON_CRITICAL"},
-    {"field_name": "post_issue_public_shareholding_pct", "domain": "issue", "criticality": "CRITICAL"}
+    {"field_name": "anchor_amount_reported", "domain": "anchor", "criticality": "NON_CRITICAL"}
   ]
 }

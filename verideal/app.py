@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from . import au_package as pkg
 from .calc import fmt
 from .diff import compute_version_diff
-from .models import Confidentiality, SourceTier
+from .models import AU_DOMAINS, DOMAIN_LABELS, Confidentiality, SourceTier
 from .parsing import find_ocr_rects, render_page_png
 from .persistence import SQLiteStateStore, configured_db_path
 from .pipeline import Session
@@ -103,6 +103,7 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
                        "page_or_section": r.page_or_section, "tier": int(r.source_tier), "confidence": str(r.confidence),
                        "validation_status": r.validation_status.value, "note": r.note,
                        "has_page": r.document_id in s.files,
+                       "bbox": r.bbox,
                        "retrieved_at": r.retrieved_at.astimezone(timezone.utc).isoformat() if r.retrieved_at else None,
                        "data_as_of": r.data_as_of.astimezone(timezone.utc).isoformat() if r.data_as_of else None,
                        "use": "CONFLICT" if st == "CONFLICT" else ("USED" if sel and sel.record_id == r.record_id else "-")})
@@ -110,6 +111,7 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
         "template": s.template["label"], "template_id": s.template["template_id"], "as_of": s.store.as_of.isoformat(),
         "version": s.log.version, "conclusion": s.conclusion,
         "workflow": {"prepared_by": s.wf.prepared_by, "approved_by": s.wf.approved_by},
+        "domains": [{"id": d, "label": DOMAIN_LABELS[d], "count": sum(1 for f in fields if f["domain"] == d)} for d in AU_DOMAINS],
         "fields": fields,
         "metrics": [{"metric": m.metric, "result": fmt(m.result, 4), "unit": m.unit, "formula": m.formula,
                      "status": m.exception_status.value, "note": m.note,
@@ -164,20 +166,22 @@ def page_png(document_id: str, page: int, q: str | None = None, crop: bool = Fal
     if role == "VIEWER" and d.confidentiality == Confidentiality.CONFIDENTIAL:
         raise HTTPException(403, "confidential document")
     rects = None
-    if record_id:   # highlight the exact printed text or OCR bounding box the extractor cited
+    if record_id:   # highlight the exact ProofGraph bounding box (or fallback printed text) the extractor cited
         rec = s.store.original(record_id)
         if rec is not None:
             if rec.bbox and len(rec.bbox) == 4:
                 rects = [rec.bbox]
+                q = None
             elif "bbox=[" in (rec.note or ""):
                 try:
                     raw_b = rec.note.split("bbox=[", 1)[1].split("]", 1)[0]
                     vals = [float(x) for x in raw_b.split(",")]
                     if len(vals) == 4:
                         rects = [vals]
+                        q = None
                 except ValueError:
                     rects = None
-            if "evidence: " in rec.note:
+            if not rects and "evidence: " in rec.note:
                 ev = rec.note.split("evidence: ", 1)[1]
                 q = ev.split(" | ")[-1].strip() if " | " in ev else ev[:80]
     if not rects and q and document_id in s.parsed:

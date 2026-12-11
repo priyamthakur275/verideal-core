@@ -19,7 +19,10 @@ import os
 import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from typing import Any, Protocol
+
+import pymupdf
 
 from .llm_narrator import (
     AnthropicClient,
@@ -31,9 +34,10 @@ from .llm_narrator import (
     client_from_env,
 )
 from .models import ExtractedFieldRecord, SourceTier, ValidationStatus
-from .parsing import ParsedDocument
+from .parsing import ParsedDocument, find_ocr_rects, find_pdf_bbox, union_rects
 
 NUM = r"-?\(?[\d,]+(?:\.\d+)?\)?"
+TEXT_UNITS = frozenset({"text", "date", "cin", "rating", "outlook", "agency"})
 
 
 @dataclass
@@ -47,6 +51,7 @@ class Candidate:
     evidence: str
     extractor: str
     basis: str = ""
+    section_heading: str = ""
 
 
 @dataclass
@@ -77,6 +82,18 @@ SPECS: list[FieldSpec] = [
     # Hindi (Devanagari) price-band advertisement wording, e.g. Jansatta notices
     FieldSpec("price_band_upper", "issue", "INR", sentence=r"मूल्य\s*दायरा\s*:?\s*₹?\s*[\d,]+\s*से\s*₹?\s*([\d,]+)", description="Upper end of price band (Hindi notice)"),
     FieldSpec("lot_size", "issue", "shares", sentence=r"न्यूनतम\s*बोली\s*:?\s*([\d,]+)\s*इक्विटी", description="Minimum bid lot (Hindi notice)"),
+    # Issuer, Objects of Issue, and Risk specs (so LLMExtractor also supports all PDF domains)
+    FieldSpec("issuer_name", "issuer", "text", period="n/a", description="Legal name of the issuer company"),
+    FieldSpec("cin", "issuer", "cin", period="n/a", description="Corporate Identity Number (CIN)"),
+    FieldSpec("incorporation_date", "issuer", "date", period="n/a", description="Original date of incorporation"),
+    FieldSpec("registered_office", "issuer", "text", period="n/a", description="Registered office address"),
+    FieldSpec("promoters", "issuer", "text", period="as at RHP", description="Promoters of the company"),
+    FieldSpec("order_book", "issuer", "INR_mn", period="Q1FY2027", description="Order book as of interim/reporting date"),
+    FieldSpec("objects_ofs_shares", "objects", "shares", period="offer", description="Offer for Sale shares stated in Objects of the Offer"),
+    FieldSpec("fresh_issue_amount", "objects", "INR_mn", period="offer", description="Fresh issue proceeds to the Company (0 for pure OFS)"),
+    FieldSpec("stated_objects_of_issue", "objects", "text", period="offer", description="Stated objects of the Offer"),
+    FieldSpec("tax_proceedings_amount", "risk", "INR_mn", period="as at RHP", description="Aggregate amount involved in tax proceedings against the Company"),
+    FieldSpec("risk_q1_fy27_loss_disclosure", "risk", "INR_mn", period="Q1FY2027", description="Q1 FY27 interim loss disclosed in Risk Factors"),
 ]
 SPEC_BY_NAME = {}
 for _s in SPECS:
@@ -87,7 +104,9 @@ _UNIT_MN = re.compile(r"in\s*(?:rs\.?|₹|inr)?\s*million", re.IGNORECASE)
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"\s+", " ", s or "").strip().lower()
+    t = (s or "").replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+    t = t.replace("\u2013", "-").replace("\u2014", "-")
+    return re.sub(r"\s+", " ", t).strip().lower()
 
 
 def parse_number(s: str) -> Decimal | None:
@@ -203,11 +222,258 @@ class PeerExtractor:
         return out
 
 
+class IssuerExtractor:
+    """Deterministic extractor for AU 'issuer' domain: identity, promoters, and defence/EO-IR segment facts."""
+    name = "rule"
+
+    def extract(self, doc: ParsedDocument) -> list[Candidate]:
+        out: list[Candidate] = []
+        seen: set[tuple[str, str]] = set()
+
+        def add(field: str, val: str, unit: str, period: str, page: int, ev: str, heading: str, basis: str = ""):
+            key = (field, period)
+            if key in seen:
+                return
+            seen.add(key)
+            out.append(Candidate(field, "issuer", val.strip(), unit, period, page, ev[:160], self.name, basis, heading))
+
+        in_business = False
+        for pg in doc.pages:
+            if pg.method != "TEXT_LAYER":
+                continue
+            flat = re.sub(r"\s+", " ", pg.text)
+            if re.search(r"\bOUR BUSINESS\b", pg.text):
+                in_business = True
+            elif in_business and re.search(r"\b(?:KEY REGULATIONS|HISTORY AND CERTAIN CORPORATE|RESTATED CONSOLIDATED)\b", flat):
+                in_business = False
+
+            m = re.search(r'name of our Company was changed to [“"]([A-Z][A-Za-z0-9 &().]+?Limited)[”"],\s*and a fresh certificate', flat)
+            if not m:
+                m = re.search(r"red herring prospectus dated [A-Za-z0-9, ]+ of ([A-Z][A-Za-z0-9 &().]+?Limited)", flat)
+            if m:
+                add("issuer_name", m.group(1), "text", "n/a", pg.pdf_page, m.group(0), "CORPORATE PROFILE")
+
+            m = re.search(r"CORPORATE IDENTITY NUMBER:\s*([A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6})", flat)
+            if m:
+                add("cin", m.group(1), "cin", "n/a", pg.pdf_page, m.group(0), "COVER PAGE")
+
+            m = re.search(r"certificate of incorporation dated ([A-Z][a-z]+ \d{1,2}, \d{4})", flat)
+            if m:
+                add("incorporation_date", m.group(1), "date", "n/a", pg.pdf_page, m.group(0), "CORPORATE PROFILE")
+
+            m = re.search(r"Registered Office:\s*(.+?)(?=\s+Corporate Office:)", flat)
+            if m and len(m.group(1).strip()) <= 160:
+                add("registered_office", m.group(1).strip(), "text", "n/a", pg.pdf_page, m.group(1).strip(), "CORPORATE PROFILE")
+
+            m = re.search(r"OUR PROMOTERS:\s*([A-Z ,.'’&-]+?)(?=\s+DETAILS OF THE OFFER)", flat)
+            if m:
+                add("promoters", m.group(1).strip(), "text", "as at RHP", pg.pdf_page, m.group(0), "COVER PAGE")
+
+            if in_business or "electro optics and infrared systems" in flat.lower():
+                m = re.search(r"(We are a global defence electronics original equipment manufacturer[^.]*\.)", flat)
+                if m:
+                    add("business_overview", m.group(1), "text", "as at RHP", pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(r"capabilities across (electro optics and infrared systems[^.]+?)\.", flat)
+                if m:
+                    add("electro_optics_segment", m.group(1), "text", "as at RHP", pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(r"market share of thermal imaging exports from India was ([\d.]+)%", flat)
+                if m:
+                    add("thermal_imaging_export_market_share_pct", m.group(1), "%", "FY2024-FY2026",
+                        pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(r"With over ([\d,]+) systems deployed across (\d+) countries,? as of June 30, 2026", flat)
+                if m:
+                    add("systems_deployed_count", m.group(1), "systems", "Q1FY2027",
+                        pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+                    add("countries_deployed_count", m.group(2), "countries", "Q1FY2027",
+                        pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(r"As of June 30, 2026, we had an order book of ₹\s*([\d,]+\.\d+) million\.", flat)
+                if m:
+                    add("order_book", m.group(1), "INR_mn", "Q1FY2027", pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(r"we have employed (\d+) engineers as of June 30, 2026", flat)
+                if m:
+                    add("rd_engineers_count", m.group(1), "employees", "Q1FY2027",
+                        pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+
+                m = re.search(
+                    r"Revenue from exports\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)",
+                    flat,
+                )
+                if m:
+                    for per, val in zip(("Q1FY2027", "FY2026", "FY2025", "FY2024"), m.groups()):
+                        add("export_revenue_pct", val, "%", per, pg.pdf_page, m.group(0), "SECTION IV – OUR BUSINESS")
+        return out
+
+
+class ObjectsOfIssueExtractor:
+    """Deterministic extractor for AU 'objects' domain (Objects of Issue, OFS/fresh split, zero proceeds)."""
+    name = "rule"
+
+    def extract(self, doc: ParsedDocument) -> list[Candidate]:
+        out: list[Candidate] = []
+        seen: set[tuple[str, str]] = set()
+
+        def add(field: str, val: str, unit: str, period: str, page: int, ev: str, heading: str, basis: str = ""):
+            key = (field, period)
+            if key in seen:
+                return
+            seen.add(key)
+            out.append(Candidate(field, "objects", val.strip(), unit, period, page, ev[:160], self.name, basis, heading))
+
+        for pg in doc.pages:
+            if pg.method != "TEXT_LAYER":
+                continue
+            flat = re.sub(r"\s+", " ", pg.text)
+            if "DETAILS OF THE OFFER TO PUBLIC" in flat:
+                m = re.search(r"Offer for Sale\s+(Not applicable)\s+Up to [\d,]+ Equity Shares", flat)
+                if m:
+                    add("fresh_issue_size_disclosure", m.group(1), "text", "offer",
+                        pg.pdf_page, m.group(0), "DETAILS OF THE OFFER TO PUBLIC")
+
+            if "objects of the offer" in flat.lower():
+                m = re.search(
+                    r"Offer for Sale of up to ([\d,]+) Equity Shares of face value of (?:Rs\.?|₹)\s*[\d,]+ each",
+                    flat, re.IGNORECASE,
+                )
+                if m:
+                    add("objects_ofs_shares", m.group(1), "shares", "offer",
+                        pg.pdf_page, m.group(0), "OBJECTS OF THE OFFER")
+
+                m = re.search(r"(Our Company will not receive any proceeds from the Offer)[^.]{0,110}Selling Shareholders", flat)
+                if m:
+                    add("fresh_issue_amount", "0", "INR_mn", "offer",
+                        pg.pdf_page, m.group(0), "OBJECTS OF THE OFFER", basis="pure_ofs_no_company_proceeds")
+                    add("fresh_issue_vs_ofs_split", m.group(1), "text", "offer",
+                        pg.pdf_page, m.group(0), "OBJECTS OF THE OFFER", basis="pure_ofs_no_company_proceeds")
+
+                m = re.search(r"The objects of the Offer are to (achieve the benefits of listing[^.]{0,135}?[\d,]+ Equity Shares)", flat)
+                if m:
+                    add("stated_objects_of_issue", m.group(1), "text", "offer",
+                        pg.pdf_page, m.group(1), "OBJECTS OF THE OFFER")
+        return out
+
+
+class RiskExtractor:
+    """Deterministic extractor for AU 'risk' domain with RHP section headings & page citations."""
+    name = "rule"
+
+    def extract(self, doc: ParsedDocument) -> list[Candidate]:
+        out: list[Candidate] = []
+        seen: set[tuple[str, str]] = set()
+
+        def add(field: str, val: str, unit: str, period: str, page: int, ev: str, heading: str, basis: str = ""):
+            key = (field, period)
+            if key in seen:
+                return
+            seen.add(key)
+            out.append(Candidate(field, "risk", val.strip(), unit, period, page, ev[:160], self.name, basis, heading))
+
+        in_risk = False
+        for pg in doc.pages:
+            if pg.method != "TEXT_LAYER":
+                continue
+            flat = re.sub(r"\s+", " ", pg.text)
+            if re.search(r"SECTION II\s*[–-]\s*RISK FACTORS|Internal Risk Factors", flat):
+                in_risk = True
+            elif in_risk and re.search(r"SECTION III\s*[–-]\s*INTRODUCTION", flat):
+                in_risk = False
+
+            if in_risk:
+                m = re.search(r"(Our business is cyclical in nature on account of it being geopolitically driven and subject to government budget cycles\.)", flat)
+                if m:
+                    add("risk_defence_procurement_cyclicality", m.group(1), "text", "as at RHP",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Internal Risk Factors #1")
+
+                m = re.search(
+                    r"Top 5 customers\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)",
+                    flat,
+                )
+                if m:
+                    for per, val in zip(("Q1FY2027", "FY2026", "FY2025", "FY2024"), m.groups()):
+                        add("top5_customer_revenue_pct", val, "%", per,
+                            pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Customer Concentration #2")
+
+                m = re.search(
+                    r"Top 10 customers\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)\s+[\d,]+\.\d+\s+([\d.]+)",
+                    flat,
+                )
+                if m:
+                    for per, val in zip(("Q1FY2027", "FY2026", "FY2025", "FY2024"), m.groups()):
+                        add("top10_customer_revenue_pct", val, "%", per,
+                            pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Customer Concentration #2")
+
+                m = re.search(r"incurred a loss of ₹\s*(\([\d,]+\.\d+\)) million in the three months ended June 30, 2026", flat)
+                if m:
+                    add("risk_q1_fy27_loss_disclosure", m.group(1), "INR_mn", "Q1FY2027",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Internal Risk Factors #1")
+
+                m = re.search(
+                    r"received an order of ₹\s*([\d,]+\.\d+) million from a customer in Fiscal 2026, which it could not execute in Fiscal 2026 due to delays attributable to the West Asia",
+                    flat,
+                )
+                if m:
+                    add("risk_deferred_order_west_asia", m.group(1), "INR_mn", "FY2026",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Internal Risk Factors #1")
+
+                m = re.search(
+                    r"Net cash flow from operating activities\s+(\(?-?[\d,]+\.\d+\)?)\s+(\(?-?[\d,]+\.\d+\)?)\s+(\(?-?[\d,]+\.\d+\)?)\s+(\(?-?[\d,]+\.\d+\)?)",
+                    flat,
+                )
+                if m:
+                    for per, val in zip(("Q1FY2027", "FY2026", "FY2025", "FY2024"), m.groups()):
+                        add("operating_cash_flow", val, "INR_mn", per,
+                            pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Negative Cash Flows #12")
+
+                m = re.search(r"(We have a history of negative cash flows from operating activities)", flat)
+                if m:
+                    add("risk_negative_operating_cash_flow", m.group(1), "text", "as at RHP",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Negative Cash Flows #12")
+
+                m = re.search(r"(We operate in an industry which is highly regulated and are subject to stringent government regulations\.)", flat)
+                if m:
+                    add("risk_regulatory_export_controls", m.group(1), "text", "as at RHP",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Regulatory & Export Controls #6")
+
+                m = re.search(
+                    r"(obtain SCOMET licences from the Directorate General of Foreign Trade or Ministry of Defense, as applicable, individually for each and every export order)",
+                    flat,
+                )
+                if m:
+                    add("risk_scomet_export_licences", m.group(1), "text", "as at RHP",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Regulatory & Export Controls #6")
+
+                m = re.search(r"(Post the filing of the Previous DRHP, certain complaints have been made against our Company)", flat)
+                if m:
+                    add("complaints_on_previous_drhp", m.group(1), "text", "as at RHP",
+                        pg.pdf_page, m.group(0), "SECTION II – RISK FACTORS — Complaints on Previous DRHP #15")
+
+            # Outstanding litigation summary table (appears in RHP Risk Factor #32 and AP p.13)
+            m = re.search(r"Against our Company\s+Nil\s+(\d+)\s+Nil\s+N\.A\.\s+1#\s+([\d,]+\.\d+)", flat)
+            if m:
+                heading = (
+                    "SECTION II – RISK FACTORS — Outstanding Litigation #32"
+                    if in_risk else "SUMMARY OF OUTSTANDING LITIGATIONS"
+                )
+                add("tax_proceedings_count", m.group(1), "proceedings", "as at RHP", pg.pdf_page, m.group(0), heading)
+                add("tax_proceedings_amount", m.group(2), "INR_mn", "as at RHP", pg.pdf_page, m.group(0), heading)
+        return out
+
+
 class RuleExtractor:
     name = "rule"
 
     def extract(self, doc: ParsedDocument) -> list[Candidate]:
-        out: list[Candidate] = SequenceExtractor().extract(doc) + PeerExtractor().extract(doc)
+        out: list[Candidate] = (
+            SequenceExtractor().extract(doc)
+            + PeerExtractor().extract(doc)
+            + IssuerExtractor().extract(doc)
+            + ObjectsOfIssueExtractor().extract(doc)
+            + RiskExtractor().extract(doc)
+        )
         for pg in doc.pages:
             # tables
             mn = bool(_UNIT_MN.search(pg.text))
@@ -324,40 +590,73 @@ def verify_candidate(c: Candidate, doc: ParsedDocument) -> tuple[bool, str]:
             return False, "table evidence not found on cited page"
     elif _norm(c.evidence) not in page_text:
         return False, "evidence quote not found verbatim on cited page"
-    if _norm(c.value) not in _norm(c.evidence):
+    ev_norm = _norm(c.evidence)
+    pure_ofs_zero = (
+        c.field_name == "fresh_issue_amount"
+        and c.value == "0"
+        and ("will not receive any proceeds from the offer" in ev_norm
+             or ("fresh issue" in ev_norm and "not applicable" in ev_norm))
+    )
+    if _norm(c.value) not in ev_norm and not pure_ofs_zero:
         return False, "value not contained in evidence"
-    if parse_number(c.value) is None and c.unit not in ("text",):
+    if c.unit in TEXT_UNITS:
+        if not c.value.strip():
+            return False, "text value is empty"
+    elif parse_number(c.value) is None:
         return False, "value is not a number"
     return True, "ok"
 
 
+def _compute_bbox(pdf_doc: pymupdf.Document | None, pg, evidence: str, value: str,
+                  words_cache: dict[int, list]) -> list[float] | None:
+    if pg.method == "OCR":
+        return union_rects(find_ocr_rects(pg, evidence) or find_ocr_rects(pg, value))
+    if pdf_doc is not None and 1 <= pg.pdf_page <= pdf_doc.page_count:
+        return find_pdf_bbox(pdf_doc[pg.pdf_page - 1], evidence, value, words_cache=words_cache)
+    return None
+
+
 def to_records(cands: list[Candidate], doc: ParsedDocument, document_id: str, tier: SourceTier,
-               id_prefix: str) -> tuple[list[ExtractedFieldRecord], list[tuple[Candidate, str]]]:
+               id_prefix: str, pdf_path: str | Path | None = None) -> tuple[list[ExtractedFieldRecord], list[tuple[Candidate, str]]]:
     records, rejected, seen = [], [], set()
-    for c in cands:
-        ok, why = verify_candidate(c, doc)
-        if not ok:
-            rejected.append((c, why))
-            continue
-        pg = doc.page(c.pdf_page)
-        if pg.method == "OCR":
-            conf = Decimal(str(round(min((pg.ocr_confidence or 0) / 100, 0.85), 2)))
-        else:
-            conf = Decimal("0.90") if c.extractor == "rule" else Decimal("0.85")
-            if c.basis == "restated_consolidated" and " | " not in c.evidence:
-                conf = Decimal("0.92")
-        import hashlib
-        rid = (f"{id_prefix}:{c.field_name}:{c.period}:{c.extractor}:p{c.pdf_page}:"
-               f"{hashlib.sha256(c.evidence.encode()).hexdigest()[:6]}")
-        if rid in seen:
-            continue
-        seen.add(rid)
-        page_ref = f"p.{c.pdf_page}" + (f" (printed {pg.printed_page})" if pg.printed_page else "")
-        records.append(ExtractedFieldRecord(
-            record_id=rid, field_name=c.field_name, domain=c.domain, value=parse_number(c.value), unit=c.unit,
-            period=c.period, source_file=doc.file_name, document_id=document_id, page_or_section=page_ref,
-            confidence=conf, validation_status=ValidationStatus.EXTRACTED, source_tier=tier, basis=c.basis,
-            note=f"{c.extractor} extractor; {pg.method}; evidence: {c.evidence[:160]}"))
+    resolved_pdf = Path(pdf_path) if pdf_path else (Path(doc.source_path) if doc.source_path else None)
+    pdf_doc = None
+    if resolved_pdf is not None and resolved_pdf.exists() and resolved_pdf.suffix.lower() == ".pdf":
+        pdf_doc = pymupdf.open(resolved_pdf)
+    words_cache: dict[int, list] = {}
+    try:
+        for c in cands:
+            ok, why = verify_candidate(c, doc)
+            if not ok:
+                rejected.append((c, why))
+                continue
+            pg = doc.page(c.pdf_page)
+            if pg.method == "OCR":
+                conf = Decimal(str(round(min((pg.ocr_confidence or 0) / 100, 0.85), 2)))
+            else:
+                conf = Decimal("0.90") if c.extractor == "rule" else Decimal("0.85")
+                if c.basis == "restated_consolidated" and " | " not in c.evidence:
+                    conf = Decimal("0.92")
+            import hashlib
+            rid = (f"{id_prefix}:{c.field_name}:{c.period}:{c.extractor}:p{c.pdf_page}:"
+                   f"{hashlib.sha256(c.evidence.encode()).hexdigest()[:6]}")
+            if rid in seen:
+                continue
+            seen.add(rid)
+            page_ref = f"p.{c.pdf_page}" + (f" (printed {pg.printed_page})" if pg.printed_page else "")
+            if c.section_heading:
+                page_ref += f" — {c.section_heading}"
+            val = c.value.strip() if c.unit in TEXT_UNITS else parse_number(c.value)
+            bbox = _compute_bbox(pdf_doc, pg, c.evidence, c.value, words_cache)
+            records.append(ExtractedFieldRecord(
+                record_id=rid, field_name=c.field_name, domain=c.domain, value=val, unit=c.unit,
+                period=c.period, source_file=doc.file_name, document_id=document_id, page_or_section=page_ref,
+                confidence=conf, validation_status=ValidationStatus.EXTRACTED, source_tier=tier, basis=c.basis,
+                bbox=bbox,
+                note=f"{c.extractor} extractor; {pg.method}; evidence: {c.evidence[:160]}"))
+    finally:
+        if pdf_doc is not None:
+            pdf_doc.close()
     return records, rejected
 
 

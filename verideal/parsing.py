@@ -56,6 +56,7 @@ class ParsedDocument:
     checksum: str
     page_count: int
     pages: list[ParsedPage]
+    source_path: str | None = None
 
     def page(self, n: int) -> ParsedPage:
         return self.pages[n - 1]
@@ -66,7 +67,11 @@ class ParsedDocument:
     @classmethod
     def from_json(cls, s: str) -> "ParsedDocument":
         d = json.loads(s)
-        return cls(d["file_name"], d["checksum"], d["page_count"], [ParsedPage(**p) for p in d["pages"]])
+        return cls(
+            d["file_name"], d["checksum"], d["page_count"],
+            [ParsedPage(**p) for p in d["pages"]],
+            source_path=d.get("source_path"),
+        )
 
 
 def sha256_file(path: str | Path) -> str:
@@ -124,6 +129,7 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
     if use_cache and cache.exists():
         cached = ParsedDocument.from_json(cache.read_text())
         cached.file_name = path.name        # same bytes, possibly a different file name
+        cached.source_path = str(path.resolve())
         return cached
     pages: list[ParsedPage] = []
     with pymupdf.open(path) as doc, pdfplumber.open(path) as plumb:
@@ -146,11 +152,121 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
                     pl.close()
             pages.append(ParsedPage(pdf_page=i + 1, printed_page=detect_printed_page(text), text=text,
                                     method=method, ocr_confidence=conf, tables=tables, ocr_words=ocr_words))
-    parsed = ParsedDocument(path.name, checksum, len(pages), pages)
+    parsed = ParsedDocument(path.name, checksum, len(pages), pages, source_path=str(path.resolve()))
     if use_cache:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache.write_text(parsed.to_json())
     return parsed
+
+
+def union_rects(rects: list[tuple[float, float, float, float]] | list[list[float]]) -> list[float] | None:
+    """Return [x0, y0, x1, y1] enclosing all valid 4-coordinate rectangles, or None."""
+    valid = [r for r in (rects or []) if len(r) == 4 and r[0] < r[2] and r[1] < r[3]]
+    if not valid:
+        return None
+    return [
+        round(min(float(r[0]) for r in valid), 2),
+        round(min(float(r[1]) for r in valid), 2),
+        round(max(float(r[2]) for r in valid), 2),
+        round(max(float(r[3]) for r in valid), 2),
+    ]
+
+
+def _norm_tok(s: str) -> str:
+    t = (s or "").lower().replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+    t = t.replace("\u2013", "-").replace("\u2014", "-")
+    return t.strip(".,;:()[]{}\"'`₹ \t\n\r")
+
+
+def _tok_seq(s: str) -> list[str]:
+    return [tok for tok in (_norm_tok(x) for x in re.split(r"\s+", s or "")) if tok]
+
+
+def _match_word_span(page_words: list[tuple], tokens: list[str], y_band: tuple[float, float] | None = None) -> list[float] | None:
+    if not tokens or not page_words:
+        return None
+    n = len(tokens)
+    for i in range(len(page_words) - n + 1):
+        if y_band is not None:
+            mid_y = (page_words[i][1] + page_words[i][3]) / 2
+            if not (y_band[0] <= mid_y <= y_band[1]):
+                continue
+        if all(_norm_tok(page_words[i + j][4]) == tokens[j] for j in range(n)):
+            return union_rects([page_words[i + j][:4] for j in range(n)])
+    return None
+
+
+def find_pdf_bbox(
+    pg: pymupdf.Page,
+    evidence: str,
+    value: str | None = None,
+    words_cache: dict[int, list] | None = None,
+) -> list[float] | None:
+    """Locate `evidence` (or `value`) on a PyMuPDF page in PDF-point [x0, y0, x1, y1] coordinates."""
+    if words_cache is not None and pg.number in words_cache:
+        raw_words = words_cache[pg.number]
+    else:
+        raw_words = pg.get_text("words") or []
+        if words_cache is not None:
+            words_cache[pg.number] = raw_words
+
+    # Table-cell evidence: "row_label | header | value"
+    if " | " in (evidence or ""):
+        parts = [p.strip() for p in evidence.split(" | ") if p.strip()]
+        row_box = _match_word_span(raw_words, _tok_seq(parts[0])[:8]) if parts else None
+        val_toks = _tok_seq(value or parts[-1])
+        val_box = None
+        if row_box is not None and val_toks:
+            val_box = _match_word_span(raw_words, val_toks, y_band=(row_box[1] - 8.0, row_box[3] + 8.0))
+        if val_box is None and val_toks:
+            val_box = _match_word_span(raw_words, val_toks)
+        if row_box and val_box:
+            return union_rects([row_box, val_box])
+        if val_box or row_box:
+            return val_box or row_box
+
+    ev_toks = _tok_seq(evidence)
+    # 1. Contiguous match of up to first 18 tokens of evidence
+    for take in (min(len(ev_toks), 18), min(len(ev_toks), 10), min(len(ev_toks), 6)):
+        if take >= 2:
+            box = _match_word_span(raw_words, ev_toks[:take])
+            if box is not None:
+                return box
+
+    # 2. 4-8 token sub-window containing value (or any 4-token window)
+    val_toks = _tok_seq(value or "")
+    if val_toks and len(ev_toks) >= len(val_toks):
+        vlen = len(val_toks)
+        for idx in range(len(ev_toks) - vlen + 1):
+            if ev_toks[idx:idx + vlen] == val_toks:
+                start = max(0, idx - 3)
+                end = min(len(ev_toks), idx + vlen + 3)
+                box = _match_word_span(raw_words, ev_toks[start:end])
+                if box is not None:
+                    return box
+
+    # 3. Longest contiguous sub-window (>= 2 tokens) or value tokens alone
+    for wlen in range(min(len(ev_toks), 6), 1, -1):
+        for idx in range(len(ev_toks) - wlen + 1):
+            box = _match_word_span(raw_words, ev_toks[idx:idx + wlen])
+            if box is not None:
+                return box
+    if val_toks:
+        box = _match_word_span(raw_words, val_toks)
+        if box is not None:
+            return box
+
+    # 4. PyMuPDF search_for fallback
+    for q in [evidence[:80] if evidence else "", evidence[:50] if evidence else "", value or ""]:
+        q = q.strip()
+        if not q:
+            continue
+        hits = pg.search_for(q)
+        if hits:
+            anchor = hits[0]
+            same_band = [r for r in hits if abs(r.y0 - anchor.y0) <= 24.0]
+            return union_rects([(r.x0, r.y0, r.x1, r.y1) for r in (same_band or [anchor])])
+    return None
 
 
 def find_ocr_rects(page: ParsedPage, quote: str, min_ratio: float = 0.80) -> list[tuple[float, float, float, float]]:

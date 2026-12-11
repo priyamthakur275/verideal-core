@@ -11,6 +11,7 @@ from . import anchor as anchor_mod
 from . import au_ocr
 from . import au_package as pkg
 from . import cme_book
+from . import market_snapshot
 from . import rating as rating_mod
 from .audit import AuditLog, Workflow
 from decimal import Decimal
@@ -26,19 +27,38 @@ from .store import FactStore, load_reference
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 FILINGS = DATA / "filings"
+SNAPSHOTS = DATA / "snapshots"
 REAL_FILINGS = [  # (file, document_id, type, tier, version) - real public Tonbo filings
     ("Tonbo_RHP_2026-10-10.pdf", "TONBO-RHP", "Red Herring Prospectus", SourceTier.RHP, "2026-10-10"),
     ("Tonbo_Abridged_Prospectus_2026-10.pdf", "TONBO-AP", "Abridged Prospectus (with RHP)", SourceTier.OFFICIAL_FILING, "2026-10"),
     ("Tonbo_Anchor_Intimation_2026-10-14.pdf", "TONBO-ANCHOR", "Anchor Intimation Letter to BSE/NSE", SourceTier.ANCHOR_FILING, "2026-10-14"),
 ]
+MARKET_SNAPSHOTS = [  # (file, document_id, source_owner) - approved time-stamped HTML/JSON snapshots
+    ("tonbo_subscription_nse_2026-10-19.html", "SNAP-TONBO-SUB", "NSE / Chittorgarh approved snapshot"),
+    ("tonbo_market_listing_peers_2026-10-23.json", "SNAP-TONBO-MKT", "NSE / BSE approved market snapshot"),
+]
 RATING_FILE = DATA / "confidential" / "Tonbo_CRISIL_Rating_Rationale_2026-08-14.html"   # licensed; never redistributed
 
 # (section, [(field, period)], [metrics]) - sections not listed in a template are skipped
 SECTION_CONTENT = {
-    "Executive summary": ([("issuer_name", "n/a")], ["post_issue_market_cap"]),
-    "Company and industry profile": ([("issuer_name", "n/a"), ("promoters", "n/a")], []),
-    "Issue details": ([("offer_for_sale_shares", "offer"), ("issue_price", "offer"), ("lot_size", "offer"),
-                       ("fresh_issue_amount", "offer"), ("book_running_lead_managers", "offer")], ["post_issue_market_cap"]),
+    "Executive summary": ([("issuer_name", "n/a"), ("cin", "n/a"), ("objects_ofs_shares", "offer"),
+                           ("fresh_issue_amount", "offer"), ("total_subscription", "issue close"),
+                           ("listing_price", "2026-10-23")], ["post_issue_market_cap"]),
+    "Company and industry profile": ([("issuer_name", "n/a"), ("cin", "n/a"), ("incorporation_date", "n/a"),
+                                      ("registered_office", "n/a"), ("promoters", "as at RHP"),
+                                      ("business_overview", "as at RHP"), ("electro_optics_segment", "as at RHP"),
+                                      ("thermal_imaging_export_market_share_pct", "FY2024-FY2026"),
+                                      ("systems_deployed_count", "Q1FY2027"), ("countries_deployed_count", "Q1FY2027"),
+                                      ("order_book", "Q1FY2027"), ("rd_engineers_count", "Q1FY2027"),
+                                      ("credit_rating", "current"), ("rating_outlook", "current")], []),
+    "Issue details": ([("offer_for_sale_shares", "offer"), ("objects_ofs_shares", "offer"), ("issue_price", "offer"),
+                       ("lot_size", "offer"), ("fresh_issue_amount", "offer"),
+                       ("fresh_issue_size_disclosure", "offer"), ("fresh_issue_vs_ofs_split", "offer"),
+                       ("stated_objects_of_issue", "offer"), ("book_running_lead_managers", "offer"),
+                       ("qib_subscription", "issue close"), ("nii_subscription", "issue close"),
+                       ("retail_subscription", "issue close"), ("total_subscription", "issue close"),
+                       ("listing_price", "2026-10-23"), ("market_price_close", "2026-10-23")],
+                      ["post_issue_market_cap"]),
     "Market-making arrangement": ([("market_maker", "offer")], []),
     "Financial analysis": ([("revenue_from_operations", p) for p in ("FY2024", "FY2025", "FY2026")]
                            + [("restated_profit", p) for p in ("FY2024", "FY2025", "FY2026")]
@@ -48,7 +68,12 @@ SECTION_CONTENT = {
     "Strengths": ([("net_worth", "FY2026"), ("total_borrowings", "FY2026"), ("anchor_dmf_shares", "2026-10-14")],
                   ["gross_debt_to_net_worth_FY2026", "pat_margin_on_total_income_FY2026", "anchor_dmf_share_pct"]),
     "Risks": ([("revenue_from_operations", "Q1FY2027"), ("restated_profit", "Q1FY2027"), ("total_borrowings", "Q1FY2027"),
-               ("tax_proceedings_amount", "as at DRHP"), ("complaints_on_previous_drhp", "as at DRHP")],
+               ("risk_defence_procurement_cyclicality", "as at RHP"), ("top5_customer_revenue_pct", "FY2026"),
+               ("top10_customer_revenue_pct", "FY2026"), ("risk_q1_fy27_loss_disclosure", "Q1FY2027"),
+               ("risk_deferred_order_west_asia", "FY2026"), ("operating_cash_flow", "FY2026"),
+               ("operating_cash_flow", "Q1FY2027"), ("risk_regulatory_export_controls", "as at RHP"),
+               ("risk_scomet_export_licences", "as at RHP"), ("tax_proceedings_amount", "as at RHP"),
+               ("tax_proceedings_count", "as at RHP"), ("complaints_on_previous_drhp", "as at RHP")],
               ["pat_margin_Q1FY2027", "gross_debt_to_net_worth_Q1FY2027", "eps_basic_to_diluted_FY2024"]),
     "Valuation": ([("issue_price", "offer"), ("eps_diluted", "FY2026"), ("nav_per_share", "FY2026"), ("ronw_reported", "FY2026")],
                   ["pe_at_issue_price_FY2026_diluted", "peer_median_pe_FY2026", "price_to_book_at_issue_FY2026",
@@ -121,6 +146,9 @@ class Session:
                     self.ingest_pdf(FILINGS / fname, did, dtype, tier, ver, recompute=False)
             if RATING_FILE.exists():
                 self.ingest_rating(RATING_FILE, "CRISIL-RR", "2026-08-14", recompute=False)
+            for fname, did, owner in MARKET_SNAPSHOTS:
+                if (SNAPSHOTS / fname).exists():
+                    self.ingest_market_snapshot(SNAPSHOTS / fname, did, source_owner=owner, recompute=False)
         self.recompute()
 
     # ---------------- stages 1-3: ingestion and extraction ----------------
@@ -145,7 +173,7 @@ class Session:
             llm = LLMExtractor(llm_client, log=self.log).extract(parsed)
             disagreements = cross_check(rule, llm)
             cands += llm
-        recs, rejected = to_records(cands, parsed, document_id, tier, document_id)
+        recs, rejected = to_records(cands, parsed, document_id, tier, document_id, pdf_path=path)
         self.store.add([doc_rec], recs)
         self.rejected += [(document_id, c, why) for c, why in rejected]
         self.log.record("EXTRACT_FIELDS", "system", "SYSTEM",
@@ -173,6 +201,24 @@ class Session:
         if recompute:
             self.recompute()
         return {"accepted": len(recs)}
+
+    def ingest_market_snapshot(self, path, document_id: str, source_owner: str = "Approved Public Snapshot",
+                               actor: str = "system", recompute: bool = True) -> dict:
+        """Ingest an approved time-stamped HTML/JSON market snapshot (strictly requires retrieved_at + as_of)."""
+        path = Path(path)
+        doc_rec, recs, rejected = market_snapshot.extract_market_snapshot(path, document_id, source_owner)
+        self.store.add([doc_rec], recs)
+        self.rejected += [(document_id, fname, why) for fname, why in rejected]
+        self.log.record("INGEST_DOCUMENT", actor, "SYSTEM" if actor == "system" else "MAKER",
+                        f"{doc_rec.type}; tier {int(doc_rec.source_tier)}; checksum {doc_rec.checksum[:12]}",
+                        after=document_id, source_file=path.name)
+        self.log.record("EXTRACT_FIELDS", "system", "SYSTEM",
+                        f"Market snapshot: {len(recs)} verified fields accepted, {len(rejected)} rejected",
+                        after=document_id, source_file=path.name)
+        self._invalidate_approval(actor)
+        if recompute:
+            self.recompute()
+        return {"accepted": len(recs), "rejected": rejected}
 
     def ingest_price_band_ads(self, sources: list[tuple[str | Path, str, str]], actor: str = "system",
                               recompute: bool = True) -> dict:

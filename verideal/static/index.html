@@ -334,7 +334,7 @@ tr.sel { background: var(--brand-tint); }
   color: var(--amber-ink);
   border-color: var(--amber-bd);
 }
-.MANUAL_REVIEW, .LOW, .MISSING_INPUT, .open, .INADMISSIBLE_SOURCE, .DIVISION_BY_ZERO, .NEGATIVE_DENOMINATOR {
+.MANUAL_REVIEW, .LOW, .NON_CRITICAL, .MISSING_INPUT, .open, .INADMISSIBLE_SOURCE, .DIVISION_BY_ZERO, .NEGATIVE_DENOMINATOR {
   background: var(--slate-bg);
   color: var(--slate-ink);
   border-color: var(--slate-bd);
@@ -834,20 +834,48 @@ const VIEWS = {
   },
 
   fields() {
+    const domains = (ST.domains && ST.domains.length)
+      ? ST.domains
+      : [
+          ["issuer", "Issuer Profile"],
+          ["issue", "Issue Terms"],
+          ["financial", "Financials"],
+          ["valuation", "Valuation"],
+          ["market", "Market & Subscription"],
+          ["risk", "Risk Factors"],
+          ["objects", "Objects of Issue"],
+          ["anchor", "Anchor Book"],
+        ].map(([id, label]) => ({ id, label, count: ST.fields.filter(f => f.domain === id).length }));
     const q = el("input", { type: "text", placeholder: "Filter field, source or period (e.g. restated_profit)" });
     q.value = FQ;
     const dom = el("select", {},
-      el("option", { value: "" }, "All domains"),
-      ...[...new Set(ST.fields.map(f => f.domain))].map(d => el("option", {}, d))
+      el("option", { value: "" }, `All 8 domains (${ST.fields.length})`),
+      ...domains.map(d => el("option", { value: d.id }, `${d.label} (${d.id} · ${d.count})`))
     );
     dom.value = FD;
+    const domainPills = el("div", { class: "filters", style: "gap:5px" },
+      el("button", {
+        class: "btn sm " + (!FD ? "active-seg" : "ghost"),
+        onclick: () => { FD = ""; dom.value = ""; draw(); renderDomainPills(); }
+      }, `All (${ST.fields.length})`),
+      ...domains.map(d => el("button", {
+        class: "btn sm " + (FD === d.id ? "active-seg" : "ghost"),
+        onclick: () => { FD = d.id; dom.value = d.id; draw(); renderDomainPills(); }
+      }, `${d.label} (${d.count})`))
+    );
+    const renderDomainPills = () => {
+      [...domainPills.children].forEach((btn, idx) => {
+        const active = idx === 0 ? !FD : FD === domains[idx - 1].id;
+        btn.className = "btn sm " + (active ? "active-seg" : "ghost");
+      });
+    };
     const body = el("tbody");
     const draw = () => {
       FQ = q.value;
       FD = dom.value;
       const t = q.value.toLowerCase();
       body.replaceChildren(...ST.fields
-        .filter(f => (!dom.value || f.domain === dom.value) && (f.field_name + f.source_file + f.period).toLowerCase().includes(t))
+        .filter(f => (!dom.value || f.domain === dom.value) && (f.field_name + f.source_file + f.period + (f.page_or_section || "")).toLowerCase().includes(t))
         .map(f => el("tr", {
             class: "click" + (SEL === f.record_id ? " sel" : ""),
             onclick: () => { SEL = f.record_id; render(); }
@@ -872,12 +900,13 @@ const VIEWS = {
       );
     };
     q.oninput = draw;
-    dom.onchange = draw;
+    dom.onchange = () => { draw(); renderDomainPills(); };
     draw();
     return el("div", { class: "explorer-split" },
       el("div", { style: "min-width:0" },
         el("h2", {}, "Evidence explorer (ProofGraph citation index)"),
         el("div", { class: "filters" }, q, dom),
+        domainPills,
         twrap(el("table", { class: "fixed" },
           colgroup("30%", "22%", "28%", "20%"),
           el("thead", {}, el("tr", {}, ...["Field · Period", "Value", "Source · Page · Tier", "Status · Use"].map(h => el("th", {}, h)))),
@@ -1249,7 +1278,10 @@ function detail() {
   const pageBar = el("div", { class: "page-meta-bar" },
     el("div", { class: "page-badges" },
       el("span", { class: "pg-badge" }, `PDF page: ${pdfPage || "n/a"}`),
-      el("span", { class: "pg-badge printed" }, `Printed page: ${printedPage || "unlabelled"}`)
+      el("span", { class: "pg-badge printed" }, `Printed page: ${printedPage || "unlabelled"}`),
+      (f.bbox && f.bbox.length === 4)
+        ? el("span", { class: "pg-badge mono" }, `BBox: [${f.bbox.map(x => Number(x).toFixed(1)).join(", ")}]`)
+        : null
     ),
     f.has_page && pdfPage ? el("div", { class: "seg-group" },
       el("button", {

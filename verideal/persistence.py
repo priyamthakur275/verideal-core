@@ -168,6 +168,7 @@ class SQLiteStateStore:
                 "TONBO-DAP-2026-08", "SNAP-CHITTORGARH", "SNAP-MSTOCK",
                 "SNAP-5PAISA", "SNAP-INC42", "SNAP-TAPETIDE",
                 "TONBO-RHP", "TONBO-AP", "TONBO-ANCHOR", "CRISIL-RR",
+                "SNAP-TONBO-SUB", "SNAP-TONBO-MKT",
             }
 
         meta = {

@@ -73,9 +73,12 @@ def detect(store: FactStore, mandatory: list[dict], metrics: list[CalculatedMetr
     for r in recs:
         if r.domain == "market" and r.source_tier == SourceTier.PUBLIC_SNAPSHOT:
             when = r.data_as_of or r.retrieved_at
-            if when is None or store.as_of - when > MAX_SNAPSHOT_AGE:
+            stale_as_of = r.data_as_of is None or store.as_of - r.data_as_of > MAX_SNAPSHOT_AGE
+            stale_ret = r.retrieved_at is None or store.as_of - r.retrieved_at > MAX_SNAPSHOT_AGE
+            if when is None or stale_as_of or stale_ret:
+                oldest = min((t for t in (r.data_as_of, r.retrieved_at) if t is not None), default=when)
                 add(C.STALE_MARKET_DATA, "MEDIUM", r.record_id,
-                    f"Market value describes {when.isoformat() if when else 'unknown time'}; older than "
+                    f"Market value describes {oldest.isoformat() if oldest else 'unknown time'}; older than "
                     f"{int(MAX_SNAPSHOT_AGE.total_seconds() // 3600)}h at as-of {store.as_of.isoformat()}.",
                     [_cite(r)], "Refresh from an approved, time-stamped NSE/BSE snapshot.")
 

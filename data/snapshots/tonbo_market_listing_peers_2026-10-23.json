@@ -1,0 +1,20 @@
+{
+  "snapshot_id": "SNAP-TONBO-MKT",
+  "issuer": "Tonbo Imaging India Limited",
+  "source": "NSE / BSE approved public market snapshot",
+  "retrieved_at": "2026-12-06T04:00:00+00:00",
+  "as_of": "2026-10-23T10:00:00+00:00",
+  "listing": {
+    "period": "2026-10-23",
+    "listing_price": "1160.00",
+    "market_price_close": "1133.80",
+    "issue_price": "700.00"
+  },
+  "peers": [
+    {"name": "Paras Defence and Space Technologies Limited", "period": "2026-10-07", "as_of": "2026-10-07T10:00:00+00:00", "closing_price": "1286.95", "pe": "117.74"},
+    {"name": "Data Patterns (India) Limited", "period": "2026-10-07", "as_of": "2026-10-07T10:00:00+00:00", "closing_price": "4231.00", "pe": "87.29"},
+    {"name": "Astra Microwave Products Limited", "period": "2026-10-07", "as_of": "2026-10-07T10:00:00+00:00", "closing_price": "1701.15", "pe": "83.92"},
+    {"name": "Zen Technologies Limited", "period": "2026-10-07", "as_of": "2026-10-07T10:00:00+00:00", "closing_price": "1580.35", "pe": "73.44"},
+    {"name": "Bharat Electronics Limited", "period": "2026-10-07", "as_of": "2026-10-07T10:00:00+00:00", "closing_price": "378.85", "pe": "45.70"}
+  ]
+}

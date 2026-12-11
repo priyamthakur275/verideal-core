@@ -20,6 +20,7 @@ SYN_FILL = PatternFill("solid", fgColor="FFF2CC")
 
 from . import au_package as pkg
 from .calc import SPEC_BY_METRIC
+from .models import AU_DOMAINS, DOMAIN_LABELS
 
 
 def _header(ws, cols, widths):
@@ -60,23 +61,43 @@ def build(res: dict, path: str) -> dict:
         c.font = f
     ws.column_dimensions["A"].width = 140
 
+    # 8-domain coverage summary on README
+    all_recs = store.all_effective()
+    r0 = len(lines) + 2
+    for j, (hdr, w) in enumerate(zip(["AU Domain", "Label", "Extracted Records", "ProofGraph BBoxes"], [18, 28, 20, 20]), 1):
+        c = ws.cell(row=r0, column=j, value=hdr)
+        c.font, c.fill = HEAD, HEAD_FILL
+        ws.column_dimensions[get_column_letter(j)].width = max(ws.column_dimensions[get_column_letter(j)].width or 0, w)
+    for k, dom in enumerate(AU_DOMAINS, r0 + 1):
+        d_recs = [r for r in all_recs if r.domain == dom]
+        b_cnt = sum(1 for r in d_recs if r.bbox and len(r.bbox) == 4)
+        ws.cell(row=k, column=1, value=dom).font = BLACK
+        ws.cell(row=k, column=2, value=DOMAIN_LABELS[dom]).font = BLACK
+        ws.cell(row=k, column=3, value=len(d_recs)).font = BLACK
+        ws.cell(row=k, column=4, value=b_cnt).font = BLACK
+
     # Extracted
     ex = wb.create_sheet("Extracted")
     cols = ["Record ID", "Field", "Domain", "Value", "Unit", "Period", "Source file", "Page / section", "Tier",
-            "Confidence", "Validation status", "Tag", "Retrieved at", "Note", "Hierarchy use"]
-    _header(ex, cols, [22, 30, 11, 20, 10, 12, 40, 26, 6, 11, 16, 13, 26, 50, 22])
+            "Confidence", "Validation status", "Tag", "Retrieved at", "Note", "Hierarchy use",
+            "Data as of", "ProofGraph BBox"]
+    _header(ex, cols, [22, 30, 11, 20, 10, 12, 40, 32, 6, 11, 16, 13, 26, 50, 22, 26, 24])
     def _use(r):
         sel, st = store.resolve(r.field_name, r.period)
         if st == "CONFLICT":
             return "CONFLICT - not used"
         return ("USED (reviewer-selected)" if st == "SELECTED" else "USED") if sel and sel.record_id == r.record_id else "-"
 
+    domain_rank = {d: idx for idx, d in enumerate(AU_DOMAINS)}
+    sorted_recs = sorted(all_recs, key=lambda r: (domain_rank.get(r.domain, 99), r.field_name, r.period, int(r.source_tier), r.record_id))
     row_of = {}
-    for i, r in enumerate(store.all_effective(), 2):
+    for i, r in enumerate(sorted_recs, 2):
         row_of[r.record_id] = i
+        bbox_str = "[" + ", ".join(f"{x:.2f}" for x in r.bbox) + "]" if r.bbox and len(r.bbox) == 4 else ""
         vals = [r.record_id, r.field_name, r.domain, _num(r.value), r.unit, r.period, r.source_file, r.page_or_section,
                 int(r.source_tier), float(r.confidence), r.validation_status.value, "[EXTRACTED]",
-                r.retrieved_at.isoformat() if r.retrieved_at else "", r.note, _use(r)]
+                r.retrieved_at.isoformat() if r.retrieved_at else "", r.note, _use(r),
+                r.data_as_of.isoformat() if r.data_as_of else "", bbox_str]
         for j, v in enumerate(vals, 1):
             c = ex.cell(row=i, column=j, value=v)
             c.font = BLUE if j == 4 else BLACK
