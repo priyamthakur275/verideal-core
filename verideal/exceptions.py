@@ -58,7 +58,8 @@ def detect(store: FactStore, mandatory: list[dict], metrics: list[CalculatedMetr
             continue
         lo, hi = vals[0], vals[-1]
         spread = (hi - lo) / abs(lo) * 100 if lo else Decimal("Infinity")
-        if spread <= CONFLICT_TOLERANCE_PCT:
+        explicit_conflict = any(r.validation_status == ValidationStatus.CONFLICT for r in rs)
+        if spread <= CONFLICT_TOLERANCE_PCT and not explicit_conflict:
             continue
         ranked = sorted(rs, key=lambda r: r.source_tier)
         top = ranked[0]

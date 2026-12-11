@@ -101,20 +101,22 @@ def render_docx(res: dict, path: str) -> str:
         for c in sec.calculated_facts:
             _run(doc.add_paragraph(style="List Bullet"), c, BLACK, size=9.5)
         if sec.section_name == "Compliance status":
-            t = doc.add_table(rows=1, cols=4)
+            t = doc.add_table(rows=1, cols=5)
             t.style = "Table Grid"
-            for i, h in enumerate(["Rule", "Threshold", "Actual", "Status"]):
+            for i, h in enumerate(["Rule", "Policy Clause", "Threshold", "Actual", "Status"]):
                 t.rows[0].cells[i].text = h
                 _shade(t.rows[0].cells[i], "0F1B2D")
                 for r in t.rows[0].cells[i].paragraphs[0].runs:
                     r.font.color.rgb, r.font.bold = RGBColor(0xFF, 0xFF, 0xFF), True
             for tr in res["tests"]:
                 row = t.add_row().cells
-                st_txt = tr.status.value + (" [SYNTHETIC INPUT]" if "SYNTHETIC" in tr.system_note else "")
-                for i, v in enumerate([tr.rule, tr.threshold, tr.actual_value or "UNAVAILABLE", st_txt]):
+                is_syn = tr.is_synthetic or ("SYNTHETIC" in tr.system_note)
+                is_pend = tr.clause_pending or str(tr.policy_clause).upper().startswith("PENDING")
+                st_txt = tr.status.value + (" [SYNTHETIC INPUT]" if is_syn else "") + (" [PENDING CLAUSE]" if is_pend and not is_syn else "")
+                for i, v in enumerate([tr.rule, tr.policy_clause, tr.threshold, tr.actual_value or "UNAVAILABLE", st_txt]):
                     row[i].text = v
             _small(t)
-            _widths(t, [2.25, 1.6, 1.55, 1.5])
+            _widths(t, [1.55, 1.35, 1.45, 1.35, 1.2])
             for row in t.rows:
                 trPr = row._tr.get_or_add_trPr()
                 trPr.append(OxmlElement("w:cantSplit"))

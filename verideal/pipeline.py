@@ -8,6 +8,9 @@ import os
 from pathlib import Path
 
 from . import anchor as anchor_mod
+from . import au_ocr
+from . import au_package as pkg
+from . import cme_book
 from . import rating as rating_mod
 from .audit import AuditLog, Workflow
 from decimal import Decimal
@@ -65,14 +68,38 @@ NARRATIVE_PLACEHOLDER = ("[AI NARRATIVE] Not yet drafted. The LLM drafts this on
 
 class Session:
     def __init__(self, template: str = "mainboard", scenario_on: bool = True, reference: bool = True,
-                 filings: bool = True):
+                 filings: bool = True, au_dir: str | Path | None = None):
         self.log = AuditLog()
+        self.au_dir = pkg.resolve_au_dir(au_dir)
         self.template = json.loads((DATA / "templates" / f"{template}.json").read_text())
-        # Day 1: point these at AU's transcribed policy and the 30-Sep-2026 CME book without touching code
-        policy_file = Path(os.environ.get("VERIDEAL_POLICY_FILE") or DATA / "policy_theme2.json")
-        exposure_file = Path(os.environ.get("VERIDEAL_EXPOSURE_FILE") or DATA / "synthetic_scenario.json")
-        self.policy = json.loads(policy_file.read_text(encoding="utf-8"))
-        self.scenario = json.loads(exposure_file.read_text(encoding="utf-8")) if scenario_on else None
+        # Auto-discover verified AU policy/CME files when present in au_dir, else env var, else Theme 2 / synthetic defaults
+        env_pol = os.environ.get("VERIDEAL_POLICY_FILE")
+        au_pol = self.au_dir / "policy_au.json"
+        policy_file = Path(env_pol) if env_pol else (au_pol if au_pol.exists() else DATA / "policy_theme2.json")
+        raw_policy = json.loads(policy_file.read_text(encoding="utf-8"))
+        self.policy = pkg.gate_policy(raw_policy, policy_file, au_dir=self.au_dir)
+
+        if not scenario_on:
+            self.scenario = None
+        else:
+            env_exp = os.environ.get("VERIDEAL_EXPOSURE_FILE")
+            au_cme_json = self.au_dir / "cme_2026-09-30.json"
+            au_cme_books = pkg.files_with_role(self.au_dir, pkg.Role.CME_EXPOSURE_BOOK)
+            if env_exp:
+                exposure_file = Path(env_exp)
+            elif au_cme_json.exists():
+                exposure_file = au_cme_json
+            elif au_cme_books:
+                exposure_file = self.au_dir / au_cme_books[0]["relative_path"]
+            else:
+                exposure_file = DATA / "synthetic_scenario.json"
+
+            if exposure_file.suffix.lower() in {".csv", ".xlsx", ".xlsm", ".pdf"}:
+                self.scenario = cme_book.load_cme_scenario(exposure_file, au_dir=self.au_dir)
+            else:
+                raw_sc = json.loads(exposure_file.read_text(encoding="utf-8"))
+                raw_sc["_au_provenance"] = pkg.stamp_exposure_json(raw_sc, exposure_file, au_dir=self.au_dir)
+                self.scenario = raw_sc
         base = json.loads((DATA / "mandatory_fields.json").read_text())["fields"]
         self.mandatory = base + self.template["extra_mandatory_fields"]
         self.store = load_reference(DATA / "tonbo_reference.json") if reference else FactStore([], [], now_utc())
@@ -147,6 +174,38 @@ class Session:
             self.recompute()
         return {"accepted": len(recs)}
 
+    def ingest_price_band_ads(self, sources: list[tuple[str | Path, str, str]], actor: str = "system",
+                              recompute: bool = True) -> dict:
+        """Ingest Financial Express (en) / Jansatta (hi) / bilingual (bi) scanned price-band ads with
+        eng+hin OCR, ProofGraph bounding boxes, <= 0.85 confidence cap, and cross-language check."""
+        ocr_inputs: list[tuple[au_ocr.OcrDocument, str, str]] = []
+        doc_recs = []
+        for raw_path, doc_id, lang in sources:
+            path = Path(raw_path)
+            role = pkg.Role.PRICE_BAND_AD_HI if lang == "hi" else pkg.Role.PRICE_BAND_AD_EN
+            doc_type, owner, conf, tier, _ = pkg.ROLE_META[role]
+            ver = pkg.version_from_name(path.name)
+            doc_rec = ingest_file(path, doc_id, doc_type, ver, owner, conf, tier, role=role.value)
+            doc_recs.append(doc_rec)
+            ocr_doc = au_ocr.ocr_document(path, lang=au_ocr.DEFAULT_LANG, cache_dir=self.au_dir / pkg.CACHE_DIRNAME)
+            ocr_inputs.append((ocr_doc, doc_id, lang))
+            if path.suffix.lower() == ".pdf":
+                self.files[doc_id] = path
+                self.parsed[doc_id] = parse_pdf(path)
+            self.log.record("INGEST_DOCUMENT", actor, "SYSTEM" if actor == "system" else "MAKER",
+                            f"{doc_type}; tier {int(tier)}; {ocr_doc.page_count} OCR pages; checksum {doc_rec.checksum[:12]}",
+                            after=doc_id, source_file=path.name)
+        chk = au_ocr.cross_check_price_band(ocr_inputs)
+        self.store.add(doc_recs, chk.records)
+        self.log.record("EXTRACT_FIELDS", "system", "SYSTEM",
+                        f"Bilingual price-band OCR cross-check: {chk.status} "
+                        f"({len(chk.records)} records, {len(chk.conflicts)} conflicts)",
+                        after=",".join(d.document_id for d in doc_recs))
+        self._invalidate_approval(actor)
+        if recompute:
+            self.recompute()
+        return {"status": chk.status, "fields": chk.fields, "conflicts": chk.conflicts, "records": len(chk.records)}
+
     # ---------------- stages 4-6 ----------------
     def recompute(self):
         self.metrics = run_metrics(self.store)
@@ -157,7 +216,19 @@ class Session:
             self.anchor_metrics = []
         self.tests, self.exposure, self.conclusion = evaluate(self.store, {m.metric: m for m in self.metrics},
                                                               self.policy, self.scenario)
-        if self.template.get("policy_note"):
+        if self.template.get("template_id") == "SME":
+            ps = pkg.policy_stamp(self.policy)
+            sme_elig = self.policy.get("sme_eligibility") or {}
+            if ps.real and sme_elig.get("status") not in (None, "PENDING"):
+                if sme_elig.get("status") != "PERMITTED":
+                    self.conclusion["blocked"] = True
+                    self.conclusion["text"] = "AUTOMATED CONCLUSION BLOCKED - human review required"
+                    self.conclusion["reasons"].insert(0, sme_elig.get("note") or f"SME IPO {sme_elig['status']}")
+            elif self.template.get("policy_note"):
+                self.conclusion["blocked"] = True
+                self.conclusion["text"] = "AUTOMATED CONCLUSION BLOCKED - human review required"
+                self.conclusion["reasons"].insert(0, self.template["policy_note"])
+        elif self.template.get("policy_note"):
             self.conclusion["blocked"] = True
             self.conclusion["text"] = "AUTOMATED CONCLUSION BLOCKED - human review required"
             self.conclusion["reasons"].insert(0, self.template["policy_note"])
@@ -326,7 +397,8 @@ class Session:
         return dict(store=self.store, metrics=self.metrics, exposure=self.exposure, anchor=self.anchor,
                     anchor_metrics=self.anchor_metrics, risk_insights=self.risk_insights(), tests=self.tests,
                     conclusion=self.conclusion, exceptions=self.exceptions, sections=self.sections, log=self.log,
-                    workflow=self.wf, policy=self.policy, scenario=self.scenario, template=self.template)
+                    workflow=self.wf, policy=self.policy, scenario=self.scenario, template=self.template,
+                    badges=pkg.badges(self.policy, self.scenario))
 
 
 DEMO_RESOLUTIONS = [  # (conflict subject, preferred document_id, rationale)
@@ -370,7 +442,8 @@ def exception_report_md(res: dict) -> str:
     for t in res["tests"]:
         lines.append(f"| {t.rule} | {t.threshold} | {t.actual_value or 'UNAVAILABLE'} | {t.status.value} | {t.system_note} |")
     sc = res.get("scenario")
-    if sc and sc.get("synthetic", True):
+    b = res.get("badges") or pkg.badges(res["policy"], sc)
+    if sc and b["synthetic_inputs"]:
         lines += ["", f"Synthetic inputs are labelled {sc.get('label')} and are not AU Bank data."]
     return "\n".join(lines)
 

@@ -43,6 +43,13 @@ class ValidationStatus(str, Enum):
     SYNTHETIC = "SYNTHETIC"        # labelled demo data, never real
 
 
+class DataProvenance(str, Enum):
+    AU_PACKAGE_VERIFIED = "AU_PACKAGE_VERIFIED"
+    OPERATOR_ATTESTED = "OPERATOR_ATTESTED"
+    SYNTHETIC = "SYNTHETIC"
+    UNVERIFIED = "UNVERIFIED"
+
+
 class Criticality(str, Enum):
     CRITICAL = "CRITICAL"
     NON_CRITICAL = "NON_CRITICAL"
@@ -60,15 +67,29 @@ class DocumentRecord(BaseModel):
     checksum: str                   # SHA-256 of the file bytes
     ingestion_timestamp: datetime
     source_tier: SourceTier
+    role: Optional[str] = None
+
+    def to_au_metadata(self) -> dict[str, str]:
+        return {
+            "document_id": self.document_id,
+            "file_name": self.file_name,
+            "doc_type": self.type,
+            "version_or_date": self.version_or_date,
+            "source_owner": self.source_owner,
+            "confidentiality": self.confidentiality.value,
+            "sha256_checksum": self.checksum,
+            "ingested_at_utc": self.ingestion_timestamp.isoformat(),
+        }
 
 
 def ingest_file(path: str | Path, document_id: str, type_: str, version_or_date: str,
-                source_owner: str, confidentiality: Confidentiality, tier: SourceTier) -> DocumentRecord:
+                source_owner: str, confidentiality: Confidentiality, tier: SourceTier,
+                role: Optional[str] = None) -> DocumentRecord:
     p = Path(path)
     digest = hashlib.sha256(p.read_bytes()).hexdigest()
     return DocumentRecord(document_id=document_id, file_name=p.name, type=type_, version_or_date=version_or_date,
                           source_owner=source_owner, confidentiality=confidentiality, checksum=digest,
-                          ingestion_timestamp=now_utc(), source_tier=tier)
+                          ingestion_timestamp=now_utc(), source_tier=tier, role=role)
 
 
 class ExtractedFieldRecord(BaseModel):
@@ -92,6 +113,7 @@ class ExtractedFieldRecord(BaseModel):
     data_as_of: Optional[datetime] = None         # market time the value describes, if stated by the source
     document_id: Optional[str] = None
     note: str = ""
+    bbox: Optional[list[float]] = None
 
 
 class ExceptionStatus(str, Enum):
@@ -132,6 +154,9 @@ class ComplianceTestRecord(BaseModel):
     status: CheckStatus
     reviewer_note: str = ""
     system_note: str = ""
+    is_synthetic: bool = False
+    clause_pending: bool = False
+    data_provenance: str = ""
 
 
 class ICNoteSection(BaseModel):

@@ -6,6 +6,7 @@
 # Licensed & AU Bank confidential files (NEVER commit)
 data/confidential/
 data/au/
+data/au_internal/
 
 # Generated outputs & caches
 out/

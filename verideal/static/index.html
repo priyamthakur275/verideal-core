@@ -818,7 +818,18 @@ const VIEWS = {
         )
       ),
       el("p", { class: "small muted" },
-        `Audit hash chain: ${ST.audit_valid ? "VERIFIED" : "BROKEN"}. Synthetic limit inputs are explicitly labelled SYNTHETIC-SCENARIO-A until AU Bank's 30-Sep-2026 CME book is loaded via VERIDEAL_EXPOSURE_FILE.`)
+        (() => {
+          const b = ST.badges || {};
+          const expNote = b.exposure_real
+            ? `Real AU CME inputs verified (${b.exposure_label || "AU CME"} as on ${b.cme_as_on || "2026-09-30"}).`
+            : b.synthetic_inputs
+              ? `Synthetic limit inputs are explicitly labelled ${b.exposure_label || "SYNTHETIC-SCENARIO-A"} until AU Bank's 30-Sep-2026 CME book is loaded.`
+              : `Exposure inputs: ${b.exposure_provenance || "none"} (${b.exposure_provenance_reason || ""}).`;
+          const polNote = b.pending_clauses
+            ? " Policy clause references remain PENDING until AU's 13-page Investment Policy scan is verified."
+            : ` Policy clauses verified (${ST.policy_version || "AU Policy"}).`;
+          return `Audit hash chain: ${ST.audit_valid ? "VERIFIED" : "BROKEN"}. ${expNote}${polNote}`;
+        })())
     );
   },
 
@@ -958,13 +969,16 @@ const VIEWS = {
         colgroup("18%", "12%", "13%", "19%", "19%", "19%"),
         el("thead", {}, el("tr", {}, ...["Rule", "Policy Clause", "Threshold", "Actual / Headroom", "Status", "System Note"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.tests.map(t => {
-          const isSyn = /SYNTHETIC/.test(t.system_note || "");
+          const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note || "");
+          const isPend = Boolean(t.clause_pending) || /^PENDING/i.test(t.policy_clause || "");
           const badge = (t.status === "FAIL" && isSyn)
             ? pill("FAIL_SYNTHETIC", "FAIL · SYNTHETIC INPUT")
-            : el("div", {}, pill(t.status), isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "SYNTHETIC INPUT")) : null);
+            : el("div", {}, pill(t.status),
+                isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "SYNTHETIC INPUT")) : null,
+                isPend && !isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "PENDING CLAUSE")) : null);
           return el("tr", {},
             el("td", { class: "break-any" }, el("b", {}, t.rule)),
-            el("td", { class: "small" }, t.policy_clause),
+            el("td", { class: "small" }, t.policy_clause, isPend ? el("div", {}, pill("CONDITIONAL", "PENDING")) : null),
             el("td", { class: "small" }, t.threshold),
             el("td", { class: "mono small break-any" }, t.actual_value || "UNAVAILABLE"),
             el("td", {}, badge),

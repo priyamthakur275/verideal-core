@@ -14,10 +14,11 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
+from . import au_package as pkg
 from .calc import fmt
 from .diff import compute_version_diff
 from .models import Confidentiality, SourceTier
-from .parsing import render_page_png
+from .parsing import find_ocr_rects, render_page_png
 from .persistence import SQLiteStateStore, configured_db_path
 from .pipeline import Session
 
@@ -123,6 +124,8 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
                        "confidentiality": d.confidentiality.value, "checksum": d.checksum,
                        "viewable": d.document_id in s.files} for d in s.store.documents.values()],
         "readiness": _readiness_strip(s),
+        "policy_version": s.policy.get("policy_version"),
+        "badges": pkg.badges(s.policy, s.scenario),
     }
 
 
@@ -160,13 +163,32 @@ def page_png(document_id: str, page: int, q: str | None = None, crop: bool = Fal
     d = s.store.documents[document_id]
     if role == "VIEWER" and d.confidentiality == Confidentiality.CONFIDENTIAL:
         raise HTTPException(403, "confidential document")
-    if record_id:   # highlight the exact printed text the extractor cited
+    rects = None
+    if record_id:   # highlight the exact printed text or OCR bounding box the extractor cited
         rec = s.store.original(record_id)
-        if rec is not None and "evidence: " in rec.note:
-            ev = rec.note.split("evidence: ", 1)[1]
-            q = ev.split(" | ")[-1].strip() if " | " in ev else ev[:80]
+        if rec is not None:
+            if rec.bbox and len(rec.bbox) == 4:
+                rects = [rec.bbox]
+            elif "bbox=[" in (rec.note or ""):
+                try:
+                    raw_b = rec.note.split("bbox=[", 1)[1].split("]", 1)[0]
+                    vals = [float(x) for x in raw_b.split(",")]
+                    if len(vals) == 4:
+                        rects = [vals]
+                except ValueError:
+                    rects = None
+            if "evidence: " in rec.note:
+                ev = rec.note.split("evidence: ", 1)[1]
+                q = ev.split(" | ")[-1].strip() if " | " in ev else ev[:80]
+    if not rects and q and document_id in s.parsed:
+        parsed_doc = s.parsed[document_id]
+        if 1 <= page <= parsed_doc.page_count:
+            pg = parsed_doc.page(page)
+            if pg.method == "OCR":
+                rects = find_ocr_rects(pg, q)
     try:
-        return Response(render_page_png(s.files[document_id], page, highlight=q, crop_to_highlight=crop), media_type="image/png")
+        return Response(render_page_png(s.files[document_id], page, highlight=q, crop_to_highlight=crop, rects=rects),
+                        media_type="image/png")
     except (IndexError, ValueError):
         raise HTTPException(404, "page out of range")
 

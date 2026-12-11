@@ -18,6 +18,7 @@ HEAD = Font(name=F, bold=True, color="FFFFFF")
 HEAD_FILL = PatternFill("solid", fgColor="0F1B2D")
 SYN_FILL = PatternFill("solid", fgColor="FFF2CC")
 
+from . import au_package as pkg
 from .calc import SPEC_BY_METRIC
 
 
@@ -36,16 +37,18 @@ def _num(v):
 
 def build(res: dict, path: str) -> dict:
     store, metrics = res["store"], res["metrics"]
+    b = res.get("badges") or pkg.badges(res["policy"], res.get("scenario"))
     wb = Workbook()
 
     # README
     ws = wb.active
     ws.title = "README"
+    syn_leg = "yellow fill = SYNTHETIC demo input; " if b["synthetic_inputs"] else ""
     lines = [
         ("FolioProof - IPO Working (machine draft)", BOLD),
         ("Template: " + res["template"]["label"] + "    As-of: " + store.as_of.isoformat() + "    Version: " + str(res["log"].version), BLACK),
         ("Legend: blue = [EXTRACTED] source fact (input); black = [COMPUTED] live Excel formula; green = cross-sheet link; "
-         "yellow fill = SYNTHETIC demo input; [AI NARRATIVE] appears only in the IC note.", BLACK),
+         + syn_leg + "[AI NARRATIVE] appears only in the IC note.", BLACK),
         ("Every fact carries source file, page/section, tier, confidence and validation status (sheet Extracted).", BLACK),
         ("Unavailable inputs show UNAVAILABLE without breaking other formulas.", BLACK),
         ("Policy: " + res["policy"]["policy_version"] + " - " + res["policy"]["policy_source"], BLACK),
@@ -163,7 +166,7 @@ def build(res: dict, path: str) -> dict:
             "Source: Anchor Investor Intimation Letter to BSE/NSE dated 14 Oct 2026 (tier 3, public). Blue = values as "
             "printed in the letter; black = live formulas. Column C repeats the Python Decimal engine result for reconciliation."))
 
-    # Limits (synthetic inputs, live formulas)
+    # Limits (live formulas; yellow fill only when synthetic inputs are active)
     li = wb.create_sheet("Limits")
     _header(li, ["Limit", "Limit (Rs mn)", "Utilised (Rs mn)", "Proposed (Rs mn)", "After investment (Rs mn)",
                  "Utilisation", "Headroom (Rs mn)", "Source"], [34, 15, 16, 16, 22, 13, 18, 60])
@@ -174,26 +177,32 @@ def build(res: dict, path: str) -> dict:
                 ("Annual IPO limit", e["annual_ipo"]["limit_inr_mn"], e["annual_ipo"]["utilised_inr_mn"]),
                 ("Capital market exposure (CME)", e["cme"]["limit_inr_mn"], e["cme"]["utilised_inr_mn"]),
                 ("Industry/group concentration (Rs50 cr)", "500", e["industry_group_existing_inr_mn"])]
-        li["A7"], li["B7"] = "Proposed investment (Rs mn)", float(sc["proposed_investment_inr_mn"])
-        fill = SYN_FILL if sc.get("synthetic", True) else PatternFill(fill_type=None)
+        prop_v = float(sc["proposed_investment_inr_mn"]) if sc.get("proposed_investment_inr_mn") not in (None, "") else "UNAVAILABLE"
+        li["A7"], li["B7"] = "Proposed investment (Rs mn)", prop_v
+        is_syn = b["synthetic_inputs"]
+        real = b["exposure_real"] or not is_syn
+        fill = SYN_FILL if is_syn else PatternFill(fill_type=None)
         li["B7"].font, li["B7"].fill = BLUE, fill
         li["A7"].font = BOLD
         for i, (name, lim, used) in enumerate(rows, 2):
             li.cell(row=i, column=1, value=name).font = BLACK
-            for col, v in ((2, float(lim)), (3, float(used))):
+            for col, v in ((2, float(lim) if lim not in (None, "") else "UNAVAILABLE"),
+                           (3, float(used) if used not in (None, "") else "UNAVAILABLE")):
                 c = li.cell(row=i, column=col, value=v)
                 c.font, c.fill = BLUE, fill
             li.cell(row=i, column=4, value="=$B$7").font = BLACK
-            li.cell(row=i, column=5, value=f"=C{i}+D{i}").font = BLACK
-            li.cell(row=i, column=6, value=f'=IF(B{i}>0,E{i}/B{i},"UNAVAILABLE")').number_format = "0.0%"
-            li.cell(row=i, column=7, value=f"=B{i}-E{i}").number_format = "#,##0;(#,##0);-"
-            real = not sc.get("synthetic", True)
-            src = (f"AU exposure file {sc['label']} as on {sc['cme_summary_as_on']}" if real else
+            li.cell(row=i, column=5, value=f'=IF(AND(ISNUMBER(C{i}),ISNUMBER(D{i})),C{i}+D{i},"UNAVAILABLE")').font = BLACK
+            li.cell(row=i, column=6, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(E{i}),B{i}>0),E{i}/B{i},"UNAVAILABLE")').number_format = "0.0%"
+            li.cell(row=i, column=7, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(E{i})),B{i}-E{i},"UNAVAILABLE")').number_format = "#,##0;(#,##0);-"
+            src = (f"AU CME book ({sc.get('source_document') or sc['label']}) as on {sc['cme_summary_as_on']}" if b["exposure_real"] else
+                   f"AU exposure file {sc['label']} as on {sc['cme_summary_as_on']}" if real else
                    "Threshold: Theme 2 problem statement; existing exposure SYNTHETIC" if "concentration" in name
                    else f"SYNTHETIC ({sc['label']}); CME summary as on {sc['cme_summary_as_on']} pending")
             li.cell(row=i, column=8, value=src).font = BLACK
-        li["A9"] = ("Blue inputs come from AU's exposure file; reviewer must verify them against the CME book."
-                    if not sc.get("synthetic", True) else
+        li["A9"] = ("Blue inputs come from AU's verified 30-Sep-2026 CME book; reviewer must verify against the source."
+                    if b["exposure_real"] else
+                    "Blue inputs come from AU's exposure file; reviewer must verify them against the CME book."
+                    if real else
                     "Yellow cells are SYNTHETIC demo inputs, not AU Bank data. Replace with the CME summary and policy limits.")
         li["A9"].font = BOLD
 
@@ -202,7 +211,9 @@ def build(res: dict, path: str) -> dict:
     _header(pt, ["Rule", "Policy clause", "Threshold", "Actual value", "Status", "System note", "Reviewer note"],
             [28, 34, 44, 40, 16, 80, 30])
     for i, t in enumerate(res["tests"], 2):
-        status_txt = t.status.value + (" [SYNTHETIC INPUT]" if "SYNTHETIC" in t.system_note else "")
+        is_syn_t = t.is_synthetic or ("SYNTHETIC" in t.system_note)
+        is_pend_t = t.clause_pending or str(t.policy_clause).upper().startswith("PENDING")
+        status_txt = t.status.value + (" [SYNTHETIC INPUT]" if is_syn_t else "") + (" [PENDING CLAUSE]" if is_pend_t and not is_syn_t else "")
         for j, v in enumerate([t.rule, t.policy_clause, t.threshold, t.actual_value or "UNAVAILABLE", status_txt,
                                t.system_note, t.reviewer_note], 1):
             pt.cell(row=i, column=j, value=v).font = BOLD if j == 5 else BLACK

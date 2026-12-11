@@ -47,6 +47,7 @@ class ParsedPage:
     method: str                       # TEXT_LAYER | OCR
     ocr_confidence: float | None = None   # mean Tesseract word confidence, 0-100
     tables: list[list[list[str | None]]] = field(default_factory=list)
+    ocr_words: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -89,13 +90,28 @@ def detect_printed_page(text: str) -> str | None:
     return None
 
 
-def _ocr(page: pymupdf.Page, lang: str) -> tuple[str, float | None]:
+def _ocr(page: pymupdf.Page, lang: str) -> tuple[str, float | None, list[dict]]:
     pix = page.get_pixmap(dpi=OCR_DPI)
     img = Image.open(io.BytesIO(pix.tobytes("png")))
     data = pytesseract.image_to_data(img, lang=lang, output_type=pytesseract.Output.DICT)
-    confs = [float(c) for c, w in zip(data["conf"], data["text"]) if w.strip() and float(c) >= 0]
+    scale = 72.0 / OCR_DPI
+    confs = []
+    words: list[dict] = []
+    for i, w_txt in enumerate(data["text"]):
+        t = (w_txt or "").strip()
+        c = float(data["conf"][i])
+        if not t or c < 0:
+            continue
+        confs.append(c)
+        x, y, w, h = data["left"][i], data["top"][i], data["width"][i], data["height"][i]
+        words.append({
+            "text": t,
+            "conf": c,
+            "bbox": [round(x * scale, 2), round(y * scale, 2), round((x + w) * scale, 2), round((y + h) * scale, 2)],
+            "line_key": f"{data['block_num'][i]}.{data['par_num'][i]}.{data['line_num'][i]}",
+        })
     text = pytesseract.image_to_string(img, lang=lang)
-    return text, (sum(confs) / len(confs) if confs else None)
+    return text, (sum(confs) / len(confs) if confs else None), words
 
 
 def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = True,
@@ -115,9 +131,9 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
         for i in range(n):
             pg = doc[i]
             text = pg.get_text("text") or ""
-            method, conf = "TEXT_LAYER", None
+            method, conf, ocr_words = "TEXT_LAYER", None, []
             if len(text.strip()) < MIN_TEXT_CHARS:
-                text, conf = _ocr(pg, ocr_lang)
+                text, conf, ocr_words = _ocr(pg, ocr_lang)
                 method = "OCR"
             tables = []
             if method == "TEXT_LAYER":
@@ -129,7 +145,7 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
                 finally:                   # release per-page objects: keeps memory flat on 500+ page RHPs
                     pl.close()
             pages.append(ParsedPage(pdf_page=i + 1, printed_page=detect_printed_page(text), text=text,
-                                    method=method, ocr_confidence=conf, tables=tables))
+                                    method=method, ocr_confidence=conf, tables=tables, ocr_words=ocr_words))
     parsed = ParsedDocument(path.name, checksum, len(pages), pages)
     if use_cache:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -137,22 +153,42 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
     return parsed
 
 
+def find_ocr_rects(page: ParsedPage, quote: str, min_ratio: float = 0.80) -> list[tuple[float, float, float, float]]:
+    """Locate `quote` in `page.ocr_words` and return PDF-point bounding rectangles for ProofGraph."""
+    if not quote or not page.ocr_words:
+        return []
+    from .au_ocr import OcrPage, OcrWord, find_bbox
+    words = [OcrWord(w["text"], float(w["conf"]), tuple(w["bbox"]), w["line_key"]) for w in page.ocr_words]
+    op = OcrPage(pdf_page=page.pdf_page, printed_page=page.printed_page, width=0.0, height=0.0,
+                 coord_space="pdf_points", text=page.text, mean_conf=page.ocr_confidence, words=words)
+    hit = find_bbox(op, quote, min_ratio=min_ratio)
+    return list(hit["rects"]) if hit else []
+
+
 def render_page_png(path: str | Path, pdf_page: int, highlight: str | None = None, zoom: float = 1.6,
-                    crop_to_highlight: bool = False) -> bytes:
-    """Page image for the reviewer. If `highlight` text is found on the page it is boxed; with
-    crop_to_highlight the image is cropped around it (the 'cropped excerpt' for low-confidence values)."""
+                    crop_to_highlight: bool = False,
+                    rects: list[tuple[float, float, float, float]] | list[list[float]] | None = None) -> bytes:
+    """Page image for the reviewer. If `highlight` text is found on the page (or OCR `rects` are supplied for
+    scanned pages without a text layer) it is boxed; with crop_to_highlight the image is cropped around it."""
     with pymupdf.open(path) as doc:
         pg = doc[pdf_page - 1]
         clip = None
-        if highlight:
-            hits = pg.search_for(highlight)
-            for r in hits:
-                annot = pg.add_rect_annot(r)
-                annot.set_colors(stroke=(0.85, 0.1, 0.1))
-                annot.set_border(width=1.5)
-                annot.update()
-            if hits and crop_to_highlight:
+        hits = pg.search_for(highlight) if highlight else []
+        used_ocr_rects = False
+        if not hits and rects:
+            hits = [pymupdf.Rect(*r) for r in rects if len(r) == 4]
+            used_ocr_rects = bool(hits)
+        for r in hits:
+            annot = pg.add_rect_annot(r)
+            annot.set_colors(stroke=(0.85, 0.1, 0.1))
+            annot.set_border(width=1.5)
+            annot.update()
+        if hits and crop_to_highlight:
+            if used_ocr_rects:
+                r = pymupdf.Rect(min(h.x0 for h in hits), min(h.y0 for h in hits),
+                                 max(h.x1 for h in hits), max(h.y1 for h in hits))
+            else:
                 r = hits[0]
-                clip = pymupdf.Rect(pg.rect.x0, max(r.y0 - 60, 0), pg.rect.x1, min(r.y1 + 60, pg.rect.y1))
+            clip = pymupdf.Rect(pg.rect.x0, max(r.y0 - 60, 0), pg.rect.x1, min(r.y1 + 60, pg.rect.y1))
         pix = pg.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip)
         return pix.tobytes("png")
