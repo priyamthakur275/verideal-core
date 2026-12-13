@@ -2,6 +2,11 @@
 coloured differently; every fact carries its citation; the decision block is left blank for humans."""
 from __future__ import annotations
 
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
@@ -180,6 +185,55 @@ def render_docx(res: dict, path: str) -> str:
     _keep_together(t)
     doc.save(path)
     return path
+
+
+def render_pdf(docx_path: str | Path, out_dir: str | Path | None = None, timeout: int = 120) -> dict:
+    """Convert a generated .docx IC Note to print-ready .pdf using headless LibreOffice.
+
+    Returns {'ok': True, 'path': <pdf_path>} or {'ok': False, 'path': None, 'reason': ...}.
+    Never raises if LibreOffice (soffice) is unavailable.
+    """
+    from .recalc import find_soffice
+
+    soffice = find_soffice()
+    if not soffice:
+        return {"ok": False, "path": None, "reason": "LibreOffice (soffice) not found; install it or set VERIDEAL_SOFFICE"}
+    src = Path(docx_path).resolve()
+    if not src.exists():
+        return {"ok": False, "path": None, "reason": f"Source IC Note docx not found: {src}"}
+    target_dir = Path(out_dir or src.parent).resolve()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    profile = Path(tempfile.mkdtemp(prefix="verideal-lo-pdf-")).resolve()
+    cmd = [
+        soffice,
+        "--headless",
+        "--norestore",
+        f"-env:UserInstallation={profile.as_uri()}",
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        str(target_dir),
+        str(src),
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "path": None, "reason": f"LibreOffice PDF conversion timed out after {timeout}s"}
+    except OSError as exc:
+        return {"ok": False, "path": None, "reason": f"LibreOffice PDF conversion failed: {exc}"}
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
+    pdf_path = target_dir / f"{src.stem}.pdf"
+    if not pdf_path.exists():
+        detail = (proc.stderr or proc.stdout or "").strip()[:200]
+        return {"ok": False, "path": None, "reason": f"LibreOffice did not produce {pdf_path.name}" + (f": {detail}" if detail else "")}
+    try:
+        head = pdf_path.read_bytes()[:5]
+    except OSError as exc:
+        return {"ok": False, "path": None, "reason": f"Could not verify generated PDF: {exc}"}
+    if not head.startswith(b"%PDF"):
+        return {"ok": False, "path": None, "reason": f"Generated file {pdf_path.name} is not a valid PDF"}
+    return {"ok": True, "path": str(pdf_path)}
 
 
 def exception_free(res) -> bool:

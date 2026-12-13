@@ -1,0 +1,1894 @@
+{
+  "timestamp_utc": "2026-12-13T10:50:10.841732+00:00",
+  "gold_set_id": "AU-TONBO-60-v1",
+  "gold_status": "VERIFIED against real Tonbo filings (RHP 10-Oct-2026, Abridged Prospectus, 14-Oct Anchor Letter, approved time-stamped market snapshots, CRISIL rating action header). AU internal sample note absent in data/au_internal/; AU policy clauses and CME book remain explicitly labelled pending AU's extract.",
+  "au_internal_note_status": "ABSENT (data/au_internal/ not present; built strictly from Tonbo real filings; AU policy/CME inputs labelled pending AU extract)",
+  "run": {
+    "cold_parse": true,
+    "warm_parse_also_timed": true,
+    "scripted_demo_review": true,
+    "narrative_provider": "offline_stub (live Gemini proof verified separately in bench/live_llm_*_result.json)",
+    "documents": [
+      "CRISIL-RR",
+      "SNAP-5PAISA",
+      "SNAP-CHITTORGARH",
+      "SNAP-INC42",
+      "SNAP-MSTOCK",
+      "SNAP-TAPETIDE",
+      "SNAP-TONBO-MKT",
+      "SNAP-TONBO-SUB",
+      "TONBO-ANCHOR",
+      "TONBO-AP",
+      "TONBO-DAP-2026-08",
+      "TONBO-RHP"
+    ]
+  },
+  "rubric": {
+    "extraction_accuracy_pct": 100.0,
+    "numerical_accuracy_pct": 100.0,
+    "source_traceability_pct": 100.0,
+    "ic_note_completeness_pct": 100.0,
+    "end_to_end_runtime_s": 48.28
+  },
+  "rubric_7_criteria": {
+    "extraction_accuracy": {
+      "label": "Extraction Accuracy",
+      "weight_pct": 20.0,
+      "target_display": ">= 95%",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (60/60)",
+      "status": "MET",
+      "points": 20.0
+    },
+    "numerical_accuracy": {
+      "label": "Numerical Accuracy",
+      "weight_pct": 20.0,
+      "target_display": "100% (0 errors)",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (29/29)",
+      "status": "MET",
+      "points": 20.0
+    },
+    "source_traceability": {
+      "label": "Source Traceability",
+      "weight_pct": 15.0,
+      "target_display": "100%",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (163/163 records, 70/70 IC facts)",
+      "status": "MET",
+      "points": 15.0
+    },
+    "policy_compliance": {
+      "label": "Policy Compliance",
+      "weight_pct": 15.0,
+      "target_display": "10/10 rules + blocker",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (10/10 rules, blocked=True)",
+      "status": "MET",
+      "points": 15.0
+    },
+    "output_completeness": {
+      "label": "Output Completeness",
+      "weight_pct": 10.0,
+      "target_display": ">= 90%",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (9/9 IC + 9/9 sheets)",
+      "status": "MET",
+      "points": 10.0
+    },
+    "productivity": {
+      "label": "Productivity (Time Saved)",
+      "weight_pct": 10.0,
+      "target_display": ">= 60% time saved",
+      "measured_pct": 99.55,
+      "measured_display": "99.55% saved (48.28s cold, 2.14s cached vs 180m manual)",
+      "status": "MET",
+      "points": 10.0
+    },
+    "usability_auditability": {
+      "label": "Usability & Auditability",
+      "weight_pct": 10.0,
+      "target_display": "100% (5/5 checks)",
+      "measured_pct": 100.0,
+      "measured_display": "100.0% (5/5 checks)",
+      "status": "MET",
+      "points": 10.0
+    }
+  },
+  "weighted_score": {
+    "score": 100.0,
+    "max_score": 100.0,
+    "criteria_met": 7,
+    "criteria_total": 7,
+    "all_targets_met": true
+  },
+  "targets": {
+    "extraction_accuracy_pct": 95.0,
+    "numerical_accuracy_pct": 100.0,
+    "source_traceability_pct": 100.0,
+    "ic_note_completeness_pct": 90.0
+  },
+  "weights": {
+    "extraction_accuracy_pct": "20%",
+    "numerical_accuracy_pct": "20%",
+    "source_traceability_pct": "15%",
+    "ic_note_completeness_pct": "10%",
+    "end_to_end_runtime_s": "10% (productivity baseline)"
+  },
+  "runtime": {
+    "cold_total_s": 48.28,
+    "warm_total_s": 2.14,
+    "ingest_and_compute_s": 46.28,
+    "outputs_s": 1.97,
+    "total_s": 48.28,
+    "note": "Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv)."
+  },
+  "extraction": {
+    "scored_fields": 60,
+    "matched": 60,
+    "extraction_accuracy_pct": 100.0,
+    "unit_match_pct": 100.0,
+    "verbatim_quote_pct": 100.0,
+    "page_agreement_pct": 100.0,
+    "by_domain": {
+      "anchor": {
+        "matched": 5,
+        "scored": 5,
+        "accuracy_pct": 100.0
+      },
+      "financial": {
+        "matched": 15,
+        "scored": 15,
+        "accuracy_pct": 100.0
+      },
+      "issue": {
+        "matched": 6,
+        "scored": 6,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 10,
+        "scored": 10,
+        "accuracy_pct": 100.0
+      },
+      "market": {
+        "matched": 6,
+        "scored": 6,
+        "accuracy_pct": 100.0
+      },
+      "objects": {
+        "matched": 5,
+        "scored": 5,
+        "accuracy_pct": 100.0
+      },
+      "risk": {
+        "matched": 7,
+        "scored": 7,
+        "accuracy_pct": 100.0
+      },
+      "valuation": {
+        "matched": 6,
+        "scored": 6,
+        "accuracy_pct": 100.0
+      }
+    },
+    "by_mandatory_level": {
+      "CRITICAL": {
+        "matched": 30,
+        "scored": 30,
+        "accuracy_pct": 100.0
+      },
+      "NON_CRITICAL": {
+        "matched": 30,
+        "scored": 30,
+        "accuracy_pct": 100.0
+      }
+    },
+    "fields": [
+      {
+        "field": "issuer_name",
+        "domain": "issuer",
+        "period": "n/a",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "Tonbo Imaging India Limited",
+        "unit": "text",
+        "got": [
+          "Tonbo Imaging India Limited"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.3 \u2014 CORPORATE PROFILE"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "cin",
+        "domain": "issuer",
+        "period": "n/a",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "U26700KA2003PLC033043",
+        "unit": "cin",
+        "got": [
+          "U26700KA2003PLC033043"
+        ],
+        "got_units": [
+          "cin"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.1 \u2014 COVER PAGE"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "incorporation_date",
+        "domain": "issuer",
+        "period": "n/a",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "December 18, 2003",
+        "unit": "date",
+        "got": [
+          "December 18, 2003"
+        ],
+        "got_units": [
+          "date"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.3 \u2014 CORPORATE PROFILE"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "registered_office",
+        "domain": "issuer",
+        "period": "n/a",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "No.3 Chikkayellappa Tower-II, 1st C Main, Sarjapur Main Road, Jakkasandra Extension, Chikkayellappa Industrial Layout, Bengaluru 560 034, Karnataka, India",
+        "unit": "text",
+        "got": [
+          "No.3 Chikkayellappa Tower-II, 1st C Main, Sarjapur Main Road, Jakkasandra Extension, Chikkayellappa Industrial Layout, Bengaluru 560 034, Karnataka, India"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.3 \u2014 CORPORATE PROFILE"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "promoters",
+        "domain": "issuer",
+        "period": "as at RHP",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "ANKIT KUMAR, ARVIND KONDANGI LAKSHMIKUMAR AND CECILIA D\u2019SOUZA",
+        "unit": "text",
+        "got": [
+          "ANKIT KUMAR, ARVIND KONDANGI LAKSHMIKUMAR AND CECILIA D\u2019SOUZA"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.1 \u2014 COVER PAGE"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "order_book",
+        "domain": "issuer",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "3142.40",
+        "unit": "INR_mn",
+        "got": [
+          "3142.40"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.50 (printed 45) \u2014 SECTION IV \u2013 OUR BUSINESS"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "rd_engineers_count",
+        "domain": "issuer",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "130",
+        "unit": "employees",
+        "got": [
+          "130"
+        ],
+        "got_units": [
+          "employees"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.256 (printed 251) \u2014 SECTION IV \u2013 OUR BUSINESS"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "systems_deployed_count",
+        "domain": "issuer",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "28000",
+        "unit": "systems",
+        "got": [
+          "28000"
+        ],
+        "got_units": [
+          "systems"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.236 (printed 231) \u2014 SECTION IV \u2013 OUR BUSINESS"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "credit_rating",
+        "domain": "issuer",
+        "period": "current",
+        "source": "CRISIL-RR",
+        "mandatory_level": "CRITICAL",
+        "expected": "BBB+",
+        "unit": "rating",
+        "got": [
+          "BBB+"
+        ],
+        "got_units": [
+          "rating"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Rating Action header"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "rating_outlook",
+        "domain": "issuer",
+        "period": "current",
+        "source": "CRISIL-RR",
+        "mandatory_level": "CRITICAL",
+        "expected": "Stable",
+        "unit": "outlook",
+        "got": [
+          "Stable"
+        ],
+        "got_units": [
+          "outlook"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Rating Action header"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "offer_for_sale_shares",
+        "domain": "issue",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "12174046",
+        "unit": "shares",
+        "got": [
+          "12174046"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "face_value",
+        "domain": "issue",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "2",
+        "unit": "INR",
+        "got": [
+          "2"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "post_issue_shares",
+        "domain": "issue",
+        "period": "post-issue",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "57282100",
+        "unit": "shares",
+        "got": [
+          "57282100"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.89 (printed 84)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "issue_price",
+        "domain": "issue",
+        "period": "offer",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "CRITICAL",
+        "expected": "700.00",
+        "unit": "INR",
+        "got": [
+          "700.00"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.1"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "offer_for_sale_shares",
+        "domain": "issue",
+        "period": "offer",
+        "source": "TONBO-AP",
+        "mandatory_level": "CRITICAL",
+        "expected": "12174046",
+        "unit": "shares",
+        "got": [
+          "12174046"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.6 (printed 6)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "face_value",
+        "domain": "issue",
+        "period": "offer",
+        "source": "TONBO-AP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "2",
+        "unit": "INR",
+        "got": [
+          "2"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.6 (printed 6)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "revenue_from_operations",
+        "domain": "financial",
+        "period": "FY2024",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "4281.89",
+        "unit": "INR_mn",
+        "got": [
+          "4281.89",
+          "4281.89"
+        ],
+        "got_units": [
+          "INR_mn",
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)",
+          "p.94 (printed 89)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "revenue_from_operations",
+        "domain": "financial",
+        "period": "FY2025",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "4690.80",
+        "unit": "INR_mn",
+        "got": [
+          "4690.80",
+          "4690.80"
+        ],
+        "got_units": [
+          "INR_mn",
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)",
+          "p.94 (printed 89)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "revenue_from_operations",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "3626.48",
+        "unit": "INR_mn",
+        "got": [
+          "3626.48",
+          "3626.48"
+        ],
+        "got_units": [
+          "INR_mn",
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)",
+          "p.94 (printed 89)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "revenue_from_operations",
+        "domain": "financial",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "360.08",
+        "unit": "INR_mn",
+        "got": [
+          "360.08",
+          "360.08"
+        ],
+        "got_units": [
+          "INR_mn",
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)",
+          "p.94 (printed 89)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "total_income",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "3699.39",
+        "unit": "INR_mn",
+        "got": [
+          "3699.39",
+          "3699.39"
+        ],
+        "got_units": [
+          "INR_mn",
+          "UNKNOWN"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.94 (printed 89)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "restated_profit",
+        "domain": "financial",
+        "period": "FY2024",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "685.43",
+        "unit": "INR_mn",
+        "got": [
+          "685.43"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "restated_profit",
+        "domain": "financial",
+        "period": "FY2025",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "727.57",
+        "unit": "INR_mn",
+        "got": [
+          "727.57"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "restated_profit",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "508.80",
+        "unit": "INR_mn",
+        "got": [
+          "508.80"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "restated_profit",
+        "domain": "financial",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "-177.37",
+        "unit": "INR_mn",
+        "got": [
+          "-177.37"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "ebitda",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "1046.18",
+        "unit": "INR_mn",
+        "got": [
+          "1046.18"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "ebitda",
+        "domain": "financial",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "-130.37",
+        "unit": "INR_mn",
+        "got": [
+          "-130.37"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "net_worth",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "5531.59",
+        "unit": "INR_mn",
+        "got": [
+          "5531.59",
+          "5531.59",
+          "5531.59"
+        ],
+        "got_units": [
+          "INR_mn",
+          "INR_mn",
+          "UNKNOWN"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.263 (printed 258)",
+          "p.409 (printed 404)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "total_borrowings",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-AP",
+        "mandatory_level": "CRITICAL",
+        "expected": "1160.64",
+        "unit": "INR_mn",
+        "got": [
+          "1160.64"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.7 (printed 7)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "total_borrowings",
+        "domain": "financial",
+        "period": "Q1FY2027",
+        "source": "TONBO-AP",
+        "mandatory_level": "CRITICAL",
+        "expected": "1297.16",
+        "unit": "INR_mn",
+        "got": [
+          "1297.16"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.7 (printed 7)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "eps_diluted",
+        "domain": "financial",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "8.88",
+        "unit": "INR",
+        "got": [
+          "8.88"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "ronw_reported",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "9.75",
+        "unit": "%",
+        "got": [
+          "9.75"
+        ],
+        "got_units": [
+          "%"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "peer_pe_astra_microwave_products_limited",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "83.92",
+        "unit": "x",
+        "got": [
+          "83.92"
+        ],
+        "got_units": [
+          "x"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "peer_pe_bharat_electronics_limited",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "45.70",
+        "unit": "x",
+        "got": [
+          "45.70"
+        ],
+        "got_units": [
+          "x"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "peer_pe_data_patterns_india_limited",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "87.29",
+        "unit": "x",
+        "got": [
+          "87.29"
+        ],
+        "got_units": [
+          "x"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "peer_pe_paras_defence_and_space_technologies_lim",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "117.74",
+        "unit": "x",
+        "got": [
+          "117.74"
+        ],
+        "got_units": [
+          "x"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "peer_pe_zen_technologies_limited",
+        "domain": "valuation",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "73.44",
+        "unit": "x",
+        "got": [
+          "73.44"
+        ],
+        "got_units": [
+          "x"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.146 (printed 141)"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "qib_subscription",
+        "domain": "market",
+        "period": "issue close",
+        "source": "SNAP-TONBO-SUB",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "293.56",
+        "unit": "times",
+        "got": [
+          "293.56"
+        ],
+        "got_units": [
+          "times"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Subscription status"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "nii_subscription",
+        "domain": "market",
+        "period": "issue close",
+        "source": "SNAP-TONBO-SUB",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "170.94",
+        "unit": "times",
+        "got": [
+          "170.94"
+        ],
+        "got_units": [
+          "times"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Subscription status"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "retail_subscription",
+        "domain": "market",
+        "period": "issue close",
+        "source": "SNAP-TONBO-SUB",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "31.07",
+        "unit": "times",
+        "got": [
+          "31.07"
+        ],
+        "got_units": [
+          "times"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Subscription status"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "total_subscription",
+        "domain": "market",
+        "period": "issue close",
+        "source": "SNAP-TONBO-SUB",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "132.81",
+        "unit": "times",
+        "got": [
+          "132.81"
+        ],
+        "got_units": [
+          "times"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Subscription status"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "listing_price",
+        "domain": "market",
+        "period": "2026-10-23",
+        "source": "SNAP-TONBO-MKT",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "1160.00",
+        "unit": "INR",
+        "got": [
+          "1160.00"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Listing performance"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "market_price_close",
+        "domain": "market",
+        "period": "2026-10-23",
+        "source": "SNAP-TONBO-MKT",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "1133.80",
+        "unit": "INR",
+        "got": [
+          "1133.80"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "Listing performance"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "top5_customer_revenue_pct",
+        "domain": "risk",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "53.03",
+        "unit": "%",
+        "got": [
+          "53.03"
+        ],
+        "got_units": [
+          "%"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.29 (printed 24) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Customer Concentration #2"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "top10_customer_revenue_pct",
+        "domain": "risk",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "77.83",
+        "unit": "%",
+        "got": [
+          "77.83"
+        ],
+        "got_units": [
+          "%"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.29 (printed 24) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Customer Concentration #2"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "operating_cash_flow",
+        "domain": "risk",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "-632.16",
+        "unit": "INR_mn",
+        "got": [
+          "-632.16"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.40 (printed 35) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Negative Cash Flows #12"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "operating_cash_flow",
+        "domain": "risk",
+        "period": "Q1FY2027",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "-146.83",
+        "unit": "INR_mn",
+        "got": [
+          "-146.83"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.40 (printed 35) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Negative Cash Flows #12"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "risk_deferred_order_west_asia",
+        "domain": "risk",
+        "period": "FY2026",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "514.41",
+        "unit": "INR_mn",
+        "got": [
+          "514.41"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.28 (printed 23) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Internal Risk Factors #1"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "tax_proceedings_amount",
+        "domain": "risk",
+        "period": "as at RHP",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "35.62",
+        "unit": "INR_mn",
+        "got": [
+          "35.62"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.62 (printed 57) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Outstanding Litigation #32"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "tax_proceedings_count",
+        "domain": "risk",
+        "period": "as at RHP",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "6",
+        "unit": "proceedings",
+        "got": [
+          "6"
+        ],
+        "got_units": [
+          "proceedings"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.62 (printed 57) \u2014 SECTION II \u2013 RISK FACTORS \u2014 Outstanding Litigation #32"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "fresh_issue_amount",
+        "domain": "objects",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "0",
+        "unit": "INR_mn",
+        "got": [
+          "0"
+        ],
+        "got_units": [
+          "INR_mn"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134) \u2014 OBJECTS OF THE OFFER"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "objects_ofs_shares",
+        "domain": "objects",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "CRITICAL",
+        "expected": "12174046",
+        "unit": "shares",
+        "got": [
+          "12174046"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134) \u2014 OBJECTS OF THE OFFER"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "fresh_issue_size_disclosure",
+        "domain": "objects",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "Not applicable",
+        "unit": "text",
+        "got": [
+          "Not applicable"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.1 \u2014 DETAILS OF THE OFFER TO PUBLIC"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "fresh_issue_vs_ofs_split",
+        "domain": "objects",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "Our Company will not receive any proceeds from the Offer",
+        "unit": "text",
+        "got": [
+          "Our Company will not receive any proceeds from the Offer"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134) \u2014 OBJECTS OF THE OFFER"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "stated_objects_of_issue",
+        "domain": "objects",
+        "period": "offer",
+        "source": "TONBO-RHP",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "achieve the benefits of listing the Equity Shares of face value of \u20b92 each on the Stock Exchanges and for the Offer for Sale of up to 12,174,046 Equity Shares",
+        "unit": "text",
+        "got": [
+          "achieve the benefits of listing the Equity Shares of face value of \u20b92 each on the Stock Exchanges and for the Offer for Sale of up to 12,174,046 Equity Shares"
+        ],
+        "got_units": [
+          "text"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.139 (printed 134) \u2014 OBJECTS OF THE OFFER"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "anchor_allocation_price",
+        "domain": "anchor",
+        "period": "2026-10-14",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "CRITICAL",
+        "expected": "700.00",
+        "unit": "INR",
+        "got": [
+          "700.00"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.1"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "anchor_shares_allotted",
+        "domain": "anchor",
+        "period": "2026-10-14",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "CRITICAL",
+        "expected": "3648013",
+        "unit": "shares",
+        "got": [
+          "3648013"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.4"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "anchor_total_amount_inr",
+        "domain": "anchor",
+        "period": "2026-10-14",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "CRITICAL",
+        "expected": "2553609100.00",
+        "unit": "INR",
+        "got": [
+          "2553609100.00"
+        ],
+        "got_units": [
+          "INR"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.4"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "anchor_dmf_shares",
+        "domain": "anchor",
+        "period": "2026-10-14",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "2105565",
+        "unit": "shares",
+        "got": [
+          "2105565"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.4"
+        ],
+        "resolved_value_correct": true
+      },
+      {
+        "field": "anchor_insurer_shares",
+        "domain": "anchor",
+        "period": "2026-10-14",
+        "source": "TONBO-ANCHOR",
+        "mandatory_level": "NON_CRITICAL",
+        "expected": "285810",
+        "unit": "shares",
+        "got": [
+          "285810"
+        ],
+        "got_units": [
+          "shares"
+        ],
+        "result": "MATCH",
+        "cited_page_agrees": true,
+        "pages_cited": [
+          "p.6"
+        ],
+        "resolved_value_correct": true
+      }
+    ]
+  },
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 29,
+    "matched": 29,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 162,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "traceability": {
+    "material_facts": 34,
+    "traceable": 34,
+    "source_traceability_pct": 100.0,
+    "material_facts_traceability_pct": 100.0,
+    "extracted_fields_checked": 163,
+    "extracted_fields_traceable": 163,
+    "extracted_fields_traceability_pct": 100.0,
+    "ic_note_facts_checked": 70,
+    "ic_note_facts_cited": 70,
+    "ic_note_facts_traceability_pct": 100.0,
+    "printed_page_recorded_pct": 82.35,
+    "note": "Printed page is recorded where the document prints page labels; anchor letter, snapshots, and rating header do not.",
+    "untraceable": []
+  },
+  "policy_compliance": {
+    "rules_evaluated": 10,
+    "rules_expected": 10,
+    "all_10_rules_ok": true,
+    "conclusion_blocked_guard_ok": true,
+    "pass_path_unblock_ok": true,
+    "policy_compliance_pct": 100.0,
+    "rules": [
+      {
+        "rule": "R1_CREDIT_RATING",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": false,
+        "clause_pending": true,
+        "actual_value": "Crisil BBB+ (Stable)",
+        "ok": true
+      },
+      {
+        "rule": "R2_POST_ISSUE_MCAP",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": false,
+        "clause_pending": true,
+        "actual_value": "Rs4,009.75 crore",
+        "ok": true
+      },
+      {
+        "rule": "R3_PROFITABILITY_3Y",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": false,
+        "clause_pending": true,
+        "actual_value": "FY2024: Rs685.43 mn; FY2025: Rs727.57 mn; FY2026: Rs508.80 mn",
+        "ok": true
+      },
+      {
+        "rule": "R4_FREE_FLOAT",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": false,
+        "clause_pending": true,
+        "actual_value": ">= 21.25% (lower bound)",
+        "ok": true
+      },
+      {
+        "rule": "R5_BANK_HOLDING",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "0.2494%",
+        "ok": true
+      },
+      {
+        "rule": "R6_CONCENTRATION",
+        "present": true,
+        "status": "FAIL",
+        "expected_status": "FAIL",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "Rs55.00 crore (headroom -Rs5.00 crore)",
+        "ok": true
+      },
+      {
+        "rule": "R7_STOP_LOSS",
+        "present": true,
+        "status": "MANUAL_REVIEW",
+        "expected_status": "MANUAL_REVIEW",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "Trigger Rs665.00; latest price stale",
+        "ok": true
+      },
+      {
+        "rule": "L1_ISSUER_LIMIT",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "40.00% used, headroom Rs15.00 crore",
+        "ok": true
+      },
+      {
+        "rule": "L2_ANNUAL_IPO_LIMIT",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "78.00% used, headroom Rs110.00 crore",
+        "ok": true
+      },
+      {
+        "rule": "L3_CAPITAL_MARKET_EXPOSURE",
+        "present": true,
+        "status": "CONDITIONAL",
+        "expected_status": "CONDITIONAL",
+        "is_synthetic": true,
+        "clause_pending": true,
+        "actual_value": "88.00% used, headroom Rs240.00 crore",
+        "ok": true
+      }
+    ]
+  },
+  "completeness": {
+    "sections": 9,
+    "filled": 9,
+    "ic_note_completeness_pct": 100.0,
+    "ic_sections_total": 10,
+    "human_recommendation_guard_ok": true,
+    "sections_with_cited_content_pct": 100.0,
+    "workbook_sheets_expected": 9,
+    "workbook_sheets_present": 9,
+    "workbook_sheets_populated": 9,
+    "workbook_completeness_pct": 100.0,
+    "output_completeness_pct": 100.0,
+    "narrative_provider": "offline_stub",
+    "note": "Compliance status is rule output; Recommendation section is preserved for authorised humans only.",
+    "detail": [
+      {
+        "section": "Executive summary",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Company and industry profile",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Issue details",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Financial analysis",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Strengths",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Risks",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Valuation",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Anchor assessment",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      },
+      {
+        "section": "Compliance status",
+        "cited_content": true,
+        "narrative": true,
+        "filled": true
+      }
+    ]
+  },
+  "productivity": {
+    "manual_baseline_minutes": 180.0,
+    "manual_baseline_seconds": 10800.0,
+    "manual_baseline_breakdown": [
+      {
+        "task": "Read 554-page RHP, Abridged Prospectus, Anchor Letter & snapshots; extract 60+ fields with citations",
+        "minutes": 75.0
+      },
+      {
+        "task": "Build multi-sheet Excel IPO Working & Anchor Book with formulas and cross-checks",
+        "minutes": 45.0
+      },
+      {
+        "task": "Evaluate 7 mandatory policy rules + 3 CME exposure limits and flag breaches/conflicts",
+        "minutes": 15.0
+      },
+      {
+        "task": "Draft 10-section IC Note + Exception Report with verbatim citations and audit log",
+        "minutes": 45.0
+      }
+    ],
+    "automated_cold_seconds": 48.28,
+    "automated_warm_seconds": 2.14,
+    "time_saved_cold_pct": 99.55,
+    "time_saved_warm_pct": 99.98,
+    "conservative_60m_baseline_time_saved_pct": 98.66,
+    "target_pct": 60.0,
+    "status": "MET"
+  },
+  "usability_auditability": {
+    "checks_passed": 5,
+    "checks_total": 5,
+    "usability_auditability_pct": 100.0,
+    "pdf_export_generated": true,
+    "version_before": 1,
+    "version_after": 2,
+    "audit_events": 29,
+    "checks": {
+      "maker_checker_rbac": true,
+      "immutable_override_overlay": true,
+      "persisted_comments_and_viewer_guard": true,
+      "versioned_regeneration": true,
+      "sha256_chain_verified_and_tamper_evident": true
+    }
+  },
+  "llm_token_cost": {
+    "fx_inr_per_usd": 85.0,
+    "pricing_usd_per_1m": {
+      "gemini-3.5-flash-lite": {
+        "input": 0.1,
+        "output": 0.4
+      },
+      "gpt-4o-mini": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "gpt-4o": {
+        "input": 2.5,
+        "output": 10.0
+      },
+      "llama3.1 (on-prem)": {
+        "input": 0.0,
+        "output": 0.0
+      },
+      "deterministic-template": {
+        "input": 0.0,
+        "output": 0.0
+      }
+    },
+    "token_source": "measured_live_gemini_api",
+    "measurement_note": "Narration prompt chars = 46,577 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
+    "narration_sections": [
+      {
+        "section": "Executive summary",
+        "prompt_chars": 12349
+      },
+      {
+        "section": "Company and industry profile",
+        "prompt_chars": 4835
+      },
+      {
+        "section": "Issue details",
+        "prompt_chars": 5017
+      },
+      {
+        "section": "Financial analysis",
+        "prompt_chars": 3697
+      },
+      {
+        "section": "Strengths",
+        "prompt_chars": 7932
+      },
+      {
+        "section": "Risks",
+        "prompt_chars": 6758
+      },
+      {
+        "section": "Valuation",
+        "prompt_chars": 2619
+      },
+      {
+        "section": "Anchor assessment",
+        "prompt_chars": 3370
+      }
+    ],
+    "live_proof_summary": {
+      "extraction": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 6.9,
+        "token_usage": {
+          "calls": 2,
+          "input_tokens": 6952,
+          "output_tokens": 1629,
+          "total_tokens": 8581,
+          "source": "api"
+        }
+      },
+      "narration": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 20.34,
+        "sections_drafted": 8,
+        "all_passed_guard": true,
+        "token_usage": {
+          "calls": 8,
+          "input_tokens": 19508,
+          "output_tokens": 1787,
+          "total_tokens": 21295,
+          "source": "api"
+        }
+      }
+    },
+    "provider_table": [
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.002666,
+        "cost_inr": 0.2266
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "workflow": "Hybrid (+ 4-page RHP LLM cross-check)",
+        "input_tokens": 26460,
+        "output_tokens": 3416,
+        "total_tokens": 29876,
+        "cost_usd": 0.004012,
+        "cost_inr": 0.3411
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o-mini",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.003998,
+        "cost_inr": 0.3399
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o-mini",
+        "workflow": "Hybrid (+ 4-page RHP LLM cross-check)",
+        "input_tokens": 26460,
+        "output_tokens": 3416,
+        "total_tokens": 29876,
+        "cost_usd": 0.006019,
+        "cost_inr": 0.5116
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.06664,
+        "cost_inr": 5.6644
+      },
+      {
+        "provider": "ollama (local on-prem)",
+        "model": "llama3.1 (on-prem)",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.0,
+        "cost_inr": 0.0
+      },
+      {
+        "provider": "offline_stub",
+        "model": "deterministic-template",
+        "workflow": "Air-gapped template (0 LLM tokens)",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0.0,
+        "cost_inr": 0.0
+      }
+    ],
+    "summary_line": "Per-IPO LLM cost (measured_live_gemini_api): Gemini 3.5 Flash-Lite standard = 21,295 tokens ($0.00267 / \u20b90.2266); hybrid = 29,876 tokens ($0.00401 / \u20b90.3411); Ollama / offline_stub = \u20b90.00."
+  },
+  "outputs": {
+    "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
+    "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
+    "exception_report": "FolioProof_Exception_Report_v1.md",
+    "audit_trail": "FolioProof_Audit_Trail_v1.csv",
+    "ic_note_pdf": "FolioProof_IC_Note_Draft_v1.pdf"
+  },
+  "verdicts": {
+    "extraction_accuracy_pct": true,
+    "numerical_accuracy_pct": true,
+    "source_traceability_pct": true,
+    "ic_note_completeness_pct": true
+  }
+}

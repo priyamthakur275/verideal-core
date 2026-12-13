@@ -177,6 +177,24 @@ class _HTTPClient:
         self.model = model or os.environ.get("VERIDEAL_LLM_MODEL") or self.default_model
         self.api_key = api_key if api_key is not None else os.environ.get("VERIDEAL_LLM_API_KEY", "")
         self.post, self.timeout = transport or http_post_json, timeout
+        self.usage_history: list[dict] = []
+
+    def _record_usage(self, system: str, user: str, output: str, input_tokens: int | None = None,
+                      output_tokens: int | None = None, source: str = "estimated") -> None:
+        p_chars = len(system or "") + len(user or "")
+        o_chars = len(output or "")
+        in_tok = int(input_tokens) if input_tokens is not None else max(1, (p_chars + 3) // 4)
+        out_tok = int(output_tokens) if output_tokens is not None else (max(1, (o_chars + 3) // 4) if o_chars else 0)
+        self.usage_history.append({
+            "provider": getattr(self, "name", type(self).__name__),
+            "model": getattr(self, "model", ""),
+            "prompt_chars": p_chars,
+            "output_chars": o_chars,
+            "input_tokens": in_tok,
+            "output_tokens": out_tok,
+            "total_tokens": in_tok + out_tok,
+            "token_source": source,
+        })
 
 
 class OpenAICompatibleClient(_HTTPClient):
@@ -196,7 +214,15 @@ class OpenAICompatibleClient(_HTTPClient):
             "model": self.model, "temperature": 0,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, self.timeout)
         try:
-            return r["choices"][0]["message"]["content"] or ""
+            text = r["choices"][0]["message"]["content"] or ""
+            u = r.get("usage") or {}
+            self._record_usage(
+                system, user, text,
+                input_tokens=u.get("prompt_tokens"),
+                output_tokens=u.get("completion_tokens"),
+                source="api" if ("prompt_tokens" in u or "completion_tokens" in u) else "estimated",
+            )
+            return text
         except (KeyError, IndexError, TypeError) as e:
             raise ProviderError(f"unexpected response shape: {str(r)[:200]}") from e
 
@@ -209,13 +235,27 @@ class OllamaClient(_HTTPClient):
             "model": self.model, "stream": False, "options": {"temperature": 0},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, self.timeout)
         try:
-            return r["message"]["content"] or ""
+            text = r["message"]["content"] or ""
+            self._record_usage(
+                system, user, text,
+                input_tokens=r.get("prompt_eval_count"),
+                output_tokens=r.get("eval_count"),
+                source="api" if ("prompt_eval_count" in r or "eval_count" in r) else "estimated",
+            )
+            return text
         except (KeyError, TypeError) as e:
             raise ProviderError(f"unexpected response shape: {str(r)[:200]}") from e
 
 
 class GeminiClient(_HTTPClient):
     name, default_url, default_model = "gemini", "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite"
+
+    def __init__(self, base_url: str | None = None, model: str | None = None, api_key: str | None = None,
+                 transport: Transport | None = None, timeout: int = 60):
+        key = api_key if api_key is not None else (
+            os.environ.get("VERIDEAL_LLM_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
+        )
+        super().__init__(base_url=base_url, model=model, api_key=key, transport=transport, timeout=timeout)
 
     def complete(self, system: str, user: str) -> str:
         h = {"x-goog-api-key": self.api_key} if self.api_key else {}
@@ -224,7 +264,15 @@ class GeminiClient(_HTTPClient):
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0}}, self.timeout)
         try:
-            return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+            text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+            u = r.get("usageMetadata") or {}
+            self._record_usage(
+                system, user, text,
+                input_tokens=u.get("promptTokenCount"),
+                output_tokens=u.get("candidatesTokenCount"),
+                source="api" if ("promptTokenCount" in u or "candidatesTokenCount" in u) else "estimated",
+            )
+            return text
         except (KeyError, IndexError, TypeError) as e:
             raise ProviderError(f"unexpected response shape: {str(r)[:200]}") from e
 
@@ -246,7 +294,15 @@ class AnthropicClient(_HTTPClient):
             "model": self.model, "max_tokens": 4000, "temperature": 0, "system": system,
             "messages": [{"role": "user", "content": user}]}, self.timeout)
         try:
-            return "".join(b.get("text", "") for b in r["content"] if isinstance(b, dict) and b.get("type") == "text")
+            text = "".join(b.get("text", "") for b in r["content"] if isinstance(b, dict) and b.get("type") == "text")
+            u = r.get("usage") or {}
+            self._record_usage(
+                system, user, text,
+                input_tokens=u.get("input_tokens"),
+                output_tokens=u.get("output_tokens"),
+                source="api" if ("input_tokens" in u or "output_tokens" in u) else "estimated",
+            )
+            return text
         except (KeyError, TypeError) as e:
             raise ProviderError(f"unexpected response shape: {str(r)[:200]}") from e
 
@@ -255,22 +311,39 @@ class OfflineStubClient:
     """Deterministic, no network. Writes a plain template paragraph from the facts JSON (or empty fields for
     extraction), so the demo never depends on Wi-Fi. It is labelled as a template in the audit log and in the note."""
     name = "offline_stub"
+    model = "deterministic-template"
+
+    def __init__(self):
+        self.usage_history: list[dict] = []
 
     def complete(self, system: str, user: str) -> str:
         if "<page" in user and '{"fields":' in system:
-            return '{"fields": []}'
-        m = re.search(r"<facts>\n(.*)\n</facts>", user, re.S)
-        ctx = json.loads(m.group(1)) if m else {"facts": [], "metrics": []}
-        parts = []
-        for f in ctx.get("facts", [])[:5]:
-            parts.append(f"{f['field'].replace('_', ' ')} ({f['period']}) is {f['value']} {f['unit']} "
-                         f"per {f['source_file']}, {f['page']}")
-        for k in ctx.get("metrics", [])[:4]:
-            parts.append(f"{k['metric'].replace('_', ' ')} is {k['value']} {k['unit']}")
-        if not parts:
-            return "No cited facts are available for this section yet."
-        return ("Template draft from cited records: " + "; ".join(parts) +
-                ". Figures are as extracted and computed; reviewer judgement applies.")
+            out = '{"fields": []}'
+        else:
+            m = re.search(r"<facts>\n(.*)\n</facts>", user, re.S)
+            ctx = json.loads(m.group(1)) if m else {"facts": [], "metrics": []}
+            parts = []
+            for f in ctx.get("facts", [])[:5]:
+                parts.append(f"{f['field'].replace('_', ' ')} ({f['period']}) is {f['value']} {f['unit']} "
+                             f"per {f['source_file']}, {f['page']}")
+            for k in ctx.get("metrics", [])[:4]:
+                parts.append(f"{k['metric'].replace('_', ' ')} is {k['value']} {k['unit']}")
+            if not parts:
+                out = "No cited facts are available for this section yet."
+            else:
+                out = ("Template draft from cited records: " + "; ".join(parts) +
+                       ". Figures are as extracted and computed; reviewer judgement applies.")
+        self.usage_history.append({
+            "provider": self.name,
+            "model": self.model,
+            "prompt_chars": len(system or "") + len(user or ""),
+            "output_chars": len(out),
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
+            "token_source": "offline_template",
+        })
+        return out
 
 
 PROVIDERS = {"openai_compatible": OpenAICompatibleClient, "ollama": OllamaClient, "gemini": GeminiClient,

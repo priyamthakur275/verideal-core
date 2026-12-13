@@ -1,0 +1,225 @@
+{
+  "timestamp_utc": "2026-12-13T10:50:10.841732+00:00",
+  "issuer": "Tonbo Imaging India Limited",
+  "cold_run": {
+    "cold_parse": true,
+    "ingest_and_compute_s": 46.28,
+    "review_s": 0.01,
+    "narrate_s": 0.01,
+    "outputs_s": 1.97,
+    "total_s": 48.28,
+    "outputs": {
+      "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
+      "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
+      "exception_report": "FolioProof_Exception_Report_v1.md",
+      "audit_trail": "FolioProof_Audit_Trail_v1.csv",
+      "ic_note_pdf": "FolioProof_IC_Note_Draft_v1.pdf"
+    }
+  },
+  "warm_run": {
+    "cold_parse": false,
+    "ingest_and_compute_s": 0.85,
+    "review_s": 0.01,
+    "narrate_s": 0.01,
+    "outputs_s": 1.27,
+    "total_s": 2.14,
+    "outputs": {
+      "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
+      "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
+      "exception_report": "FolioProof_Exception_Report_v1.md",
+      "audit_trail": "FolioProof_Audit_Trail_v1.csv",
+      "ic_note_pdf": "FolioProof_IC_Note_Draft_v1.pdf"
+    }
+  },
+  "productivity": {
+    "manual_baseline_minutes": 180.0,
+    "manual_baseline_seconds": 10800.0,
+    "manual_baseline_breakdown": [
+      {
+        "task": "Read 554-page RHP, Abridged Prospectus, Anchor Letter & snapshots; extract 60+ fields with citations",
+        "minutes": 75.0
+      },
+      {
+        "task": "Build multi-sheet Excel IPO Working & Anchor Book with formulas and cross-checks",
+        "minutes": 45.0
+      },
+      {
+        "task": "Evaluate 7 mandatory policy rules + 3 CME exposure limits and flag breaches/conflicts",
+        "minutes": 15.0
+      },
+      {
+        "task": "Draft 10-section IC Note + Exception Report with verbatim citations and audit log",
+        "minutes": 45.0
+      }
+    ],
+    "automated_cold_seconds": 48.28,
+    "automated_warm_seconds": 2.14,
+    "time_saved_cold_pct": 99.55,
+    "time_saved_warm_pct": 99.98,
+    "conservative_60m_baseline_time_saved_pct": 98.66,
+    "target_pct": 60.0,
+    "status": "MET"
+  },
+  "llm_token_cost": {
+    "fx_inr_per_usd": 85.0,
+    "pricing_usd_per_1m": {
+      "gemini-3.5-flash-lite": {
+        "input": 0.1,
+        "output": 0.4
+      },
+      "gpt-4o-mini": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "gpt-4o": {
+        "input": 2.5,
+        "output": 10.0
+      },
+      "llama3.1 (on-prem)": {
+        "input": 0.0,
+        "output": 0.0
+      },
+      "deterministic-template": {
+        "input": 0.0,
+        "output": 0.0
+      }
+    },
+    "token_source": "measured_live_gemini_api",
+    "measurement_note": "Narration prompt chars = 46,577 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
+    "narration_sections": [
+      {
+        "section": "Executive summary",
+        "prompt_chars": 12349
+      },
+      {
+        "section": "Company and industry profile",
+        "prompt_chars": 4835
+      },
+      {
+        "section": "Issue details",
+        "prompt_chars": 5017
+      },
+      {
+        "section": "Financial analysis",
+        "prompt_chars": 3697
+      },
+      {
+        "section": "Strengths",
+        "prompt_chars": 7932
+      },
+      {
+        "section": "Risks",
+        "prompt_chars": 6758
+      },
+      {
+        "section": "Valuation",
+        "prompt_chars": 2619
+      },
+      {
+        "section": "Anchor assessment",
+        "prompt_chars": 3370
+      }
+    ],
+    "live_proof_summary": {
+      "extraction": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 6.9,
+        "token_usage": {
+          "calls": 2,
+          "input_tokens": 6952,
+          "output_tokens": 1629,
+          "total_tokens": 8581,
+          "source": "api"
+        }
+      },
+      "narration": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "elapsed_seconds": 20.34,
+        "sections_drafted": 8,
+        "all_passed_guard": true,
+        "token_usage": {
+          "calls": 8,
+          "input_tokens": 19508,
+          "output_tokens": 1787,
+          "total_tokens": 21295,
+          "source": "api"
+        }
+      }
+    },
+    "provider_table": [
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.002666,
+        "cost_inr": 0.2266
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "workflow": "Hybrid (+ 4-page RHP LLM cross-check)",
+        "input_tokens": 26460,
+        "output_tokens": 3416,
+        "total_tokens": 29876,
+        "cost_usd": 0.004012,
+        "cost_inr": 0.3411
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o-mini",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.003998,
+        "cost_inr": 0.3399
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o-mini",
+        "workflow": "Hybrid (+ 4-page RHP LLM cross-check)",
+        "input_tokens": 26460,
+        "output_tokens": 3416,
+        "total_tokens": 29876,
+        "cost_usd": 0.006019,
+        "cost_inr": 0.5116
+      },
+      {
+        "provider": "openai_compatible",
+        "model": "gpt-4o",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.06664,
+        "cost_inr": 5.6644
+      },
+      {
+        "provider": "ollama (local on-prem)",
+        "model": "llama3.1 (on-prem)",
+        "workflow": "Standard (rule extract + 8-sec narration)",
+        "input_tokens": 19508,
+        "output_tokens": 1787,
+        "total_tokens": 21295,
+        "cost_usd": 0.0,
+        "cost_inr": 0.0
+      },
+      {
+        "provider": "offline_stub",
+        "model": "deterministic-template",
+        "workflow": "Air-gapped template (0 LLM tokens)",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "cost_usd": 0.0,
+        "cost_inr": 0.0
+      }
+    ],
+    "summary_line": "Per-IPO LLM cost (measured_live_gemini_api): Gemini 3.5 Flash-Lite standard = 21,295 tokens ($0.00267 / \u20b90.2266); hybrid = 29,876 tokens ($0.00401 / \u20b90.3411); Ollama / offline_stub = \u20b90.00."
+  }
+}

@@ -1,11 +1,18 @@
 {
-  "timestamp_utc": "2026-12-06T16:50:12.242683+00:00",
+  "timestamp_utc": "2026-12-13T10:49:10.692185+00:00",
   "provider": "gemini",
   "model": "gemini-3.5-flash-lite",
-  "elapsed_seconds": 11.79,
+  "elapsed_seconds": 20.34,
   "sections_drafted": 8,
   "all_passed_guard": true,
   "audit_chain_verified": true,
+  "token_usage": {
+    "calls": 8,
+    "input_tokens": 19508,
+    "output_tokens": 1787,
+    "total_tokens": 21295,
+    "source": "api"
+  },
   "sections": [
     {
       "section": "Executive summary",
@@ -13,8 +20,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 669,
-      "sanitized_excerpt": "Tonbo Imaging India Limited has an offer for sale of 12174046 shares at an issue price of 700.00 INR per share, with a lot size of 21 shares and a fresh issue a…"
+      "char_count": 749,
+      "sanitized_excerpt": "Tonbo Imaging India Limited (CIN: U26700KA2003PLC033043) is an issuer whose public offer comprised an offer for sale of 12,174,046 equity shares at an issue pri…"
     },
     {
       "section": "Company and industry profile",
@@ -22,8 +29,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 447,
-      "sanitized_excerpt": "Tonbo Imaging India Limited, as stated in Tonbo Imaging India Limited - DAP_p.pdf (p.1), operates within the imaging and defense technology sector. The company'…"
+      "char_count": 720,
+      "sanitized_excerpt": "Incorporated on December 18, 2003, Tonbo Imaging India Limited (CIN: U26700KA2003PLC033043) operates as a global defence electronics original equipment manufact…"
     },
     {
       "section": "Issue details",
@@ -31,8 +38,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 478,
-      "sanitized_excerpt": "The offering consists of an offer for sale of 12,174,046 shares as detailed in Tonbo_RHP_2026-10-10.pdf (page p.139 (printed 134)). The issue price is set at 70…"
+      "char_count": 599,
+      "sanitized_excerpt": "The public offering consists solely of an offer for sale of up to 12,174,046 equity shares, with no fresh issue amount, as detailed in Tonbo_RHP_2026-10-10.pdf …"
     },
     {
       "section": "Financial analysis",
@@ -40,8 +47,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 505,
-      "sanitized_excerpt": "According to Tonbo_RHP_2026-10-10.pdf (p.94, printed 89), revenue from operations was 4281.89 INR million, 4690.80 INR million, and 3626.48 INR million. As repo…"
+      "char_count": 512,
+      "sanitized_excerpt": "According to Tonbo_RHP_2026-10-10.pdf (p.94, printed 89), revenue from operations was 4281.89 INR million, 4690.80 INR million, and 3626.48 INR million respecti…"
     },
     {
       "section": "Strengths",
@@ -49,8 +56,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 647,
-      "sanitized_excerpt": "According to Tonbo_RHP_2026-10-10.pdf (p.409, printed 404), the company reports a net worth of 5531.59 million INR for FY2026. Revenue from operations was recor…"
+      "char_count": 639,
+      "sanitized_excerpt": "According to Tonbo_RHP_2026-10-10.pdf (p.409), the net worth stands at 5531.59 INR million, while total borrowings are reported at 1160.64 INR million in Tonbo_…"
     },
     {
       "section": "Risks",
@@ -58,8 +65,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 599,
-      "sanitized_excerpt": "Key risk considerations for the committee include financial performance and legal exposures documented across the regulatory filings. For Q1FY2027, the company …"
+      "char_count": 867,
+      "sanitized_excerpt": "The company faces several internal and external risks, including cyclicality in the defence procurement sector due to geopolitical drivers and government budget…"
     },
     {
       "section": "Valuation",
@@ -67,8 +74,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 601,
-      "sanitized_excerpt": "The issue price for the offering is INR 700.00, as stated in Tonbo_Anchor_Intimation_2026-10-14.pdf on p.1. For FY2026, the diluted earnings per share is INR 8.…"
+      "char_count": 563,
+      "sanitized_excerpt": "The valuation metrics for the offering at the issue price of INR 700.00 include a price-to-earnings multiple of 78.83x against the FY2026 diluted EPS of INR 8.8…"
     },
     {
       "section": "Anchor assessment",
@@ -76,8 +83,8 @@
       "attempts_used": 1,
       "guard_violations_count": 0,
       "guard_violations": [],
-      "char_count": 455,
-      "sanitized_excerpt": "According to Tonbo_Anchor_Intimation_2026-10-14.pdf (p.4), the anchor investor allocation comprised a total of 3,648,013 shares at an allocation price of 700.00…"
+      "char_count": 674,
+      "sanitized_excerpt": "As detailed in Tonbo_Anchor_Intimation_2026-10-14.pdf (p.4), the anchor investor allocation comprises a total of 3,648,013 shares at an allocation price of 700.…"
     }
   ]
 }

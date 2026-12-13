@@ -70,9 +70,11 @@ def run_extraction_proof(client, secret_values: list[str]) -> dict:
 
     t0 = time.perf_counter()
     ext = LLMExtractor(client, pages_per_call=2, fallback="none")
+    hist_start = len(getattr(client, "usage_history", []))
     cands = ext.extract(doc, page_numbers=pages_tested)
     recs, rejected = to_records(cands, doc, "TONBO-RHP", SourceTier.RHP, "TONBO-RHP")
     elapsed = time.perf_counter() - t0
+    usage_calls = getattr(client, "usage_history", [])[hist_start:]
 
     if ext.used_fallback:
         raise RuntimeError("Live extraction unexpectedly fell back to offline_stub")
@@ -106,6 +108,13 @@ def run_extraction_proof(client, secret_values: list[str]) -> dict:
         "guard_rejected_count": len(rejected),
         "elapsed_seconds": round(elapsed, 2),
         "used_offline_fallback": ext.used_fallback,
+        "token_usage": {
+            "calls": len(usage_calls),
+            "input_tokens": sum(u.get("input_tokens", 0) for u in usage_calls),
+            "output_tokens": sum(u.get("output_tokens", 0) for u in usage_calls),
+            "total_tokens": sum(u.get("total_tokens", 0) for u in usage_calls),
+            "source": usage_calls[0].get("token_source") if usage_calls else "unknown",
+        },
         "verified_fields": verified_fields,
         "rejected_candidates": [
             {"field_name": c.field_name, "period": c.period, "pdf_page": c.pdf_page, "reason": why}
@@ -126,9 +135,11 @@ def run_narration_proof(client, secret_values: list[str]) -> dict:
     apply_demo_review(session)
 
     audit_start = len(session.log.events)
+    hist_start = len(getattr(client, "usage_history", []))
     t0 = time.perf_counter()
     statuses = session.draft_narratives(client, author="live_proof", )
     elapsed = time.perf_counter() - t0
+    usage_calls = getattr(client, "usage_history", [])[hist_start:]
 
     new_events = session.log.events[audit_start:]
     if any(ev.user_or_system_action == "PROVIDER_UNREACHABLE" for ev in new_events):
@@ -174,6 +185,13 @@ def run_narration_proof(client, secret_values: list[str]) -> dict:
         "sections_drafted": len(sections_report),
         "all_passed_guard": all(s["guard_violations_count"] == 0 and s["status"].startswith("DRAFTED") for s in sections_report),
         "audit_chain_verified": session.log.verify(),
+        "token_usage": {
+            "calls": len(usage_calls),
+            "input_tokens": sum(u.get("input_tokens", 0) for u in usage_calls),
+            "output_tokens": sum(u.get("output_tokens", 0) for u in usage_calls),
+            "total_tokens": sum(u.get("total_tokens", 0) for u in usage_calls),
+            "source": usage_calls[0].get("token_source") if usage_calls else "unknown",
+        },
         "sections": sections_report,
     }
 

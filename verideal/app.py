@@ -20,11 +20,13 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from . import au_package as pkg
 from .calc import fmt
 from .diff import compute_version_diff
+from .ic_note import render_pdf
 from .market_snapshot import parse_iso_timestamp
 from .models import AU_DOMAINS, DOMAIN_LABELS, CommentTargetType, Confidentiality, SourceTier
 from .parsing import find_ocr_rects, render_page_png
 from .persistence import configured_state_store, configured_store_info
 from .pipeline import Session
+from .recalc import find_soffice
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "out" / "app"
@@ -579,6 +581,48 @@ def regenerate(
     paths = S().regenerate(OUT, actor=user, role=role)
     _persist()
     return {k: Path(v).name for k, v in paths.items()}
+
+
+@app.get("/api/download/ic_note_pdf")
+def download_ic_note_pdf(
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+    u: str | None = None,
+    r: str | None = None,
+):
+    demo_ok = allow_demo_role_switch()
+    resolve_auth(
+        x_user if x_user is not None else (u if demo_ok else None),
+        x_role if x_role is not None else (r if demo_ok else None),
+        x_auth_user,
+        x_auth_role,
+    )
+    out_root = OUT.resolve()
+    v = S().log.version
+    pdf_path = (OUT / f"FolioProof_IC_Note_Draft_v{v}.pdf").resolve()
+    if pdf_path.parent != out_root or not pdf_path.exists():
+        def _ver(p: Path) -> int:
+            m = re.search(r"_v(\d+)\.", p.name)
+            return int(m.group(1)) if m else 0
+        pdfs = sorted(OUT.glob("FolioProof_IC_Note_Draft_v*.pdf"), key=_ver, reverse=True)
+        if pdfs:
+            pdf_path = pdfs[0].resolve()
+        else:
+            docx_cand = (OUT / f"FolioProof_IC_Note_Draft_v{v}.docx").resolve()
+            if not docx_cand.exists():
+                docxs = sorted(OUT.glob("FolioProof_IC_Note_Draft_v*.docx"), key=_ver, reverse=True)
+                docx_cand = docxs[0].resolve() if docxs else None
+            if docx_cand is not None and docx_cand.parent == out_root and docx_cand.exists():
+                conv = render_pdf(docx_cand, OUT)
+                if conv.get("ok") and conv.get("path"):
+                    pdf_path = Path(conv["path"]).resolve()
+    if pdf_path.parent != out_root or not pdf_path.exists():
+        if not find_soffice():
+            raise HTTPException(503, "IC Note PDF unavailable: LibreOffice (soffice) not installed")
+        raise HTTPException(404, "IC Note PDF not generated yet; click Regenerate outputs first")
+    return FileResponse(pdf_path, filename=pdf_path.name, media_type="application/pdf")
 
 
 @app.get("/api/download/{name}")

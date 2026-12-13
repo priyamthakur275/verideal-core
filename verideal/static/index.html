@@ -825,24 +825,37 @@ const VIEWS = {
 
     const scRaw = ST.rubric_scorecard;
     const sc = scRaw ? (scRaw.rubric || scRaw) : null;
+    const r7 = scRaw ? scRaw.rubric_7_criteria : null;
+    const wScore = scRaw ? scRaw.weighted_score : null;
+    const costInfo = scRaw ? scRaw.llm_token_cost : null;
+    const scMetrics = r7 ? [
+      ["Extraction Accuracy (20%)", r7.extraction_accuracy.measured_display, r7.extraction_accuracy.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Numerical Accuracy (20%)", r7.numerical_accuracy.measured_display, r7.numerical_accuracy.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Source Traceability (15%)", r7.source_traceability.measured_display, r7.source_traceability.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Policy Compliance (15%)", r7.policy_compliance.measured_display, r7.policy_compliance.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Output Completeness (10%)", r7.output_completeness.measured_display, r7.output_completeness.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Productivity Saved (10%)", r7.productivity.measured_display, r7.productivity.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Usability & Audit (10%)", r7.usability_auditability.measured_display, r7.usability_auditability.status === "MET" ? "PASS" : "CONDITIONAL"],
+    ] : sc ? [
+      ["Extraction Accuracy", sc.extraction_accuracy_pct != null ? `${sc.extraction_accuracy_pct}%` : "n/a", sc.extraction_accuracy_pct >= 95 ? "PASS" : "CONDITIONAL"],
+      ["Numerical Accuracy", sc.numerical_accuracy_pct != null ? `${sc.numerical_accuracy_pct}%` : "n/a", sc.numerical_accuracy_pct === 100 ? "PASS" : "CONDITIONAL"],
+      ["Source Traceability", sc.source_traceability_pct != null ? `${sc.source_traceability_pct}%` : "n/a", sc.source_traceability_pct === 100 ? "PASS" : "CONDITIONAL"],
+      ["IC Note Completeness", sc.ic_note_completeness_pct != null ? `${sc.ic_note_completeness_pct}%` : "n/a", sc.ic_note_completeness_pct >= 90 ? "PASS" : "CONDITIONAL"],
+      ["E2E Runtime", sc.end_to_end_runtime_s != null ? `${sc.end_to_end_runtime_s} s` : "n/a", "OK"],
+    ] : [];
     const scCard = sc ? el("div", { class: "card" },
       el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" },
-        el("h3", { style: "margin:0" }, "Verified Rubric Scorecard"),
+        el("h3", { style: "margin:0" }, wScore ? `Verified Rubric Scorecard (${wScore.score}/${wScore.max_score})` : "Verified Rubric Scorecard"),
         el("span", { class: "small muted mono" }, scRaw.gold_set_id ? `Benchmark: ${scRaw.gold_set_id}` : "bench/rubric_scorecard.json")
       ),
       el("div", { class: "scorecard-grid" },
-        ...[
-          ["Extraction Accuracy", sc.extraction_accuracy_pct != null ? `${sc.extraction_accuracy_pct}%` : "n/a", sc.extraction_accuracy_pct >= 95 ? "PASS" : "CONDITIONAL"],
-          ["Numerical Accuracy", sc.numerical_accuracy_pct != null ? `${sc.numerical_accuracy_pct}%` : "n/a", sc.numerical_accuracy_pct === 100 ? "PASS" : "CONDITIONAL"],
-          ["Source Traceability", sc.source_traceability_pct != null ? `${sc.source_traceability_pct}%` : "n/a", sc.source_traceability_pct === 100 ? "PASS" : "CONDITIONAL"],
-          ["IC Note Completeness", sc.ic_note_completeness_pct != null ? `${sc.ic_note_completeness_pct}%` : "n/a", sc.ic_note_completeness_pct >= 90 ? "PASS" : "CONDITIONAL"],
-          ["E2E Runtime", sc.end_to_end_runtime_s != null ? `${sc.end_to_end_runtime_s} s` : "n/a", "OK"],
-        ].map(([lbl, val, cls]) => el("div", { class: "sc-metric" },
+        ...scMetrics.map(([lbl, val, cls]) => el("div", { class: "sc-metric" },
           el("div", { class: "small muted" }, lbl),
           el("b", {}, val),
           el("div", { style: "margin-top:4px" }, pill(cls, cls === "OK" ? "MEASURED" : (cls === "PASS" ? "TARGET MET" : "REVIEW")))
         ))
-      )
+      ),
+      costInfo && costInfo.summary_line ? el("div", { class: "small muted", style: "margin-top:8px" }, costInfo.summary_line) : null
     ) : null;
 
     return el("div", {},
@@ -1204,23 +1217,32 @@ const VIEWS = {
     const LABELS = {
       ipo_working: ["Download .xlsx IPO Working", "162 live Excel formulas"],
       ic_note: ["Download .docx IC Note", "Tagged Word committee draft"],
+      ic_note_pdf: ["Download .pdf IC Note", "Print-ready PDF committee draft"],
       exception_report: ["Download .md Exception Report", "Conflicts & policy blockers"],
       audit_trail: ["Download .csv Audit Trail", "SHA-256 hash-chained log"]
     };
+    const ORDER = ["ipo_working", "ic_note", "ic_note_pdf", "exception_report", "audit_trail"];
     const u = encodeURIComponent($("#user").value.trim());
     const ro = encodeURIComponent($("#role").value);
     const dlBox = DOWNLOADS
-      ? el("div", { class: "dl-grid" },
-          ...Object.entries(DOWNLOADS).map(([k, filename]) => {
-            const [title] = LABELS[k] || [k, filename];
-            return el("a", {
-              class: "dl-btn",
-              href: `/api/download/${encodeURIComponent(filename)}?u=${u}&r=${ro}`,
-              download: filename
-            }, title, el("span", {}, filename));
-          })
+      ? el("div", {},
+          el("div", { class: "dl-grid" },
+            ...ORDER.filter(k => DOWNLOADS[k]).map(k => {
+              const filename = DOWNLOADS[k];
+              const [title] = LABELS[k] || [k, filename];
+              const href = k === "ic_note_pdf"
+                ? `/api/download/ic_note_pdf?u=${u}&r=${ro}`
+                : `/api/download/${encodeURIComponent(filename)}?u=${u}&r=${ro}`;
+              return el("a", {
+                class: "dl-btn",
+                href,
+                download: filename
+              }, title, el("span", {}, filename));
+            })
+          ),
+          !DOWNLOADS.ic_note_pdf ? el("div", { class: "small muted", style: "margin-top:6px" }, "PDF export skipped cleanly (LibreOffice soffice not detected on host).") : null
         )
-      : el("p", { class: "small muted", style: "margin-top:10px" }, "Click 'Regenerate outputs' to build and unlock one-click downloads for all 4 AU deliverables.");
+      : el("p", { class: "small muted", style: "margin-top:10px" }, "Click 'Regenerate outputs' to build and unlock one-click downloads for all AU deliverables (Word, PDF, Excel, Markdown, CSV).");
 
     return el("div", { class: "outputs-grid" },
       el("div", {},
@@ -1238,13 +1260,13 @@ const VIEWS = {
             onclick: async () => {
               try {
                 DOWNLOADS = await api("/api/regenerate", fd({}));
-                toast("All 4 AU outputs regenerated (v" + (ST.version + 1) + ")");
+                toast(`All ${Object.keys(DOWNLOADS).length} AU outputs regenerated (v${ST.version + 1})`);
                 await load();
               } catch (e) {
                 toast("Refused: " + e.message);
               }
             }
-          }, "Regenerate outputs (.xlsx · .docx · .md · .csv)"),
+          }, "Regenerate outputs (.xlsx · .docx · .pdf · .md · .csv)"),
           dlBox
         ),
         el("div", { class: "card" },

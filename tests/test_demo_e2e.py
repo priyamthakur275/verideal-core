@@ -137,7 +137,9 @@ def test_full_five_minute_demo_runbook_e2e_with_sqlite_restart(tmp_path, monkeyp
     assert regen.status_code == 200
     files = regen.json()
     assert appmod.S().log.events[-1].role == "CHECKER"      # audit keeps the caller's real role
-    assert set(files.keys()) == {"ipo_working", "ic_note", "exception_report", "audit_trail"}
+    assert {"ipo_working", "ic_note", "exception_report", "audit_trail"} <= set(files.keys()) <= {
+        "ipo_working", "ic_note", "ic_note_pdf", "exception_report", "audit_trail"
+    }
 
     xlsx_dl = client.get(f"/api/download/{files['ipo_working']}?u=reviewer_b&r=CHECKER")
     docx_dl = client.get(f"/api/download/{files['ic_note']}?u=reviewer_b&r=CHECKER")

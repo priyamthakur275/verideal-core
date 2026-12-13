@@ -131,6 +131,7 @@ class Session:
         self.mandatory = base + self.template["extra_mandatory_fields"]
         self.store = load_reference(DATA / "tonbo_reference.json") if reference else FactStore([], [], now_utc())
         self.files: dict[str, Path] = {}
+        self.snapshot_files: dict[str, Path] = {}
         self.parsed: dict = {}
         self.resolutions: dict[str, dict] = {}
         self.narratives: dict[str, str] = {}
@@ -212,6 +213,7 @@ class Session:
                                role: str | None = None) -> dict:
         """Ingest an approved time-stamped HTML/JSON/CSV market snapshot (strictly requires retrieved_at + as_of)."""
         path = Path(path)
+        self.snapshot_files[document_id] = path
         doc_rec, recs, rejected = market_snapshot.extract_market_snapshot(
             path,
             document_id,
@@ -509,18 +511,21 @@ class Session:
                             f"Approved with {len(open_high)} open HIGH/CRITICAL exceptions acknowledged in note")
 
     def regenerate(self, out_dir, actor: str = "system", role: str | None = None) -> dict:
-        from .ic_note import render_docx
+        from .ic_note import render_docx, render_pdf
         from .xlsx_export import build
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
         self.log.record("REGENERATE_OUTPUTS", actor, role or ("SYSTEM" if actor == "system" else "MAKER"),
-                        "IPO Working, IC note, exception report, audit trail", bump_version=True)
+                        "IPO Working, IC note (Word/PDF), exception report, audit trail", bump_version=True)
         res = self.as_dict()
         v = self.log.version
         paths = {"ipo_working": out / f"FolioProof_IPO_Working_v{v}.xlsx", "ic_note": out / f"FolioProof_IC_Note_Draft_v{v}.docx",
                  "exception_report": out / f"FolioProof_Exception_Report_v{v}.md", "audit_trail": out / f"FolioProof_Audit_Trail_v{v}.csv"}
         build(res, str(paths["ipo_working"]))
         render_docx(res, str(paths["ic_note"]))
+        pdf_res = render_pdf(paths["ic_note"], out)
+        if pdf_res.get("ok") and pdf_res.get("path"):
+            paths["ic_note_pdf"] = Path(pdf_res["path"])
         paths["exception_report"].write_text(exception_report_md(res))
         self.log.export_csv(paths["audit_trail"])
         return {k: str(p) for k, p in paths.items()}
