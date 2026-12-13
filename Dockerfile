@@ -6,8 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     VERIDEAL_LLM_FALLBACK=offline_stub \
     VERIDEAL_STATE_DB=/app/out/verideal_state.db \
     VERIDEAL_PARSE_CACHE_DIR=/app/.parse_cache \
-    VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=1 \
-    PORT=8000
+    VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
@@ -36,4 +35,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/health')" || exit 1
 
-CMD ["sh", "-c", "uvicorn verideal.app:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "uvicorn verideal.app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
