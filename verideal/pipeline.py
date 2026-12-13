@@ -3,8 +3,10 @@
 invalidates any earlier approval."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 
 from . import anchor as anchor_mod
@@ -19,8 +21,8 @@ from decimal import Decimal
 from .calc import fmt, run_metrics
 from .exceptions import detect
 from .extraction import LLMExtractor, RuleExtractor, cross_check, to_records
-from .models import (Confidentiality, ExceptionCategory, ICNoteSection, SourceTier, ValidationStatus, ingest_file,
-                     now_utc)
+from .models import (CommentTargetType, Confidentiality, ExceptionCategory, ICNoteSection, ReviewerComment,
+                     SourceTier, ValidationStatus, ingest_file, now_utc)
 from .parsing import parse_pdf
 from .policy import evaluate
 from .store import FactStore, load_reference
@@ -132,6 +134,8 @@ class Session:
         self.parsed: dict = {}
         self.resolutions: dict[str, dict] = {}
         self.narratives: dict[str, str] = {}
+        self.comments: list[ReviewerComment] = []
+        self.exceptions: list = []
         self.rejected: list = []
         self.wf = Workflow(self.log)
         self.anchor = None
@@ -203,10 +207,19 @@ class Session:
         return {"accepted": len(recs)}
 
     def ingest_market_snapshot(self, path, document_id: str, source_owner: str = "Approved Public Snapshot",
-                               actor: str = "system", recompute: bool = True) -> dict:
-        """Ingest an approved time-stamped HTML/JSON market snapshot (strictly requires retrieved_at + as_of)."""
+                               actor: str = "system", recompute: bool = True,
+                               retrieved_at: datetime | None = None, data_as_of: datetime | None = None,
+                               role: str | None = None) -> dict:
+        """Ingest an approved time-stamped HTML/JSON/CSV market snapshot (strictly requires retrieved_at + as_of)."""
         path = Path(path)
-        doc_rec, recs, rejected = market_snapshot.extract_market_snapshot(path, document_id, source_owner)
+        doc_rec, recs, rejected = market_snapshot.extract_market_snapshot(
+            path,
+            document_id,
+            source_owner,
+            retrieved_at_override=retrieved_at,
+            as_of_override=data_as_of,
+            role=role,
+        )
         self.store.add([doc_rec], recs)
         self.rejected += [(document_id, fname, why) for fname, why in rejected]
         self.log.record("INGEST_DOCUMENT", actor, "SYSTEM" if actor == "system" else "MAKER",
@@ -218,7 +231,19 @@ class Session:
         self._invalidate_approval(actor)
         if recompute:
             self.recompute()
-        return {"accepted": len(recs), "rejected": rejected}
+        rec_ids = {r.record_id for r in recs}
+        stale_excs = [
+            e.exception_id
+            for e in getattr(self, "exceptions", [])
+            if e.category == ExceptionCategory.STALE_MARKET_DATA and e.subject in rec_ids
+        ]
+        return {
+            "document_id": document_id,
+            "accepted": len(recs),
+            "rejected": rejected,
+            "record_ids": [r.record_id for r in recs],
+            "stale_exceptions": stale_excs,
+        }
 
     def ingest_price_band_ads(self, sources: list[tuple[str | Path, str, str]], actor: str = "system",
                               recompute: bool = True) -> dict:
@@ -280,7 +305,17 @@ class Session:
             self.conclusion["reasons"].insert(0, self.template["policy_note"])
         self.exceptions = detect(self.store, self.mandatory, self.metrics + self.exposure + self.anchor_metrics, self.tests,
                                  self.resolutions)
+        self._sync_policy_comments()
         self.sections = self._sections()
+
+    def _sync_policy_comments(self) -> None:
+        by_rule: dict[str, list[ReviewerComment]] = {}
+        for c in self.comments:
+            if c.target_type == CommentTargetType.POLICY:
+                by_rule.setdefault(c.target_id, []).append(c)
+        for t in self.tests:
+            matches = by_rule.get(t.rule, [])
+            t.reviewer_note = "; ".join(f"{c.actor} ({c.role}): {c.text}" for c in matches)
 
     def _fact_line(self, f, p):
         r, st = self.store.resolve(f, p)
@@ -402,6 +437,57 @@ class Session:
         self._invalidate_approval(author)
         self.recompute()
 
+    def add_comment(self, target_type: str, target_id: str, text: str, actor: str, role: str) -> ReviewerComment:
+        """Persist a free-text reviewer comment without ever mutating original extracted records."""
+        if role not in {"MAKER", "CHECKER"}:
+            raise PermissionError(f"role {role} cannot add comments")
+        clean = (text or "").strip()
+        if not clean:
+            raise ValueError("comment text is required")
+        try:
+            tt = CommentTargetType(target_type.strip().lower())
+        except ValueError as exc:
+            raise ValueError(f"unknown comment target_type '{target_type}'") from exc
+        if tt == CommentTargetType.FIELD:
+            rec = self.store.original(target_id)
+            if rec is None:
+                raise KeyError(f"unknown record_id: {target_id}")
+            source_file, page_or_section = rec.source_file, rec.page_or_section
+        elif tt == CommentTargetType.POLICY:
+            if not any(t.rule == target_id for t in self.tests):
+                raise KeyError(f"unknown policy rule: {target_id}")
+            source_file, page_or_section = self.policy.get("policy_version"), target_id
+        else:
+            if not any(s.section_name == target_id for s in self.sections):
+                raise KeyError(f"unknown IC Note section: {target_id}")
+            source_file, page_or_section = "IC Note", target_id
+        ts = now_utc()
+        cid = "CMT-" + hashlib.sha256(
+            f"{tt.value}|{target_id}|{actor}|{ts.isoformat()}|{len(self.comments)}".encode()
+        ).hexdigest()[:10].upper()
+        comment = ReviewerComment(
+            comment_id=cid,
+            target_type=tt,
+            target_id=target_id,
+            text=clean,
+            actor=actor,
+            role=role,
+            timestamp=ts,
+        )
+        self.comments.append(comment)
+        self.log.record(
+            "ADD_COMMENT",
+            actor,
+            role,
+            f"[{tt.value}:{target_id}] {clean}",
+            before=None,
+            after=clean[:200],
+            source_file=source_file,
+            page_or_section=page_or_section,
+        )
+        self._sync_policy_comments()
+        return comment
+
     def draft_narratives(self, llm_client=None, author: str = "llm") -> dict:
         """[AI NARRATIVE] drafting through verideal.llm_narrator: the model sees only each section's cited records
         and computed metrics; any number not in them, or any recommendation language, gets the draft rejected,
@@ -444,7 +530,7 @@ class Session:
                     anchor_metrics=self.anchor_metrics, risk_insights=self.risk_insights(), tests=self.tests,
                     conclusion=self.conclusion, exceptions=self.exceptions, sections=self.sections, log=self.log,
                     workflow=self.wf, policy=self.policy, scenario=self.scenario, template=self.template,
-                    badges=pkg.badges(self.policy, self.scenario))
+                    badges=pkg.badges(self.policy, self.scenario), comments=list(self.comments))
 
 
 DEMO_RESOLUTIONS = [  # (conflict subject, preferred document_id, rationale)

@@ -180,8 +180,15 @@ class _HTTPClient:
 
 
 class OpenAICompatibleClient(_HTTPClient):
-    """Any /v1/chat/completions server: vLLM, LM Studio, Azure-style gateways, in-bank proxies."""
+    """Any /v1/chat/completions server: vLLM, LM Studio, Azure-style gateways, ChatGPT API, in-bank proxies."""
     name, default_url, default_model = "openai_compatible", "http://localhost:8000/v1", "local-model"
+
+    def __init__(self, base_url: str | None = None, model: str | None = None, api_key: str | None = None,
+                 transport: Transport | None = None, timeout: int = 60):
+        key = api_key if api_key is not None else (
+            os.environ.get("VERIDEAL_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
+        )
+        super().__init__(base_url=base_url, model=model, api_key=key, transport=transport, timeout=timeout)
 
     def complete(self, system: str, user: str) -> str:
         h = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -274,7 +281,15 @@ def client_from_env():
     name = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip().lower()
     if name not in PROVIDERS:
         raise ValueError(f"unknown VERIDEAL_LLM_PROVIDER '{name}'; use one of {sorted(PROVIDERS)}")
-    return PROVIDERS[name]()
+    client = PROVIDERS[name]()
+    fallback = os.environ.get("VERIDEAL_LLM_FALLBACK", "offline_stub").strip().lower()
+    if fallback == "offline_stub" and name != "offline_stub":
+        needs_key = name in ("gemini", "anthropic") or (
+            name == "openai_compatible" and getattr(client, "base_url", "").startswith("https://")
+        )
+        if needs_key and not getattr(client, "api_key", ""):
+            return OfflineStubClient()
+    return client
 
 
 # ------------------------------------------------------------------ drafting loop

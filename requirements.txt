@@ -16,3 +16,5 @@ httpx>=0.27
 pytest>=8.0
 # Optional: only if VERIDEAL_LLM_PROVIDER=anthropic
 # anthropic>=0.40
+# Optional: only if DATABASE_URL=postgresql://...
+# psycopg[binary]>=3.1

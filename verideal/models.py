@@ -231,3 +231,21 @@ class ExceptionRecord(BaseModel):
     @property
     def resolved(self) -> bool:
         return self.selected_value is not None
+
+
+class CommentTargetType(str, Enum):
+    FIELD = "field"
+    POLICY = "policy"
+    SECTION = "section"
+
+
+class ReviewerComment(BaseModel):
+    """Non-destructive reviewer commentary attached to a field, policy check, or IC Note section."""
+    model_config = ConfigDict(frozen=True)
+    comment_id: str
+    target_type: CommentTargetType
+    target_id: str
+    text: str
+    actor: str
+    role: str
+    timestamp: datetime

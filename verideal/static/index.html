@@ -584,6 +584,15 @@ textarea { min-height: 68px; }
 }
 .filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
 .filters input, .filters select { width: auto; min-width: 170px; }
+.comment-box { margin-top: 10px; padding: 9px 10px; background: #F8FAFC; border: 1px solid var(--line-soft); border-radius: 6px; }
+.comment-item { padding: 5px 7px; background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 5px; margin-bottom: 5px; font-size: 11.5px; }
+.comment-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.comment-row input { flex: 1 1 auto; min-width: 0; }
+.scorecard-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+@media (max-width: 960px) { .scorecard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sc-metric { padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 6px; background: #F8FAFC; }
+.sc-metric b { display: block; font: 700 17px/1.2 "Space Grotesk", Inter, sans-serif; color: var(--navy); margin-top: 2px; }
+.sso-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #0D9488; color: #FFFFFF; display: none; }
 </style>
 </head>
 <body>
@@ -594,6 +603,7 @@ textarea { min-height: 68px; }
   </div>
   <div class="meta" id="meta">Loading…</div>
   <div class="id">
+    <span class="sso-badge" id="sso-badge">SSO</span>
     <label for="user" style="color:#CBD5E1;margin:0">User</label>
     <input id="user" value="analyst_a" size="10">
     <label for="role" style="color:#CBD5E1;margin:0">Role</label>
@@ -641,7 +651,36 @@ const el = (t, a = {}, ...kids) => {
 const pill = (cls, label) => el("span", { class: "pill " + cls }, label || cls);
 const twrap = tbl => el("div", { class: "table-wrap" }, tbl);
 const colgroup = (...pcts) => el("colgroup", {}, ...pcts.map(w => el("col", { style: `width:${w}` })));
-const hdr = () => ({ "X-User": $("#user").value.trim(), "X-Role": $("#role").value });
+const hdr = () => {
+  if (ST && ST.auth && (!ST.auth.allow_demo_role_switch || ST.auth.mode === "sso")) {
+    return {};
+  }
+  return { "X-User": $("#user").value.trim(), "X-Role": $("#role").value };
+};
+
+function renderCommentBox(targetType, targetId, compact = false) {
+  const list = (ST.comments || []).filter(c => c.target_type === targetType && c.target_id === targetId);
+  const canWrite = !ST.auth || ST.auth.role !== "VIEWER";
+  const inp = el("input", { type: "text", placeholder: canWrite ? "Add reviewer note (saved to audit chain)…" : "VIEWER role is read-only" });
+  inp.disabled = !canWrite;
+  const btn = el("button", {
+    class: "btn sm",
+    style: "margin-top:0",
+    onclick: () => act("/api/comments", { target_type: targetType, target_id: targetId, text: inp.value }, "Reviewer comment saved to audit chain")
+  }, "Comment");
+  btn.disabled = !canWrite;
+  return el("div", { class: "comment-box", style: compact ? "margin-top:0" : "" },
+    !compact ? el("div", { class: "small", style: "font-weight:700;margin-bottom:5px;color:var(--navy)" }, `Reviewer comments (${list.length})`) : null,
+    ...list.map(c => el("div", { class: "comment-item" },
+      el("div", { style: "display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px" },
+        el("span", {}, el("b", {}, c.actor), " ", pill(c.role === "CHECKER" ? "PASS" : "CONDITIONAL", c.role)),
+        el("span", { class: "muted mono", style: "font-size:10.5px" }, (c.timestamp || "").slice(0, 19).replace("T", " ") + " UTC")
+      ),
+      el("div", { class: "break-any" }, c.text)
+    )),
+    el("div", { class: "comment-row" }, inp, btn)
+  );
+}
 
 function openZoom(src) {
   if (!src) return;
@@ -714,6 +753,16 @@ function shortSource(s) {
 }
 
 function render() {
+  if (ST.auth) {
+    const locked = !ST.auth.allow_demo_role_switch || ST.auth.mode === "sso";
+    if (locked) {
+      $("#user").value = ST.auth.user || "";
+      $("#role").value = ST.auth.role || "VIEWER";
+    }
+    $("#user").disabled = locked;
+    $("#role").disabled = locked;
+    $("#sso-badge").style.display = ST.auth.mode === "sso" || !ST.auth.allow_demo_role_switch ? "inline-block" : "none";
+  }
   $("#meta").textContent = `${ST.template} · v${ST.version} · Maker: ${ST.workflow.prepared_by || "pending"} · Checker: ${ST.workflow.approved_by || "pending"}`;
   const b = $("#banner");
   b.className = ST.conclusion.blocked ? "blocked" : "ok";
@@ -774,6 +823,28 @@ const VIEWS = {
       )
     );
 
+    const scRaw = ST.rubric_scorecard;
+    const sc = scRaw ? (scRaw.rubric || scRaw) : null;
+    const scCard = sc ? el("div", { class: "card" },
+      el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" },
+        el("h3", { style: "margin:0" }, "Verified Rubric Scorecard"),
+        el("span", { class: "small muted mono" }, scRaw.gold_set_id ? `Benchmark: ${scRaw.gold_set_id}` : "bench/rubric_scorecard.json")
+      ),
+      el("div", { class: "scorecard-grid" },
+        ...[
+          ["Extraction Accuracy", sc.extraction_accuracy_pct != null ? `${sc.extraction_accuracy_pct}%` : "n/a", sc.extraction_accuracy_pct >= 95 ? "PASS" : "CONDITIONAL"],
+          ["Numerical Accuracy", sc.numerical_accuracy_pct != null ? `${sc.numerical_accuracy_pct}%` : "n/a", sc.numerical_accuracy_pct === 100 ? "PASS" : "CONDITIONAL"],
+          ["Source Traceability", sc.source_traceability_pct != null ? `${sc.source_traceability_pct}%` : "n/a", sc.source_traceability_pct === 100 ? "PASS" : "CONDITIONAL"],
+          ["IC Note Completeness", sc.ic_note_completeness_pct != null ? `${sc.ic_note_completeness_pct}%` : "n/a", sc.ic_note_completeness_pct >= 90 ? "PASS" : "CONDITIONAL"],
+          ["E2E Runtime", sc.end_to_end_runtime_s != null ? `${sc.end_to_end_runtime_s} s` : "n/a", "OK"],
+        ].map(([lbl, val, cls]) => el("div", { class: "sc-metric" },
+          el("div", { class: "small muted" }, lbl),
+          el("b", {}, val),
+          el("div", { style: "margin-top:4px" }, pill(cls, cls === "OK" ? "MEASURED" : (cls === "PASS" ? "TARGET MET" : "REVIEW")))
+        ))
+      )
+    ) : null;
+
     return el("div", {},
       strip,
       el("h2", {}, "Package overview"),
@@ -785,6 +856,7 @@ const VIEWS = {
           [ST.exceptions.filter(e => !e.resolved).length, `open exceptions (of ${ST.exceptions.length})`]
         ].map(([v, l]) => el("div", { class: "card kpi" }, el("b", {}, v), el("span", {}, l)))
       ),
+      scCard,
       el("div", { class: "overview-grid" },
         el("div", { class: "card" },
           el("h2", {}, "Ingested source hierarchy (Tiers 1–5)"),
@@ -995,8 +1067,8 @@ const VIEWS = {
     return el("div", {},
       el("h2", {}, "AU Small Finance Bank mandatory policy checks & prudential limits"),
       twrap(el("table", { class: "fixed" },
-        colgroup("18%", "12%", "13%", "19%", "19%", "19%"),
-        el("thead", {}, el("tr", {}, ...["Rule", "Policy Clause", "Threshold", "Actual / Headroom", "Status", "System Note"].map(h => el("th", {}, h)))),
+        colgroup("16%", "10%", "12%", "16%", "14%", "16%", "16%"),
+        el("thead", {}, el("tr", {}, ...["Rule", "Policy Clause", "Threshold", "Actual / Headroom", "Status", "System Note", "Reviewer Comments"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.tests.map(t => {
           const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note || "");
           const isPend = Boolean(t.clause_pending) || /^PENDING/i.test(t.policy_clause || "");
@@ -1011,7 +1083,8 @@ const VIEWS = {
             el("td", { class: "small" }, t.threshold),
             el("td", { class: "mono small break-any" }, t.actual_value || "UNAVAILABLE"),
             el("td", {}, badge),
-            el("td", { class: "small" }, t.system_note)
+            el("td", { class: "small" }, t.system_note),
+            el("td", {}, renderCommentBox("policy", t.rule, true))
           );
         }))
       )),
@@ -1097,7 +1170,8 @@ const VIEWS = {
         ...s.verified_facts.map(f => el("div", { class: "tagE small" }, f)),
         ...s.calculated_facts.map(c => renderCalcLine(s.section_name, c)),
         el("div", { class: "tagN small", style: "margin-top:8px" }, s.narrative),
-        s.sources.length ? el("div", { class: "small muted", style: "margin-top:6px" }, "Cited sources: " + s.sources.join("; ")) : null
+        s.sources.length ? el("div", { class: "small muted", style: "margin-top:6px" }, "Cited sources: " + s.sources.join("; ")) : null,
+        renderCommentBox("section", s.section_name)
       )),
       el("div", { class: "card" },
         el("h3", {}, "Manual reviewer override for section narrative (maker)"),
@@ -1207,7 +1281,39 @@ const VIEWS = {
               }
             }
           }, "Parse & extract with citation guard")
-        )
+        ),
+        (() => {
+          const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+          const sfile = el("input", { type: "file", accept: ".html,.htm,.json,.csv" });
+          const sname = el("input", { type: "text", placeholder: "e.g. NSE / Chittorgarh IPO Snapshot" });
+          const sret = el("input", { type: "text", value: nowIso, placeholder: "UTC ISO timestamp (e.g. 2026-12-13T10:00:00Z)" });
+          const saof = el("input", { type: "text", value: nowIso, placeholder: "UTC ISO timestamp (e.g. 2026-12-13T09:45:00Z)" });
+          const sdid = el("input", { type: "text", placeholder: "Optional Document ID (auto-generated if blank)" });
+          return el("div", { class: "card" },
+            el("h2", {}, "2b. Upload Public Market Snapshot (maker)"),
+            el("div", { class: "small muted", style: "margin-bottom:6px" }, "HTML / JSON / CSV snapshots require source_name, retrieved_at (UTC), and data_as_of (UTC). Snapshots older than 24h are flagged STALE_MARKET_DATA."),
+            el("label", {}, "Snapshot file (.html, .json, .csv)"), sfile,
+            el("label", {}, "Source name (mandatory)"), sname,
+            el("label", {}, "Retrieved at (UTC ISO, mandatory)"), sret,
+            el("label", {}, "Data as of (UTC ISO, mandatory)"), saof,
+            el("label", {}, "Document ID (optional)"), sdid,
+            el("button", {
+              class: "btn",
+              onclick: async () => {
+                if (!sfile.files[0]) return toast("Choose an HTML, JSON, or CSV snapshot first");
+                const f = fd({ source_name: sname.value, retrieved_at: sret.value, data_as_of: saof.value, document_id: sdid.value });
+                f.append("file", sfile.files[0]);
+                try {
+                  const r = await api("/api/ingest-snapshot", f);
+                  toast(`${r.accepted} snapshot fields accepted (${r.document_id})${r.stale ? " · FLAGGED STALE_MARKET_DATA (>24h)" : ""}`);
+                  await load();
+                } catch (e) {
+                  toast("Rejected: " + e.message);
+                }
+              }
+            }, "Upload time-stamped snapshot")
+          );
+        })()
       )
     );
   },
@@ -1316,7 +1422,8 @@ function detail() {
       el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" },
         el("button", { class: "btn sm", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/verify`, { reason: why.value }, "Field verified against cited page") }, "Verify as-is"),
         el("button", { class: "btn sm ghost", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/correct`, { value: val.value, reason: why.value }, "Correction overlay saved (original preserved)") }, "Save correction")
-      )
+      ),
+      renderCommentBox("field", f.record_id)
     )
   );
 }

@@ -94,6 +94,7 @@ def render_docx(res: dict, path: str) -> str:
     for reason in res["conclusion"]["reasons"][:12]:
         doc.add_paragraph(reason, style="List Bullet")
 
+    comments = res.get("comments") or []
     for sec in res["sections"]:
         doc.add_heading(sec.section_name, level=1)
         for f in sec.verified_facts:
@@ -120,13 +121,43 @@ def render_docx(res: dict, path: str) -> str:
             for row in t.rows:
                 trPr = row._tr.get_or_add_trPr()
                 trPr.append(OxmlElement("w:cantSplit"))
+            for c in comments:
+                if getattr(c.target_type, "value", str(c.target_type)) == "policy":
+                    ts_utc = c.timestamp.strftime("%Y-%m-%d %H:%M UTC")
+                    _run(
+                        doc.add_paragraph(style="List Bullet"),
+                        f"[REVIEWER COMMENT — {c.target_id}] {c.actor} ({c.role}, {ts_utc}): {c.text}",
+                        GREY,
+                        size=9,
+                    )
         if sec.narrative:
             np_ = doc.add_paragraph()
             np_.paragraph_format.space_before = Pt(8)
             _run(np_, sec.narrative, PURPLE, italic=True, size=9.5)
         if sec.sources:
             _run(doc.add_paragraph(), "Sources: " + "; ".join(sec.sources), GREY, size=8.5)
+        for c in comments:
+            if getattr(c.target_type, "value", str(c.target_type)) == "section" and c.target_id == sec.section_name:
+                ts_utc = c.timestamp.strftime("%Y-%m-%d %H:%M UTC")
+                _run(
+                    doc.add_paragraph(style="List Bullet"),
+                    f"[REVIEWER COMMENT] {c.actor} ({c.role}, {ts_utc}): {c.text}",
+                    GREY,
+                    size=9,
+                )
         _run(doc.add_paragraph(), f"Reviewer status: {sec.reviewer_status}", GREY, size=8.5)
+
+    if comments:
+        doc.add_heading("Reviewer comments", level=1)
+        for c in comments:
+            tt = getattr(c.target_type, "value", str(c.target_type)).upper()
+            ts_utc = c.timestamp.strftime("%Y-%m-%d %H:%M UTC")
+            _run(
+                doc.add_paragraph(style="List Bullet"),
+                f"[{tt}: {c.target_id}] {c.text} — {c.actor} ({c.role}, {ts_utc})",
+                BLACK,
+                size=9,
+            )
 
     doc.add_heading("Open exceptions", level=1)
     open_ex = [e for e in res["exceptions"] if not e.resolved]

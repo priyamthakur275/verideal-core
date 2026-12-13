@@ -1,12 +1,15 @@
 """Reviewer web app (Task 6). Run:  uvicorn verideal.app:app --port 8000   then open http://localhost:8000
 
-Single-tenant prototype: identity comes from X-User / X-Role headers (MAKER, CHECKER, VIEWER). Production
-would sit behind the bank's SSO. VIEWER cannot see CONFIDENTIAL values (masked) or change anything."""
+Supports SSO reverse-proxy headers (X-Auth-User / X-Auth-Role) and a toggleable local demo role switcher
+(X-User / X-Role, controlled by VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=1 default). VIEWER cannot see CONFIDENTIAL
+values (masked) or mutate anything."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import re
 import shutil
-import tempfile
 from datetime import timezone
 from decimal import Decimal
 from pathlib import Path
@@ -17,22 +20,30 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from . import au_package as pkg
 from .calc import fmt
 from .diff import compute_version_diff
-from .models import AU_DOMAINS, DOMAIN_LABELS, Confidentiality, SourceTier
+from .market_snapshot import parse_iso_timestamp
+from .models import AU_DOMAINS, DOMAIN_LABELS, CommentTargetType, Confidentiality, SourceTier
 from .parsing import find_ocr_rects, render_page_png
-from .persistence import SQLiteStateStore, configured_db_path
+from .persistence import configured_state_store, configured_store_info
 from .pipeline import Session
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "out" / "app"
 UPLOADS = ROOT.parent / "out" / "uploads"
+RUBRIC_SCORECARD_PATH = ROOT.parent / "bench" / "rubric_scorecard.json"
 app = FastAPI(title="FolioProof reviewer")
 ROLES = {"MAKER", "CHECKER", "VIEWER"}
 
 
+def allow_demo_role_switch() -> bool:
+    """Whether client-supplied X-User / X-Role demo headers are accepted when SSO proxy headers are absent."""
+    raw = os.environ.get("VERIDEAL_ALLOW_DEMO_ROLE_SWITCH", "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
 def _initial_state() -> dict:
-    db = configured_db_path()
-    if db is not None:
-        return {"session": SQLiteStateStore(db).load_or_create(), "db_path": str(db.resolve())}
+    store, _backend, key = configured_state_store()
+    if store is not None:
+        return {"session": store.load_or_create(), "db_path": key}
     return {"session": Session(), "db_path": None}
 
 
@@ -40,7 +51,7 @@ STATE: dict = _initial_state()
 
 
 def reload_state() -> Session:
-    """Reload STATE['session'] from VERIDEAL_STATE_DB if configured, else create a fresh in-memory Session."""
+    """Reload STATE['session'] from configured persistence backend if enabled, else fresh in-memory Session."""
     fresh = _initial_state()
     STATE.clear()
     STATE.update(fresh)
@@ -48,18 +59,17 @@ def reload_state() -> Session:
 
 
 def _persist() -> None:
-    db = configured_db_path()
-    if db is not None:
-        SQLiteStateStore(db).save(STATE["session"])
-        STATE["db_path"] = str(db.resolve())
+    store, _backend, key = configured_state_store()
+    if store is not None:
+        store.save(STATE["session"])
+        STATE["db_path"] = key
 
 
 def S() -> Session:
-    db = configured_db_path()
-    target = str(db.resolve()) if db is not None else None
+    store, _backend, target = configured_state_store()
     if target != STATE.get("db_path"):
-        if db is not None:
-            STATE["session"] = SQLiteStateStore(db).load_or_create()
+        if store is not None:
+            STATE["session"] = store.load_or_create()
             STATE["db_path"] = target
         else:
             STATE["session"] = Session()
@@ -76,10 +86,92 @@ def who(user: str | None, role: str | None, need: set[str] | None = None) -> tup
     return user, role
 
 
+def resolve_auth(
+    x_user: str | None,
+    x_role: str | None,
+    x_auth_user: str | None,
+    x_auth_role: str | None,
+    need: set[str] | None = None,
+) -> tuple[str, str, str]:
+    """Authenticate caller from SSO reverse-proxy headers (preferred) or demo headers when enabled."""
+    if x_auth_user is not None or x_auth_role is not None:
+        user = (x_auth_user or "").strip()
+        role = (x_auth_role or "").strip().upper()
+        if not user or role not in ROLES:
+            raise HTTPException(401, "invalid SSO headers X-Auth-User / X-Auth-Role (MAKER, CHECKER or VIEWER)")
+        if need and role not in need:
+            raise HTTPException(403, f"role {role} cannot do this")
+        return user, role, "sso"
+
+    if not allow_demo_role_switch():
+        raise HTTPException(401, "SSO headers X-Auth-User and X-Auth-Role required (demo role switcher disabled)")
+    user, role = who(x_user, x_role, need)
+    return user, role, "demo"
+
+
 def _s(v):
     if isinstance(v, Decimal):
         return str(v)
     return v
+
+
+def _load_rubric_scorecard() -> dict | None:
+    if not RUBRIC_SCORECARD_PATH.exists():
+        return None
+    try:
+        data = json.loads(RUBRIC_SCORECARD_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _is_confidential_record(s: Session, record_id: str) -> bool:
+    rec = s.store.original(record_id)
+    if rec is None or not rec.document_id:
+        return False
+    doc = s.store.documents.get(rec.document_id)
+    return doc is not None and doc.confidentiality == Confidentiality.CONFIDENTIAL
+
+
+def _serialize_comments(s: Session, role: str, target_type: str | None = None, target_id: str | None = None) -> list[dict]:
+    out = []
+    for c in s.comments:
+        if target_type and c.target_type.value != target_type:
+            continue
+        if target_id and c.target_id != target_id:
+            continue
+        masked = role == "VIEWER" and c.target_type == CommentTargetType.FIELD and _is_confidential_record(s, c.target_id)
+        item = c.model_dump(mode="json")
+        if masked:
+            item["text"] = "MASKED"
+        out.append(item)
+    return out
+
+
+@app.get("/health")
+def health():
+    s = S()
+    store_info = configured_store_info()
+    prov = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip() or "offline_stub"
+    model = os.environ.get("VERIDEAL_LLM_MODEL", "").strip()
+    audit_ok = s.log.verify()
+    recs = s.store.all_effective()
+    domains_covered = sorted({r.domain for r in recs if r.domain in AU_DOMAINS})
+    return {
+        "status": "ok" if audit_ok else "degraded",
+        "service": "FolioProof",
+        "llm_provider": f"{prov} ({model})" if model and prov != "offline_stub" else prov,
+        "db_backend": store_info["backend"],
+        "policy_version": s.policy.get("policy_version"),
+        "audit_chain_valid": audit_ok,
+        "tests_or_domains_ready": {
+            "policy_checks_count": len(s.tests),
+            "domains_covered_count": len(domains_covered),
+            "domains_total": len(AU_DOMAINS),
+            "domains_covered": domains_covered,
+            "all_domains_ready": len(domains_covered) == len(AU_DOMAINS),
+        },
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -88,8 +180,13 @@ def index():
 
 
 @app.get("/api/state")
-def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    _, role = who(x_user, x_role)
+def state(
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, role, auth_mode = resolve_auth(x_user, x_role, x_auth_user, x_auth_role)
     s = S()
     fields = []
     for r in s.store.all_effective():
@@ -97,20 +194,30 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
         masked = role == "VIEWER" and doc is not None and doc.confidentiality == Confidentiality.CONFIDENTIAL
         sel, st = s.store.resolve(r.field_name, r.period)
         orig = s.store.original(r.record_id)
-        fields.append({"record_id": r.record_id, "field_name": r.field_name, "domain": r.domain,
-                       "value": "MASKED" if masked else _s(r.value), "original_value": "MASKED" if masked else _s(orig.value),
-                       "unit": r.unit, "period": r.period, "source_file": r.source_file, "document_id": r.document_id,
-                       "page_or_section": r.page_or_section, "tier": int(r.source_tier), "confidence": str(r.confidence),
-                       "validation_status": r.validation_status.value, "note": r.note,
-                       "has_page": r.document_id in s.files,
-                       "bbox": r.bbox,
-                       "retrieved_at": r.retrieved_at.astimezone(timezone.utc).isoformat() if r.retrieved_at else None,
-                       "data_as_of": r.data_as_of.astimezone(timezone.utc).isoformat() if r.data_as_of else None,
-                       "use": "CONFLICT" if st == "CONFLICT" else ("USED" if sel and sel.record_id == r.record_id else "-")})
+        fields.append({
+            "record_id": r.record_id, "field_name": r.field_name, "domain": r.domain,
+            "value": "MASKED" if masked else _s(r.value),
+            "original_value": "MASKED" if masked else _s(orig.value),
+            "unit": r.unit, "period": r.period, "source_file": r.source_file, "document_id": r.document_id,
+            "page_or_section": r.page_or_section, "tier": int(r.source_tier), "confidence": str(r.confidence),
+            "validation_status": r.validation_status.value,
+            "note": "MASKED (CONFIDENTIAL)" if masked else r.note,
+            "has_page": r.document_id in s.files,
+            "bbox": r.bbox,
+            "retrieved_at": r.retrieved_at.astimezone(timezone.utc).isoformat() if r.retrieved_at else None,
+            "data_as_of": r.data_as_of.astimezone(timezone.utc).isoformat() if r.data_as_of else None,
+            "use": "CONFLICT" if st == "CONFLICT" else ("USED" if sel and sel.record_id == r.record_id else "-"),
+        })
     return {
         "template": s.template["label"], "template_id": s.template["template_id"], "as_of": s.store.as_of.isoformat(),
         "version": s.log.version, "conclusion": s.conclusion,
         "workflow": {"prepared_by": s.wf.prepared_by, "approved_by": s.wf.approved_by},
+        "auth": {
+            "user": user,
+            "role": role,
+            "mode": auth_mode,
+            "allow_demo_role_switch": allow_demo_role_switch(),
+        },
         "domains": [{"id": d, "label": DOMAIN_LABELS[d], "count": sum(1 for f in fields if f["domain"] == d)} for d in AU_DOMAINS],
         "fields": fields,
         "metrics": [{"metric": m.metric, "result": fmt(m.result, 4), "unit": m.unit, "formula": m.formula,
@@ -120,6 +227,7 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
         "tests": [t.model_dump() for t in s.tests],
         "exceptions": [{**e.model_dump(mode="json"), "resolved": e.resolved} for e in s.exceptions],
         "sections": [sec.model_dump() for sec in s.sections],
+        "comments": _serialize_comments(s, role),
         "audit": [e.model_dump(mode="json") for e in s.log.events],
         "audit_valid": s.log.verify(),
         "documents": [{"document_id": d.document_id, "file_name": d.file_name, "type": d.type, "tier": int(d.source_tier),
@@ -128,18 +236,20 @@ def state(x_user: str | None = Header(None), x_role: str | None = Header(None)):
         "readiness": _readiness_strip(s),
         "policy_version": s.policy.get("policy_version"),
         "badges": pkg.badges(s.policy, s.scenario),
+        "rubric_scorecard": _load_rubric_scorecard(),
     }
 
 
 def _readiness_strip(s: Session) -> dict:
-    db = configured_db_path()
+    store_info = configured_store_info()
     prov = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip() or "offline_stub"
     model = os.environ.get("VERIDEAL_LLM_MODEL", "").strip()
     diff = compute_version_diff(s.store)
     cited_records = [r for r in s.store.all_effective() if r.document_id in s.parsed and "evidence: " in (r.note or "")]
     return {
-        "persistence": f"SQLite ({db.name})" if db is not None else "In-Memory (stateless)",
-        "persistence_enabled": db is not None,
+        "persistence": store_info["label"],
+        "db_backend": store_info["backend"],
+        "persistence_enabled": store_info["enabled"],
         "llm_provider": f"{prov} ({model})" if model and prov != "offline_stub" else prov,
         "formulas_note": "162 live Excel formulas · 100% Decimal-reconciled",
         "traceability_count": len(cited_records),
@@ -149,16 +259,31 @@ def _readiness_strip(s: Session) -> dict:
 
 
 @app.get("/api/version-diff")
-def version_diff(earlier: str | None = None, later: str | None = None,
-                 x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    who(x_user, x_role)
+def version_diff(
+    earlier: str | None = None,
+    later: str | None = None,
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    resolve_auth(x_user, x_role, x_auth_user, x_auth_role)
     return compute_version_diff(S().store, earlier_doc_id=earlier, later_doc_id=later)
 
 
 @app.get("/api/page/{document_id}/{page}.png")
-def page_png(document_id: str, page: int, q: str | None = None, crop: bool = False, record_id: str | None = None,
-             x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    _, role = who(x_user, x_role)
+def page_png(
+    document_id: str,
+    page: int,
+    q: str | None = None,
+    crop: bool = False,
+    record_id: str | None = None,
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    _, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role)
     s = S()
     if document_id not in s.files:
         raise HTTPException(404, "no stored file for this document")
@@ -198,10 +323,19 @@ def page_png(document_id: str, page: int, q: str | None = None, crop: bool = Fal
 
 
 @app.post("/api/ingest")
-async def ingest(file: UploadFile = File(...), document_id: str = Form(...), doc_type: str = Form("RHP"),
-                 tier: int = Form(1), version_or_date: str = Form(""), confidentiality: str = Form("PUBLIC"),
-                 x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"MAKER"})
+async def ingest(
+    file: UploadFile = File(...),
+    document_id: str = Form(...),
+    doc_type: str = Form("RHP"),
+    tier: int = Form(1),
+    version_or_date: str = Form(""),
+    confidentiality: str = Form("PUBLIC"),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "PDF only")
     if document_id in S().store.documents:
@@ -220,27 +354,151 @@ async def ingest(file: UploadFile = File(...), document_id: str = Form(...), doc
     return {**rep, "rejected": [list(x) for x in rep["rejected"]]}
 
 
+@app.post("/api/ingest-snapshot")
+async def ingest_snapshot(
+    file: UploadFile = File(...),
+    source_name: str = Form(""),
+    retrieved_at: str = Form(""),
+    data_as_of: str = Form(""),
+    document_id: str = Form(""),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
+    source_clean = source_name.strip()
+    if not source_clean:
+        raise HTTPException(422, "source_name is mandatory for public market snapshots")
+    ret_dt = parse_iso_timestamp(retrieved_at)
+    if ret_dt is None:
+        raise HTTPException(422, "retrieved_at must be a valid UTC ISO-8601 timestamp with timezone (e.g. 2026-12-13T10:00:00Z)")
+    as_of_dt = parse_iso_timestamp(data_as_of)
+    if as_of_dt is None:
+        raise HTTPException(422, "data_as_of must be a valid UTC ISO-8601 timestamp with timezone (e.g. 2026-12-13T09:30:00Z)")
+
+    fname = Path(file.filename or "snapshot").name
+    suffix = Path(fname).suffix.lower()
+    if suffix not in {".html", ".htm", ".json", ".csv"}:
+        raise HTTPException(422, "Public market snapshots must be HTML, JSON, or CSV")
+
+    s = S()
+    raw_bytes = await file.read()
+    did = document_id.strip()
+    if not did:
+        slug = re.sub(r"[^A-Za-z0-9]+", "-", source_clean).strip("-").upper()[:16] or "PUBLIC"
+        did = f"SNAP-{slug}-{hashlib.sha256(raw_bytes).hexdigest()[:6].upper()}"
+    if did in s.store.documents:
+        raise HTTPException(409, f"document_id '{did}' already ingested")
+
+    UPLOADS.mkdir(parents=True, exist_ok=True)
+    safe = "".join(ch for ch in fname if ch.isalnum() or ch in "._- ") or f"snapshot{suffix}"
+    dest = UPLOADS / f"{did}_{safe}"
+    dest.write_bytes(raw_bytes)
+    try:
+        rep = s.ingest_market_snapshot(
+            dest,
+            did,
+            source_owner=source_clean,
+            actor=user,
+            retrieved_at=ret_dt,
+            data_as_of=as_of_dt,
+            role="UPLOADED_PUBLIC_SNAPSHOT",
+        )
+    except Exception as e:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(422, f"could not ingest public market snapshot: {type(e).__name__}: {e}")
+
+    if rep["accepted"] == 0:
+        dest.unlink(missing_ok=True)
+        reasons = "; ".join(f"{k}: {v}" for k, v in rep["rejected"]) or "no verifiable market snapshot fields found"
+        raise HTTPException(422, f"snapshot rejected: {reasons}")
+
+    _persist()
+    return {
+        "document_id": did,
+        "source_name": source_clean,
+        "retrieved_at": ret_dt.isoformat(),
+        "data_as_of": as_of_dt.isoformat(),
+        "accepted": rep["accepted"],
+        "rejected": [list(x) for x in rep["rejected"]],
+        "stale": bool(rep["stale_exceptions"]),
+        "stale_exceptions": rep["stale_exceptions"],
+    }
+
+
+@app.get("/api/comments")
+def list_comments(
+    target_type: str | None = None,
+    target_id: str | None = None,
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    _, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role)
+    return _serialize_comments(S(), role, target_type=target_type, target_id=target_id)
+
+
+@app.post("/api/comments")
+def create_comment(
+    target_type: str = Form(...),
+    target_id: str = Form(...),
+    text: str = Form(...),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER", "CHECKER"})
+    holder = {}
+    _guard(lambda: holder.__setitem__("comment", S().add_comment(target_type, target_id, text, user, role)))
+    _persist()
+    return holder["comment"].model_dump(mode="json")
+
+
 @app.post("/api/fields/{record_id}/verify")
-def verify(record_id: str, reason: str = Form(...), x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"CHECKER"})
+def verify(
+    record_id: str,
+    reason: str = Form(...),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"CHECKER"})
     _guard(lambda: S().verify_field(record_id, user, reason))
     _persist()
     return {"ok": True}
 
 
 @app.post("/api/fields/{record_id}/correct")
-def correct(record_id: str, value: str = Form(...), reason: str = Form(...),
-            x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"CHECKER"})
+def correct(
+    record_id: str,
+    value: str = Form(...),
+    reason: str = Form(...),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"CHECKER"})
     _guard(lambda: S().correct_field(record_id, value, user, reason))
     _persist()
     return {"ok": True}
 
 
 @app.post("/api/exceptions/{exception_id}/resolve")
-def resolve(exception_id: str, rationale: str = Form(...), record_id: str | None = Form(None),
-            x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"CHECKER"})
+def resolve(
+    exception_id: str,
+    rationale: str = Form(...),
+    record_id: str | None = Form(None),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"CHECKER"})
     if record_id:
         _guard(lambda: S().resolve_conflict(exception_id, record_id, user, rationale))
     else:
@@ -250,18 +508,29 @@ def resolve(exception_id: str, rationale: str = Form(...), record_id: str | None
 
 
 @app.post("/api/narrative")
-def narrative(section: str = Form(...), text: str = Form(...), x_user: str | None = Header(None),
-              x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"MAKER"})
+def narrative(
+    section: str = Form(...),
+    text: str = Form(...),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     _guard(lambda: S().set_narrative(section, text, user))
     _persist()
     return {"ok": True}
 
 
 @app.post("/api/draft-narratives")
-def draft(x_user: str | None = Header(None), x_role: str | None = Header(None)):
+def draft(
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
     """Provider from VERIDEAL_LLM_PROVIDER (default offline_stub, so the demo works without Wi-Fi)."""
-    user, _ = who(x_user, x_role, {"MAKER"})
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     from .llm_narrator import client_from_env
     try:
         client = client_from_env()
@@ -273,33 +542,62 @@ def draft(x_user: str | None = Header(None), x_role: str | None = Header(None)):
 
 
 @app.post("/api/prepare")
-def prepare(x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, _ = who(x_user, x_role, {"MAKER"})
+def prepare(
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, _, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     S().prepare(user)
     _persist()
     return {"ok": True}
 
 
 @app.post("/api/approve")
-def approve(reason: str = Form(...), x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, role = who(x_user, x_role, {"CHECKER"})
+def approve(
+    reason: str = Form(...),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"CHECKER"})
     _guard(lambda: S().approve(user, role, reason))
     _persist()
     return {"ok": True}
 
 
 @app.post("/api/regenerate")
-def regenerate(x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    user, role = who(x_user, x_role, {"MAKER", "CHECKER"})
+def regenerate(
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    user, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER", "CHECKER"})
     paths = S().regenerate(OUT, actor=user, role=role)
     _persist()
     return {k: Path(v).name for k, v in paths.items()}
 
 
 @app.get("/api/download/{name}")
-def download(name: str, x_user: str | None = Header(None), x_role: str | None = Header(None), u: str | None = None,
-             r: str | None = None):
-    who(x_user or u, x_role or r)
+def download(
+    name: str,
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+    u: str | None = None,
+    r: str | None = None,
+):
+    demo_ok = allow_demo_role_switch()
+    resolve_auth(
+        x_user if x_user is not None else (u if demo_ok else None),
+        x_role if x_role is not None else (r if demo_ok else None),
+        x_auth_user,
+        x_auth_role,
+    )
     p = (OUT / name).resolve()
     if p.parent != OUT.resolve() or not p.exists():
         raise HTTPException(404)
@@ -307,8 +605,15 @@ def download(name: str, x_user: str | None = Header(None), x_role: str | None = 
 
 
 @app.post("/api/reset")
-def reset(template: str = Form("mainboard"), reference: bool = Form(True), x_user: str | None = Header(None), x_role: str | None = Header(None)):
-    who(x_user, x_role, {"MAKER"})
+def reset(
+    template: str = Form("mainboard"),
+    reference: bool = Form(True),
+    x_user: str | None = Header(None),
+    x_role: str | None = Header(None),
+    x_auth_user: str | None = Header(None),
+    x_auth_role: str | None = Header(None),
+):
+    resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     if template not in ("mainboard", "sme"):
         raise HTTPException(400, "unknown template")
     STATE["session"] = Session(template=template, reference=reference, scenario_on=reference)

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: folioproof
+    runtime: docker
+    plan: standard
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: VERIDEAL_LLM_PROVIDER
+        value: offline_stub
+      - key: VERIDEAL_LLM_FALLBACK
+        value: offline_stub
+      - key: VERIDEAL_STATE_DB
+        value: /app/out/verideal_state.db
+      - key: VERIDEAL_PARSE_CACHE_DIR
+        value: /app/.parse_cache
+      - key: VERIDEAL_ALLOW_DEMO_ROLE_SWITCH
+        value: "1"
+      - key: VERIDEAL_LLM_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

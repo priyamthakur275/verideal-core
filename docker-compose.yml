@@ -9,10 +9,43 @@ services:
         required: false
     environment:
       - VERIDEAL_LLM_PROVIDER=${VERIDEAL_LLM_PROVIDER:-offline_stub}
-      # Uncomment to persist reviewer overrides, approvals & audit chain across container restarts:
-      # - VERIDEAL_STATE_DB=/app/out/verideal_state.db
+      - VERIDEAL_LLM_FALLBACK=${VERIDEAL_LLM_FALLBACK:-offline_stub}
+      - VERIDEAL_LLM_MODEL=${VERIDEAL_LLM_MODEL:-}
+      - VERIDEAL_LLM_BASE_URL=${VERIDEAL_LLM_BASE_URL:-}
+      - VERIDEAL_LLM_API_KEY=${VERIDEAL_LLM_API_KEY:-}
+      - VERIDEAL_STATE_DB=${VERIDEAL_STATE_DB:-/app/out/verideal_state.db}
+      - DATABASE_URL=${DATABASE_URL:-}
+      - VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=${VERIDEAL_ALLOW_DEMO_ROLE_SWITCH:-1}
+      - VERIDEAL_PARSE_CACHE_DIR=/app/.parse_cache
     volumes:
       - ./out:/app/out
       - ./data/confidential:/app/data/confidential:ro
       - ./data/au:/app/data/au:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
     restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: folioproof-postgres
+    profiles: ["postgres"]
+    environment:
+      - POSTGRES_DB=folioproof
+      - POSTGRES_USER=folioproof
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-folioproof_local}
+    ports:
+      - "5432:5432"
+    volumes:
+      - folioproof_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folioproof -d folioproof"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  folioproof_pgdata:

@@ -119,13 +119,22 @@ def _ocr(page: pymupdf.Page, lang: str) -> tuple[str, float | None, list[dict]]:
     return text, (sum(confs) / len(confs) if confs else None), words
 
 
+def _parse_cache_dirs() -> tuple[Path, list[Path]]:
+    env_dir = os.environ.get("VERIDEAL_PARSE_CACHE_DIR", "").strip()
+    if env_dir:
+        primary = Path(env_dir)
+        return primary, [primary, CACHE_DIR]
+    return CACHE_DIR, [CACHE_DIR]
+
+
 def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = True,
               max_pages: int | None = None) -> ParsedDocument:
     path = Path(path)
     if os.environ.get("VERIDEAL_NO_PARSE_CACHE"):      # cold-run timing (scripts/eval_gold_set.py --cold)
         use_cache = False
     checksum = sha256_file(path)
-    cache = CACHE_DIR / f"{checksum}.json"
+    write_dir, read_dirs = _parse_cache_dirs()
+    cache = next((d / f"{checksum}.json" for d in read_dirs if (d / f"{checksum}.json").exists()), write_dir / f"{checksum}.json")
     if use_cache and cache.exists():
         cached = ParsedDocument.from_json(cache.read_text())
         cached.file_name = path.name        # same bytes, possibly a different file name
@@ -154,8 +163,8 @@ def parse_pdf(path: str | Path, ocr_lang: str = "eng+hin", use_cache: bool = Tru
                                     method=method, ocr_confidence=conf, tables=tables, ocr_words=ocr_words))
     parsed = ParsedDocument(path.name, checksum, len(pages), pages, source_path=str(path.resolve()))
     if use_cache:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cache.write_text(parsed.to_json())
+        write_dir.mkdir(parents=True, exist_ok=True)
+        (write_dir / f"{checksum}.json").write_text(parsed.to_json())
     return parsed
 
 

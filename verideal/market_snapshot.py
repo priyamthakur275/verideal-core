@@ -11,7 +11,9 @@ Strict Task 2 guarantees:
 """
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import re
 from datetime import datetime, timezone
@@ -152,12 +154,17 @@ def _extract_html(
     raw_text: str,
     doc: DocumentRecord,
     default_period: str,
+    retrieved_at_fallback: datetime | None = None,
+    as_of_fallback: datetime | None = None,
 ) -> tuple[list[ExtractedFieldRecord], list[tuple[str, str]]]:
     parser = _VisibleHTMLParser()
     parser.feed(raw_text)
     flat = re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
-    retrieved_at = parse_iso_timestamp(parser.meta.get("folioproof:retrieved_at"))
-    as_of = parse_iso_timestamp(parser.meta.get("folioproof:as_of") or parser.meta.get("folioproof:data_as_of"))
+    retrieved_at = parse_iso_timestamp(parser.meta.get("folioproof:retrieved_at")) or retrieved_at_fallback
+    as_of = (
+        parse_iso_timestamp(parser.meta.get("folioproof:as_of") or parser.meta.get("folioproof:data_as_of"))
+        or as_of_fallback
+    )
     period_meta = (parser.meta.get("folioproof:period") or "").strip()
 
     accepted: list[ExtractedFieldRecord] = []
@@ -207,13 +214,15 @@ def _extract_json(
     raw_text: str,
     doc: DocumentRecord,
     default_period: str,
+    retrieved_at_fallback: datetime | None = None,
+    as_of_fallback: datetime | None = None,
 ) -> tuple[list[ExtractedFieldRecord], list[tuple[str, str]]]:
     data = json.loads(raw_text)
     if not isinstance(data, dict):
         return [], [("snapshot", "JSON root must be an object")]
 
-    retrieved_at = parse_iso_timestamp(data.get("retrieved_at"))
-    as_of = parse_iso_timestamp(data.get("as_of") or data.get("data_as_of"))
+    retrieved_at = parse_iso_timestamp(data.get("retrieved_at")) or retrieved_at_fallback
+    as_of = parse_iso_timestamp(data.get("as_of") or data.get("data_as_of")) or as_of_fallback
     raw_lines = raw_text.splitlines()
 
     accepted: list[ExtractedFieldRecord] = []
@@ -297,19 +306,124 @@ def _extract_json(
     return accepted, rejected
 
 
+_CSV_FIELD_ALIASES: dict[str, tuple[str, str, str]] = {
+    "qib": ("qib_subscription", "times", "Subscription status"),
+    "qib_subscription": ("qib_subscription", "times", "Subscription status"),
+    "nii": ("nii_subscription", "times", "Subscription status"),
+    "nii_subscription": ("nii_subscription", "times", "Subscription status"),
+    "non_institutional": ("nii_subscription", "times", "Subscription status"),
+    "retail": ("retail_subscription", "times", "Subscription status"),
+    "rii": ("retail_subscription", "times", "Subscription status"),
+    "retail_subscription": ("retail_subscription", "times", "Subscription status"),
+    "total": ("total_subscription", "times", "Subscription status"),
+    "total_subscription": ("total_subscription", "times", "Subscription status"),
+    "listing_price": ("listing_price", "INR", "Listing performance"),
+    "market_price_close": ("market_price_close", "INR", "Listing performance"),
+    "closing_price": ("market_price_close", "INR", "Listing performance"),
+    "close_price": ("market_price_close", "INR", "Listing performance"),
+}
+
+
+def _clean_csv_num_token(raw: str) -> str:
+    s = (raw or "").strip()
+    s = re.sub(r"^(?:Rs\.?|₹|INR)\s*", "", s, flags=re.I)
+    s = re.sub(r"\s*[xX]$", "", s)
+    return s.strip()
+
+
+def _extract_csv(
+    raw_text: str,
+    doc: DocumentRecord,
+    default_period: str,
+    retrieved_at_fallback: datetime | None = None,
+    as_of_fallback: datetime | None = None,
+) -> tuple[list[ExtractedFieldRecord], list[tuple[str, str]]]:
+    raw_lines = [ln for ln in raw_text.splitlines() if ln.strip()]
+    if len(raw_lines) < 2:
+        return [], [("snapshot", "CSV snapshot requires header and at least one data row")]
+    reader = csv.DictReader(io.StringIO(raw_text))
+    if not reader.fieldnames:
+        return [], [("snapshot", "CSV header row missing")]
+    norm_rows = []
+    for idx, row in enumerate(reader, start=1):
+        norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items() if k is not None}
+        line_text = raw_lines[idx] if idx < len(raw_lines) else ",".join(norm.values())
+        norm_rows.append((norm, line_text))
+
+    accepted: list[ExtractedFieldRecord] = []
+    rejected: list[tuple[str, str]] = []
+
+    def _try_csv_record(fname: str, raw_val: str, unit: str, period: str, section: str,
+                        row_dict: dict[str, str], line_text: str):
+        val_str = _clean_csv_num_token(raw_val)
+        if not val_str:
+            return
+        ev = _clip_verbatim(line_text, val_str)
+        ret = parse_iso_timestamp(row_dict.get("retrieved_at")) or retrieved_at_fallback
+        aof = parse_iso_timestamp(row_dict.get("data_as_of") or row_dict.get("as_of")) or as_of_fallback
+        ok, why = verify_market_candidate(val_str, ev, raw_text, ret, aof)
+        if not ok:
+            rejected.append((fname, why))
+            return
+        assert ret is not None and aof is not None
+        accepted.append(
+            _make_record(doc, fname, val_str, unit, period, section, ev, ret, aof, "approved_csv_snapshot", "CSV_TEXT")
+        )
+
+    for row, line_text in norm_rows:
+        raw_field = row.get("field_name") or row.get("field") or row.get("metric")
+        if raw_field and row.get("value") is not None:
+            key = _slug(raw_field)
+            canon, def_unit, def_sec = _CSV_FIELD_ALIASES.get(key, (raw_field.strip(), "", "Market snapshot"))
+            unit = row.get("unit") or def_unit or ("times" if canon.endswith("_subscription") else "INR")
+            per = row.get("period") or ("issue close" if canon.endswith("_subscription") else default_period)
+            sec = row.get("section") or def_sec
+            _try_csv_record(canon, row["value"], unit, per, sec, row, line_text)
+            continue
+
+        cat = row.get("category") or row.get("investor_category")
+        sub_val = row.get("subscription") or row.get("times") or row.get("value")
+        if cat and sub_val:
+            canon, def_unit, def_sec = _CSV_FIELD_ALIASES.get(_slug(cat), (f"{_slug(cat)}_subscription", "times", "Subscription status"))
+            per = row.get("period") or "issue close"
+            _try_csv_record(canon, sub_val, row.get("unit") or def_unit, per, row.get("section") or def_sec, row, line_text)
+            continue
+
+        peer_name = row.get("name") or row.get("peer")
+        if peer_name:
+            slug = _slug(peer_name)
+            per = row.get("period") or default_period
+            if row.get("closing_price"):
+                _try_csv_record(f"peer_snapshot_price_{slug}", row["closing_price"], "INR", per,
+                                "Peer comparison snapshot", row, line_text)
+            if row.get("pe"):
+                _try_csv_record(f"peer_snapshot_pe_{slug}", row["pe"], "x", per,
+                                "Peer comparison snapshot", row, line_text)
+
+    return accepted, rejected
+
+
 def extract_market_snapshot(
     path: str | Path,
     document_id: str,
     source_owner: str = "Approved Public Snapshot",
     version_or_date: str | None = None,
+    retrieved_at_override: datetime | None = None,
+    as_of_override: datetime | None = None,
+    role: str | None = None,
 ) -> tuple[DocumentRecord, list[ExtractedFieldRecord], list[tuple[str, str]]]:
-    """Parse and strictly verify an approved HTML or JSON market snapshot."""
+    """Parse and strictly verify an approved HTML, JSON, or CSV market snapshot."""
     p = Path(path)
     raw_text = p.read_text(encoding="utf-8")
     ver = version_or_date
     if ver is None:
         m = re.search(r"(20\d\d-\d\d-\d\d)", p.name)
-        ver = m.group(1) if m else "undated"
+        if m:
+            ver = m.group(1)
+        elif as_of_override is not None:
+            ver = as_of_override.astimezone(timezone.utc).date().isoformat()
+        else:
+            ver = "undated"
     doc = ingest_file(
         p,
         document_id=document_id,
@@ -318,12 +432,15 @@ def extract_market_snapshot(
         source_owner=source_owner,
         confidentiality=Confidentiality.PUBLIC,
         tier=SourceTier.PUBLIC_SNAPSHOT,
+        role=role,
     )
     suffix = p.suffix.lower()
     if suffix in (".html", ".htm"):
-        accepted, rejected = _extract_html(raw_text, doc, ver)
+        accepted, rejected = _extract_html(raw_text, doc, ver, retrieved_at_override, as_of_override)
     elif suffix == ".json":
-        accepted, rejected = _extract_json(raw_text, doc, ver)
+        accepted, rejected = _extract_json(raw_text, doc, ver, retrieved_at_override, as_of_override)
+    elif suffix == ".csv":
+        accepted, rejected = _extract_csv(raw_text, doc, ver, retrieved_at_override, as_of_override)
     else:
         accepted, rejected = [], [("snapshot", f"unsupported market snapshot format: {suffix}")]
     return doc, accepted, rejected

@@ -1,0 +1,30 @@
+# Git / VCS
+.git/
+.gitignore
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Licensed & AU Bank confidential files (NEVER bake into container image)
+data/confidential/
+data/au/
+data/au_internal/
+
+# Local virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime outputs & local SQLite state
+out/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+Thumbs.db

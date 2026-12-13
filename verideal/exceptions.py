@@ -72,14 +72,21 @@ def detect(store: FactStore, mandatory: list[dict], metrics: list[CalculatedMetr
     # 3. Stale market data
     for r in recs:
         if r.domain == "market" and r.source_tier == SourceTier.PUBLIC_SNAPSHOT:
+            doc = store.documents.get(r.document_id) if r.document_id else None
+            base_ref = (
+                max(store.as_of, doc.ingestion_timestamp)
+                if (doc is not None and doc.role == "UPLOADED_PUBLIC_SNAPSHOT")
+                else store.as_of
+            )
+            as_of_ref = max(base_ref, r.retrieved_at) if r.retrieved_at is not None else base_ref
             when = r.data_as_of or r.retrieved_at
-            stale_as_of = r.data_as_of is None or store.as_of - r.data_as_of > MAX_SNAPSHOT_AGE
-            stale_ret = r.retrieved_at is None or store.as_of - r.retrieved_at > MAX_SNAPSHOT_AGE
+            stale_as_of = r.data_as_of is None or (as_of_ref - r.data_as_of) > MAX_SNAPSHOT_AGE
+            stale_ret = r.retrieved_at is None or (base_ref - r.retrieved_at) > MAX_SNAPSHOT_AGE
             if when is None or stale_as_of or stale_ret:
                 oldest = min((t for t in (r.data_as_of, r.retrieved_at) if t is not None), default=when)
                 add(C.STALE_MARKET_DATA, "MEDIUM", r.record_id,
                     f"Market value describes {oldest.isoformat() if oldest else 'unknown time'}; older than "
-                    f"{int(MAX_SNAPSHOT_AGE.total_seconds() // 3600)}h at as-of {store.as_of.isoformat()}.",
+                    f"{int(MAX_SNAPSHOT_AGE.total_seconds() // 3600)}h at as-of {as_of_ref.isoformat()}.",
                     [_cite(r)], "Refresh from an approved, time-stamped NSE/BSE snapshot.")
 
     # 4. Unsupported calculations
