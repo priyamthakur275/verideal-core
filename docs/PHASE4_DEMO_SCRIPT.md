@@ -2,7 +2,8 @@
 
 **Target Duration:** 2 minutes 30 seconds (150 seconds)  
 **Presenters:** Team AuditCraft (Priyam Thakur & Sarim Ali)  
-**Mode:** 100% Wi-Fi-Off Deterministic Operation (verified identically for both laptops at the Dec 22 Virtual Presentation and Jaipur Finale)
+**Mode:** 100% Wi-Fi-Off Deterministic Operation (verified identically for both laptops at the Dec 22 Virtual Presentation and Jaipur Finale)  
+**Live Demo URL:** https://folioproof-7ums.onrender.com *(deployed on Render Free Tier — allow ~30–60s cold wake-up if idle)*
 
 ---
 
@@ -16,7 +17,7 @@
    GEMINI_API_KEY="" OPENAI_API_KEY="" VERIDEAL_LLM_PROVIDER=offline_stub \
      VERIDEAL_STATE_DB=out/verideal_state.db uvicorn verideal.app:app --port 8000
    ```
-2. **Open browser:** `http://localhost:8000` (recommended 125% zoom on 1080p screen; top header stays single-bar).
+2. **Open browser:** `http://localhost:8000` (local Wi-Fi-off mode) or `https://folioproof-7ums.onrender.com` (hosted Render demo — allow ~30–60s cold wake-up if idle) (recommended 125% zoom on 1080p screen; top header stays single-bar).
 3. **Verify starting header controls:** `User = analyst_a`, `Role = MAKER`, top banner shows `AUTOMATED CONCLUSION BLOCKED - human review required`.
 
 ---

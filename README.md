@@ -4,7 +4,7 @@
 Team **AuditCraft**: Priyam Thakur (`priyamthakur275@gmail.com`) and Sarim Ali (`sarimali.cs23@bmsce.ac.in`).  
 *Decision support only — FolioProof never makes or executes an investment decision.*
 
-> **Live Demo URL:** `[Pending deployment — see docs/AWS_DEPLOYMENT.md for 1-click Render / Cloud Run / AWS ECS deploy]`  
+> **Live Demo URL:** https://folioproof-7ums.onrender.com *(deployed on Render Free Tier — allow ~30–60s cold wake-up if idle)*  
 > **Key Guides:** [AWS Deployment & Cost Blueprint](docs/AWS_DEPLOYMENT.md) · [Phase 4 Demo & Presentation Script](docs/PHASE4_DEMO_SCRIPT.md) · [Rubric Scorecard](bench/rubric_scorecard.md) · [Install & Demo Runbook](DEMO_RUNBOOK.md)
 
 The Python package `verideal/`, `VERIDEAL_*` environment variables, and repository directory `verideal-core` retain their original internal names for backwards compatibility — all imports, CLI entrypoints, and all **116 tests** run cleanly out of the box.
