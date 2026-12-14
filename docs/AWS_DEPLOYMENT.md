@@ -1,137 +1,156 @@
-# FolioProof — AWS Production Deployment, ChatGPT API Switch & Cost Optimisation Blueprint
+# FolioProof: AWS Deployment Guide (Searce AWS sandbox guardrails)
 
-> **Target Customer:** AU Small Finance Bank — Treasury / Equity Capital Markets (IPO Desk)  
-> **Internal Package:** `verideal/` (`verideal.app:app`) · **Product Name:** FolioProof  
-> **Scope:** Hackathon Finale Cloud Deployment, Enterprise AWS Architecture, Security/RBAC, Scalability & Cost Optimisation
+> Target customer: AU Small Finance Bank, Treasury / Equity Capital Markets (IPO Desk)
+> Internal package: `verideal/` (`verideal.app:app`). Product name: FolioProof.
+> Scope: Finale sandbox deployment (USD 100 AWS credit) and the production path beyond it.
+
+This guide follows AU Bank's Searce AWS User Manual guardrails. Where a figure is an estimate and not a measurement, it says so.
 
 ---
 
-## 1. Architecture Overview (Pilot vs. Production AWS)
+## 1. Guardrail compliance at a glance
 
-FolioProof runs as a stateless-ready FastAPI container (`python:3.13-slim` + PyMuPDF + pdfplumber + Tesseract `eng+hin` + LibreOffice Calc) with two persistence modes:
+| Searce guardrail | How FolioProof complies |
+|---|---|
+| Region `ap-south-1` (Mumbai) only | Every command below passes `--region ap-south-1`; no other region is used |
+| AWS IAM Identity Center SSO + MFA via the team access portal; `TeamDeveloper` permission set; IAM users, access keys and console passwords are blocked; no root access | Operator access uses `aws configure sso` (SSO region `ap-south-1`, role `TeamDeveloper`) and `aws sso login`; `aws sts get-caller-identity` must show `AWSReservedSSO_TeamDeveloper`. No IAM user or access key is created. The running service uses an IAM role (App Runner instance role or ECS task role) with only the S3 and Parameter Store permissions it needs |
+| Serverless / Fargate / App Runner, or EC2 `t2/t3/t3a/t4g/m5/m6i/c5` (large/xlarge) | Sandbox runs on AWS App Runner (1 vCPU / 2 GB). ECS Fargate is the production option. No EC2 is needed |
+| RDS `db.t3` / `db.t4g` only | `db.t4g.micro` (Single-AZ in sandbox, Multi-AZ in production) |
+| No NAT Gateway | Not used. Sandbox needs no outbound call (`offline_stub` is the default). Fargate tasks that call an LLM run in a public subnet with a public IP and a security group that allows outbound 443 only; App Runner has managed egress |
+| No OpenSearch Serverless, no EKS, no provisioned Bedrock throughput | None used. LLM calls go to an OpenAI-compatible or in-bank endpoint, or run as `offline_stub` |
+| Secrets in Systems Manager Parameter Store (SecureString) or Secrets Manager | `VERIDEAL_LLM_API_KEY` and `DATABASE_URL` are injected from Parameter Store SecureString or Secrets Manager; never in the image or in git |
+| Private S3 with pre-signed URLs | Buckets have Block Public Access on; deliverables (`.xlsx`, `.docx`, `.pdf`, audit CSV) are served through short-lived pre-signed URLs |
+| `Owner` and `Project` tags | Every resource is tagged `Owner=<team lead email>` and `Project=FolioProof-AUreka2026` |
+| USD 100 team budget (`Team-Budget-100USD`, alerts at 15/30/50/80/90%, block at 100%) | Plan to finish under USD 90, as the guide advises; billing lags by hours. See section 5 |
+| Use synthetic or public data only | Only Tonbo's public filings and labelled synthetic exposure inputs go into the sandbox. The licensed CRISIL file and any AU-internal file stay out of the image (`.dockerignore`) and out of the account |
+| Restricted network access | Inbound only on HTTPS 443; no SSH, RDP or database port open to `0.0.0.0/0`; Session Manager instead of SSH |
+| Short CloudWatch log retention | Log groups set to 7 days |
 
-- **Zero-Config Hackathon / Pilot Mode:** SQLite in WAL mode (`VERIDEAL_STATE_DB=/app/out/verideal_state.db`) and `offline_stub` deterministic narrative fallback when no LLM key is set.
-- **Enterprise AU Bank Production Mode (AWS `ap-south-1` Mumbai):**
+---
+
+## 2. Architecture
+
+FolioProof runs as a FastAPI container (`python:3.13-slim` with PyMuPDF, pdfplumber, Tesseract `eng+hin` and LibreOffice Calc) with two persistence modes:
+
+- **Sandbox / pilot mode:** SQLite in WAL mode (`VERIDEAL_STATE_DB=/app/out/verideal_state.db`) and the deterministic `offline_stub` narrative provider. Single instance.
+- **Production mode:** `DATABASE_URL=postgresql://...` switches to `PostgresStateStore` on Amazon RDS; several tasks can run side by side.
 
 ```mermaid
 flowchart LR
-    U["AU Bank Analysts & IC Checkers"] -->|"TLS 1.3 + Bank SSO / SAML2 / OIDC"| ALB["AWS ALB / Cognito / Bank IdP Proxy<br/>Injects X-Auth-User & X-Auth-Role"]
-    ALB -->|"Private VPC + VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0"| ECS["Amazon ECS Fargate / AWS App Runner<br/>FolioProof Container (Python 3.13 + Tesseract + LibreOffice)"]
-    ECS -->|"DATABASE_URL (TLS + IAM/Secrets)"| RDS["Amazon RDS PostgreSQL<br/>(Multi-AZ / Encrypted KMS)<br/>Overlays, Comments, SHA-256 Audit Chain"]
-    ECS -->|"boto3 / VPC Gateway Endpoint"| S3["Amazon S3 (SSE-KMS + Versioning + Object Lock)<br/>RHP PDFs, Snapshots, .xlsx / .docx / .csv Deliverables"]
-    ECS -->|"VPC Endpoint"| SM["AWS Secrets Manager<br/>DB Credentials & LLM API Keys"]
-    ECS -->|"HTTPS + Header Auth (Optional)"| LLM["ChatGPT / OpenAI-Compatible API<br/>or In-Bank Private LLM Gateway<br/>(Auto fallback -> offline_stub)"]
-    ECS --> CW["CloudWatch Logs & Alarms (/health)"]
+    U["AU analysts and checkers"] -->|"HTTPS + bank SSO proxy (production)"| APP["AWS App Runner or ECS Fargate\nFolioProof container"]
+    APP -->|"DATABASE_URL via Secrets Manager"| RDS["RDS PostgreSQL db.t4g.micro\n(production; sandbox uses SQLite)"]
+    APP -->|"IAM role, SSE-KMS, private bucket"| S3["Amazon S3\nfilings, snapshots, deliverables\n(pre-signed URLs only)"]
+    APP -->|"IAM role"| SSM["Parameter Store SecureString\nor Secrets Manager"]
+    APP -.->|"optional HTTPS, bearer header"| LLM["OpenAI-compatible API or in-bank LLM\n(fallback: offline_stub)"]
+    APP --> CW["CloudWatch Logs and /health alarm"]
 ```
 
-### Security & Governance Controls
-1. **SSO Reverse-Proxy Authentication:** Set `VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0` in production. The bank's ALB / OIDC / SAML2 reverse proxy authenticates users and injects `X-Auth-User` and `X-Auth-Role` (`MAKER`, `CHECKER`, `VIEWER`). Client-supplied `X-User` / `X-Role` headers are rejected (HTTP `401`) or ignored when SSO headers are present.
-2. **RBAC & Confidentiality Masking:**
-   - `VIEWER`: read-only; all `CONFIDENTIAL` document values, original values, notes, field comments, and confidential PDF pages return `"MASKED"` or HTTP `403`.
-   - `MAKER`: ingests PDFs & time-stamped public snapshots, drafts/edits IC Note narratives, adds comments, marks packages prepared.
-   - `CHECKER`: verifies/corrects field overlays (source records remain immutable), resolves conflicts, adds comments, approves packages (**Maker == Checker self-approval strictly blocked with HTTP `403`**).
-3. **Network & Data Isolation:**
-   - `.dockerignore` and `.gitignore` strictly exclude `.env`, `data/confidential/`, `data/au/`, and `data/au_internal/` so licensed rating rationales and CME exposure books are never baked into container images or git history.
-   - All S3 buckets enforce **SSE-KMS** encryption, **Block Public Access**, and **S3 Object Lock (Governance/Compliance)** for immutable audit trail CSV and signed-off IC Note `.docx`/`.xlsx` archives.
-4. **Tamper-Evident Audit Trail:** Every ingestion, overlay, comment, narrative draft, approval, and regeneration appends a SHA-256 hash-chained `AuditEvent`. `GET /health` continuously reports `audit_chain_valid` (`status: "degraded"` if tampered).
+### Security and governance controls
+1. **Authentication:** in production set `VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0`. The bank's reverse proxy authenticates users and injects `X-Auth-User` and `X-Auth-Role` (`MAKER`, `CHECKER`, `VIEWER`); client-supplied `X-User` / `X-Role` headers are rejected or ignored. IAM Identity Center covers AWS console and CLI access for operators; it is separate from application login.
+2. **Roles:** `VIEWER` is read-only and confidential values return `MASKED` or HTTP 403. `MAKER` ingests files and drafts. `CHECKER` verifies, corrects and approves; a maker cannot approve their own package (HTTP 403).
+3. **Data isolation:** `.gitignore` and `.dockerignore` exclude `.env`, `data/confidential/`, `data/au/` and `data/au_internal/`, so licensed rating text and AU's CME book are never baked into an image or committed.
+4. **Audit trail:** every ingestion, overlay, comment, draft, approval and regeneration appends a SHA-256 hash-chained event; `GET /health` reports `audit_chain_valid`.
 
 ---
 
-## 2. One-Line Switch to ChatGPT API (or Private In-Bank LLM)
+## 3. LLM provider switch (optional)
 
-FolioProof ships with `OpenAICompatibleClient` in `verideal/llm_narrator.py` supporting any `/v1/chat/completions` endpoint with bearer-token header auth (never in URLs), temperature `0`, retry/backoff on `429/502/503/504`, and a strict post-generation **Number + Recommendation Guard** (`validate()`):
+`OpenAICompatibleClient` in `verideal/llm_narrator.py` supports any `/v1/chat/completions` endpoint with bearer-token auth (never in the URL), temperature 0, retry/backoff on 429/502/503/504, and a post-generation number and recommendation guard.
 
 ```bash
-# 1-line provider switch to OpenAI ChatGPT API (set in AWS Secrets Manager / ECS Task Env)
 VERIDEAL_LLM_PROVIDER=openai_compatible
-VERIDEAL_LLM_BASE_URL=https://api.openai.com/v1
+VERIDEAL_LLM_BASE_URL=https://api.openai.com/v1   # or an in-bank gateway
 VERIDEAL_LLM_MODEL=gpt-4o-mini
-VERIDEAL_LLM_API_KEY=sk-...          # or OPENAI_API_KEY; never baked into image
-VERIDEAL_LLM_FALLBACK=offline_stub   # graceful deterministic fallback if API key absent or endpoint unreachable
+VERIDEAL_LLM_API_KEY=<from Parameter Store or Secrets Manager>
+VERIDEAL_LLM_FALLBACK=offline_stub
 ```
 
-- **Zero-Math / Zero-Hallucination Guarantee:** Even when ChatGPT API is enabled, **all arithmetic stays in Python `Decimal` and live Excel formulas**. The LLM only drafts section prose from cited JSON facts, and every output number is checked against the section's cited facts (`BLOCKED` after 1 retry if any invented number or recommendation phrase such as *"invest"*, *"subscribe"*, or *"recommend"* appears).
-- **In-Bank Private Gateway / Azure OpenAI:** Change only `VERIDEAL_LLM_BASE_URL` (e.g., an internal vLLM or Azure OpenAI gateway inside AU Bank's VPC) with zero code changes.
+All arithmetic stays in Python `Decimal` and live Excel formulas; the LLM only drafts prose from cited facts. If the key is absent or the endpoint is unreachable, the service falls back to `offline_stub`, which needs no outbound network and so no NAT.
 
 ---
 
-## 3. Production Readiness, Scalability & Startup Performance
+## 4. Measured performance (from the repository)
 
-Measured benchmarks from the repository (`bench/real_rhp_result.json`, `bench/scale_result.json`, `out/eval/scorecard.json`):
-- **554-Page Real Tonbo RHP Cold Parse:** `58.1 s` total (`0.42 s` rule extraction, `299.6 MB` peak RSS, `940` tables, `3` OCR pages).
-- **554-Page Stress Benchmark:** `25.0 pages/sec`, `146.9 MB` peak RSS, **`0.01 s` cached re-parse**.
-- **End-to-End Pipeline (cached parse + 8 domains + 4 deliverables + LibreOffice recalc):** `0.46 s`.
-- **Container Cold Start (<10 s):** `Dockerfile` pre-warms `VERIDEAL_PARSE_CACHE_DIR=/app/.parse_cache` for public baseline filings at image build time; local import + initialization completes in **~1.1 s**, well under the 10-second cloud startup probe budget.
-- **Database Concurrency:**
-  - Local / Single-Instance Docker: SQLite with `PRAGMA journal_mode=WAL`, `PRAGMA busy_timeout=5000`, and thread-safe RLock transaction serialization (`BEGIN IMMEDIATE`).
-  - Horizontal Multi-Task ECS Fargate: Set `DATABASE_URL=postgresql://...` to switch automatically to `PostgresStateStore` backed by Amazon RDS PostgreSQL.
+- Cold parse of the 554-page Tonbo RHP: 48.28 s in the latest scorecard run (`bench/rubric_scorecard.md`) and 58.1 s in an earlier run (`bench/real_rhp_result.json`); cached re-parse about 2 s end to end. Peak RSS about 300 MB, so 2 GB of memory leaves wide headroom.
+- Per-IPO LLM cost (measured token counts, FX 1 USD = INR 85): INR 0.23 on gemini-3.5-flash-lite, INR 0.34 on gpt-4o-mini, INR 5.66 on gpt-4o, zero on local Ollama or `offline_stub` (`bench/rubric_scorecard.md`).
+- Concurrency: SQLite WAL (`busy_timeout=5000`, serialized writes) for one instance; PostgreSQL for several.
 
 ---
 
-## 4. Concrete Monthly & Per-IPO Cost Optimisation Breakdown (AU Bank, `ap-south-1` Mumbai)
+## 5. Budget plan (USD 100 team budget)
 
-Assumptions for AU Bank IPO Desk: **25 active working days/month**, **8–10 IPO evaluations/month** (~100 IPOs/year), **10–15 concurrent DCM makers/checkers**, ~180–550 PDF pages per IPO, ~8 narrated IC Note sections per draft run (~1,500 input tokens + ~200 output tokens per section, up to 3 draft iterations per IPO).
+Figures below are list-price estimates for `ap-south-1`, not measurements. Check them in the AWS Pricing Calculator before use.
 
-### A. Monthly Infrastructure & API Cost Comparison (`ap-south-1`)
+| Component | Sandbox choice | Estimate per month |
+|---|---|---:|
+| Compute | App Runner 1 vCPU / 2 GB, paused when idle | USD 15 - 25 |
+| Database | SQLite on the instance (no RDS) | USD 0 |
+| Storage | S3 Standard, a few GB, Block Public Access on | about USD 1 |
+| Secrets | Parameter Store SecureString (standard tier) | USD 0 |
+| Logs | CloudWatch, 7-day retention | under USD 1 |
+| LLM | `offline_stub` default | USD 0 |
+| **Total** | | **about USD 16 - 28** |
 
-| Component | Tier 1: Hackathon / Pilot (App Runner + SQLite EBS/EFS or Render) | Tier 2: AU Bank Production (ECS Fargate 2x + RDS Postgres + S3 + ALB) | Notes & Sizing |
-|---|---:|---:|---|
-| **Compute** | **$15 – $25 / mo** (App Runner `1 vCPU / 2 GB` scale-to-idle; or Render Standard `$25/mo`) | **$58 – $74 / mo** (2 × ECS Fargate `1 vCPU / 2 GB` in `ap-south-1`, or **$22/mo** with 1 task + Fargate Spot for OCR workers) | Handles 554-page PDFs (~300 MB RSS peak) with >6x memory headroom |
-| **Database** | **$0 / mo** (SQLite WAL on attached volume) | **$14 – $29 / mo** (RDS PostgreSQL `db.t4g.micro` Single-AZ `$14/mo`; Multi-AZ `$28/mo` for HA) | Stores session metadata, overlays, comments, and SHA-256 audit events (<5 GB) |
-| **Object Storage (S3)** | **$1 / mo** | **$2 – $4 / mo** (S3 Standard + Glacier Instant Retrieval after 90 days; ~50 GB filings + deliverables) | Encrypted SSE-KMS; Object Lock for 7-year SEBI/RBI audit retention |
-| **Networking & Secrets** | **$0 – $2 / mo** (included in App Runner) | **$20 – $24 / mo** (ALB `$18/mo` + Secrets Manager `$0.80/mo` for 2 secrets + S3 VPC Gateway Endpoint `$0`) | Private subnets; no NAT Gateway charge when using VPC endpoints |
-| **LLM API (`gpt-4o-mini`)** | **$0 / mo** (`offline_stub` default) or **~$0.08 / mo** | **~$0.10 – $0.25 / mo** (`gpt-4o-mini` @ $0.15/1M in, $0.60/1M out for 10 IPOs × 3 runs) | Even with `gpt-4o` ($2.50/$10 per 1M), 10 IPOs/mo costs **<$3.50/mo** |
-| **Total Monthly Cost** | **$16 – $28 / mo** (~₹1,350 – ₹2,350/mo) | **$94 – $131 / mo** (~₹7,900 – ₹11,000/mo) | **<$135/month** full enterprise HA stack |
+The finale needs the service for days, not a month, so expected spend is a fraction of this. If the demo needs PostgreSQL, add `db.t4g.micro` Single-AZ (about USD 14 per month) and stop it after each session. A load balancer, a NAT Gateway or public IPv4 addresses on idle resources each bill hourly, so the sandbox uses none of them.
 
-### B. Per-IPO Unit Economics & Cost-Optimisation Levers
+How the team controls spend:
+- One named cost owner checks `Billing and Cost Management > Budgets > Team-Budget-100USD` at least twice a day and shares the number.
+- Act on the organisers' alerts: at USD 30 review running resources; at USD 50 agree what is essential; at USD 80 stop everything non-essential; treat USD 90 as the real limit.
+- Pause the App Runner service (and stop RDS, if used) at the end of every session.
+- Never create a NAT Gateway, an OpenSearch Serverless collection, an EKS cluster, provisioned Bedrock throughput, Reserved Instances or Savings Plans.
 
-- **Per-IPO Marginal Compute + LLM Cost (at 10 IPOs/month):**
-  - Pilot Tier: **~$2.00 / IPO** (~₹170 / IPO)
-  - Enterprise HA Tier: **~$10.50 / IPO** (~₹880 / IPO), of which LLM API calls are **<$0.03 / IPO** (`gpt-4o-mini`).
-  - Compared against ~6–10 hours of manual analyst + checker effort per IPO (~₹15,000–₹25,000 loaded cost), FolioProof delivers **>95% unit-cost reduction per IPO** while enforcing 100% verbatim citation and SHA-256 audit integrity.
+Production sizing (outside the sandbox, at AU's discretion): 2 Fargate tasks, RDS `db.t4g.micro` Multi-AZ, S3 with Object Lock, behind the bank's SSO proxy; estimated USD 94 - 131 per month at about 10 IPO evaluations per month.
 
-#### 5 Built-In Cost Optimisation Levers
-1. **Deterministic Extraction + Decimal Engine First (`$0` LLM tokens):** 100% of numbers, tables, 8-domain field extraction, financial ratios, and policy checks execute locally via PyMuPDF/pdfplumber/Tesseract + Python `Decimal` — saving >90% of token spend vs. naive "send full 554-page PDF to LLM" architectures.
-2. **SHA-256 Parse Caching (`VERIDEAL_PARSE_CACHE_DIR`):** A 554-page RHP is parsed & OCR'd **once** (`58.1 s` -> `0.01 s` cached), eliminating repeated CPU/Fargate compute on re-runs and checker reviews.
-3. **Section-Scoped Context (`<facts>` JSON):** Only the active IC Note section's cited facts (~1.5k tokens, not the 554-page prospectus) are sent to ChatGPT API, capping LLM cost at **<₹2.50 per IPO** on `gpt-4o-mini`.
-4. **Fargate Scale-to-Zero / Scheduled Business-Hours Scaling:** Scaling ECS tasks to 0 outside IST market hours (e.g., 21:00–08:00 IST + weekends) cuts Fargate compute cost by **~55%** (**~$32/mo** instead of ~$70/mo).
-5. **S3 Lifecycle + VPC Gateway Endpoints:** Auto-tier archived IPO packages to S3 Glacier Instant Retrieval after 90 days (68% storage savings) and route S3 traffic over free VPC Gateway Endpoints instead of NAT Gateways.
+### Cleanup checklist (before the final presentation, or when the organisers ask)
+- [ ] Code and docs pushed to the GitHub repository; demo outputs exported
+- [ ] App Runner service deleted (or ECS service and task definitions, if used)
+- [ ] ECR repository and images deleted
+- [ ] RDS instance deleted without a final snapshot (if one was created)
+- [ ] S3 buckets emptied and deleted
+- [ ] Parameter Store parameters and Secrets Manager secrets holding keys deleted
+- [ ] CloudWatch log groups deleted
+- [ ] No NAT Gateway, load balancer or Elastic IP left
+- [ ] Next day: spend in Budgets has stopped growing
+
+Support goes through the Searce organisers (AU AI-Hackathon chat, 10 AM to 6 PM), not AWS Support. If a key is ever exposed, tell the organisers at once, mark it urgent and remove it from Git history.
 
 ---
 
-## 5. Deployment Commands
+## 6. Deploy commands (SSO, `ap-south-1`)
 
-### A. Local Docker Compose (with `/health` + SQLite WAL)
 ```bash
-docker compose up --build -d
-curl -s http://localhost:8000/health | python3 -m json.tool
-# Optional local PostgreSQL test profile:
-# DATABASE_URL=postgresql://folioproof:folioproof_local@postgres:5432/folioproof docker compose --profile postgres up -d
-```
+# 0. Sign in with IAM Identity Center (MFA); no access keys
+#    Start URL: the team access portal from the organisers; SSO region ap-south-1; role TeamDeveloper
+aws configure sso --profile folioproof
+aws sso login --profile folioproof
+aws sts get-caller-identity --profile folioproof   # role must start with AWSReservedSSO_TeamDeveloper
+export AWS_PROFILE=folioproof AWS_REGION=ap-south-1
 
-### B. Live Cloud Deploy (Render / Google Cloud Run)
-- **Render (One-Click Blueprint):** Push repo containing `render.yaml` + `Dockerfile` and create a Blueprint service on Render; health check automatically probes `/health` and starts in `<10s` with `offline_stub` fallback.
-- **Google Cloud Run:**
-  ```bash
-  gcloud builds submit --tag REGION-docker.pkg.dev/PROJECT_ID/folioproof/folioproof:latest
-  gcloud run services replace deploy/cloudrun.yaml --region asia-south1
-  ```
-
-### C. AWS ECS Fargate / App Runner Quick Deploy (`ap-south-1`)
-```bash
-# 1. Build & push container to Amazon ECR
-aws ecr create-repository --repository-name folioproof --region ap-south-1
+# 1. Container registry
+aws ecr create-repository --repository-name folioproof --region ap-south-1 \
+  --tags Key=Owner,Value=<team-lead-email> Key=Project,Value=FolioProof-AUreka2026
 aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
 docker build --platform linux/amd64 -t folioproof:latest .
 docker tag folioproof:latest ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/folioproof:latest
 docker push ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/folioproof:latest
 
-# 2. Production environment variables (ECS Task Definition / App Runner)
-# VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0
-# DATABASE_URL=postgresql://folioproof:<secret>@<rds-endpoint>:5432/folioproof
-# VERIDEAL_LLM_PROVIDER=openai_compatible
-# VERIDEAL_LLM_BASE_URL=https://api.openai.com/v1
-# VERIDEAL_LLM_MODEL=gpt-4o-mini
-# VERIDEAL_LLM_API_KEY=<from AWS Secrets Manager>
-# VERIDEAL_LLM_FALLBACK=offline_stub
+# 2. Secrets (SecureString, never in the image)
+aws ssm put-parameter --name /folioproof/llm_api_key --type SecureString --value '<key>' \
+  --tags Key=Owner,Value=<team-lead-email> Key=Project,Value=FolioProof-AUreka2026
+
+# 3. App Runner service (1 vCPU / 2 GB, health check /health), tagged Owner and Project,
+#    runtime variables: VERIDEAL_LLM_PROVIDER, VERIDEAL_LLM_FALLBACK=offline_stub,
+#    and VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0 once a bank SSO proxy is in front.
+
+# 4. Log retention
+aws logs put-retention-policy --log-group-name <app-runner-log-group> --retention-in-days 7
 ```
+
+Local run and the Render demo remain available:
+
+```bash
+docker compose up --build -d
+curl -s http://localhost:8000/health | python3 -m json.tool
+```
+
+Render (Free Tier, Singapore) hosts the public demo at https://folioproof-7ums.onrender.com using `render.yaml` and the same Dockerfile. It is a demo host, not an AU-approved environment.
