@@ -25,30 +25,41 @@ STUB_TAG = {("three", "june"): "Q1", ("three", "september"): "Q2", ("three", "de
             ("six", "september"): "H1", ("nine", "december"): "9M"}
 DEFAULT_TAG = {"june": "Q1", "september": "H1", "december": "9M"}
 
-NUM = r"\(?-?\d[\d,]*(?:\.\d+)?\)?%?[#*^]?"
+NUM = r"\(?-?\d[\d,]*(?:\.\d+)?\)?%?(?:(?:\^?\(\s*(?:\d{1,2}|[a-z])\s*\))|[#*^@†‡])*"
 CELL = r"(?:" + NUM + r"|-)"
+LABEL_FN = r"(?:\s*(?:\^?\s*\(\s*(?:[1-9]\d?|[a-z*#])\s*\)|[#*^@†‡]))*?"
 _MN = re.compile(r"(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?|in\s*(?:₹|Rs\.?|INR)\s*millions?", re.I)
+_NUM_CORE = re.compile(r"^\(?-?\d[\d,]*(?:\.\d+)?\)?")
 
 # label regex, field, domain, unit (None = INR_mn when the page states ₹ million)
 ROWS = [
     (r"(?:I\.\s*)?Revenue\s+from\s+operations", "revenue_from_operations", "financial", None),
     (r"(?:III\.\s*)?Total\s+Incomes?\s*(?:\(\s*I\s*\+\s*II\s*\))?", "total_income", "financial", None),
-    (r"(?:IX\.\s*)?(?:Restated\s+)?Profit\s*/?\s*\(\s*loss\s*\)\s*for\s+the\s+(?:period\s*/\s*year|year\s*/\s*period)"
-     r"\s*(?:\(\s*[IVX]+\s*-\s*[IVX]+\s*\))?", "restated_profit", "financial", None),
-    (r"Restated\s+profit\s+for\s+the\s+(?:year|period)(?:\s*/\s*(?:year|period))?\s*"
-     r"(?:\(\s*A\s*\)|\(\s*in\s*₹\s*millions?\s*\))?", "restated_profit", "financial", None),
-    (r"Profit\s+After\s+Tax\s*\(\s*₹\s*in\s*millions?\s*\)", "restated_profit", "financial", "INR_mn"),
-    (r"EBITDA\s*\(\s*(?:₹\s*in\s*millions?|in\s*₹\s*millions?|₹\s*millions?)\s*\)", "ebitda", "financial", "INR_mn"),
-    (r"Net\s+worth(?:\s*\(\s*(?:in\s*)?₹\s*(?:in\s*)?millions?\s*\))?", "net_worth", "financial", None),
-    (r"Return\s+on\s+net\s+worth\s*\(\s*%\s*\)", "ronw_reported", "valuation", "%"),
-    (r"(?:Earnings\s+per\s+(?:equity\s+)?share\s*\(\s*diluted\s*\)|Diluted\s+earnings\s+per\s+(?:equity\s+)?share)"
-     r"\s*\(\s*in\s*₹\s*\)", "eps_diluted", "financial", "INR"),
-    (r"Net\s+cash\s+(?:flows?\s+)?[a-z/() ]{0,45}?operating\s+activities(?:\s*\(\s*A\s*\))?",
+    (r"(?:[IVX]+\.\s*)?(?:Restated\s+)?(?:Net\s+)?Profit\s*(?:/\s*\(\s*loss\s*\)|\(\s*loss\s*\))?\s*for\s+the\s+(?:period|year)"
+     r"(?:\s*/\s*(?:period|year))?(?:\s*\(\s*[IVX]+\s*[-–]\s*[IVX]+\s*\))?"
+     r"(?:\s*\(\s*(?:A|(?:in\s*)?(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?)\s*\))?",
+     "restated_profit", "financial", None),
+    (r"(?:[IVX]+\.\s*)?(?:Restated\s+)?(?:Net\s+)?Profit\s*(?:/\s*\(\s*loss\s*\))?\s*after\s+tax"
+     r"(?:\s*\(\s*PAT\s*\))?(?:\s*for\s+the\s+(?:period|year)(?:\s*/\s*(?:period|year))?)?"
+     r"(?:\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?\s*\))?",
+     "restated_profit", "financial", None),
+    (r"(?<!Adjusted\s)(?<!\w)EBITDA(?:\s*\(\s*(?:(?:in\s*)?(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?)\s*\))?",
+     "ebitda", "financial", None),
+    (r"(?<!Return on )Net\s+worth(?:\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?\s*\))?",
+     "net_worth", "financial", None),
+    (r"(?:Return\s+on\s+net\s+worth(?:\s*\(\s*[“\"'‘]?RoNW[”\"'’]?\s*\))?|RoNW)\s*\(\s*(?:in\s*)?%\s*\)",
+     "ronw_reported", "valuation", "%"),
+    (r"(?:Earnings\s+per\s+(?:equity\s+)?share\s*(?:[-–—:]\s*|\(\s*)diluted\s*\)?|"
+     r"Diluted\s+(?:earnings\s+per\s+(?:equity\s+)?share|EPS))\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)",
+     "eps_diluted", "financial", "INR"),
+    (r"(?:[-–—]\s*)?Diluted\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)", "eps_diluted", "financial", "INR"),
+    (r"Net\s+cash\s+(?:flows?\s+)?[a-z/(), -]{0,55}?operating\s+activities(?:\s*[-–—]?\s*\(\s*[AI1]\s*\))?",
      "operating_cash_flow", "risk", None),
 ]
 
 _TOK = re.compile(
     r"(?P<md>\b(?P<mon>" + MONTH_NAMES + r")\s+\d{1,2},?\s*(?P<y1>20\d\d))"
+    r"|(?P<dm>\b\d{1,2}\s+(?P<mon2>" + MONTH_NAMES + r"),?\s*(?P<y3>20\d\d))"
     r"|(?P<fys>\bFiscals\s+(?P<ylist>20\d\d(?:\s*(?:,|and)\s*20\d\d)+))"
     r"|(?P<fy>\b(?:Fiscal|FY|Financial\s+Year)\s*'?(?P<y2>20\d\d))"
     r"|(?P<bare>\b20\d\d\b)", re.I)
@@ -62,9 +73,14 @@ def _tokens(text: str):
     """Ordered (start, end, period label) tokens; bare years count only right after another date token."""
     out, last_end = [], None
     for m in _TOK.finditer(text):
-        if m.group("md"):
-            mon, y = m.group("mon").lower(), int(m.group("y1"))
-            if mon == "march" and re.match(r"\s*31", text[m.start("mon") + 5:]):
+        if m.group("md") or m.group("dm"):
+            is_md = bool(m.group("md"))
+            mon = (m.group("mon") if is_md else m.group("mon2")).lower()
+            y = int(m.group("y1") if is_md else m.group("y3"))
+            is_mar31 = (mon == "march" and (
+                re.match(r"\s*31\b", text[m.start("mon") + 5:]) if is_md else re.match(r"31\b", text[m.start("dm"):])
+            ))
+            if is_mar31:
                 out.append((m.start(), m.end(), f"FY{y}"))
             elif mon in DEFAULT_TAG:
                 before = text[max(0, m.start() - 160):m.start()].lower()
@@ -120,7 +136,15 @@ def header_periods(text: str) -> list[str] | None:
 
 
 def _clean(v: str) -> str:
-    return v.rstrip("#*^").rstrip("%").strip()
+    m = _NUM_CORE.match(v.strip())
+    return m.group(0) if m else v.strip()
+
+
+_STMT_BREAK = re.compile(
+    r"\b(?:NOTES\s+TO|SIGNIFICANT\s+ACCOUNTING|OTHER\s+FINANCIAL\s+INFORMATION|"
+    r"CAPITALISATION\s+STATEMENT|RISK\s+FACTORS|MANAGEMENT['’]S\s+DISCUSSION)\b",
+    re.I,
+)
 
 
 def page_priority(flat: str, field: str) -> int:
@@ -131,13 +155,13 @@ def page_priority(flat: str, field: str) -> int:
     if re.search(r"shareholding pattern of (?!our company)", low):     # another entity's profile and financials
         return -1
     if field in {"revenue_from_operations", "total_income", "restated_profit", "eps_diluted"} and \
-            "restated consolidated statement of profit and loss" in low:
+            re.search(r"restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+profit\s+and\s+loss", low):
         return 3
     if field in {"net_worth", "ronw_reported", "ebitda", "eps_diluted", "restated_profit"} and \
-            "accounting ratios" in low and "restated" in low:
+            "accounting ratios" in low and ("restated" in low or "sebi icdr" in low or "other financial information" in low):
         return 3
-    if field == "operating_cash_flow" and ("statement of cash flows" in low or "negative cash flow" in low
-                                           or "negative net cash flow" in low):
+    if field == "operating_cash_flow" and ("statement of cash flows" in low or "cash flow statement" in low
+                                           or "negative cash flow" in low or "negative net cash flow" in low):
         return 2
     return 1 if "restated" in low else 0
 
@@ -151,6 +175,7 @@ class ICDRStandardExtractor:
         out = []
         seen: set[tuple[str, str]] = set()
         best: dict[tuple[str, str], tuple[int, object]] = {}
+        stmt_ctx: dict | None = None
 
         def add(field, domain, val, unit, period, page, ev, heading="", basis="icdr_standard"):
             if (field, period) in seen:
@@ -162,29 +187,47 @@ class ICDRStandardExtractor:
             if pg.method != "TEXT_LAYER":
                 continue
             flat = _flat(pg.text)
+            low = flat.lower()
 
             # ---- cover page / corporate profile ----
             m = re.search(r"Corporate Identity Number\s*:?\s*([A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6})", flat, re.I)
             if m:
                 add("cin", "issuer", m.group(1), "cin", "n/a", pg.pdf_page, m.group(0), "COVER PAGE")
-            m = (re.search(r"OUR PROMOTERS?:\s*([A-Z][A-Z .,'’&-]+?)(?=\s+(?:DETAILS OF THE (?:OFFER|ISSUE)|INITIAL PUBLIC|"
-                           r"FOR FURTHER|THIS ISSUE|THE ISSUE))", flat)
-                 or re.search(r"THE PROMOTERS? OF OUR COMPANY (?:IS|ARE)\s+([A-Z][A-Z .,'’&-]+?)(?=\s+(?:DETAILS OF THE "
-                              r"(?:OFFER|ISSUE)|INITIAL PUBLIC|FOR FURTHER|THIS (?:ISSUE|OFFER)|THE (?:ISSUE|OFFER)))", flat))
+            m = re.search(
+                r"(?:OUR\s+PROMOTERS?\s*:|(?:THE\s+)?PROMOTERS?\s+OF\s+OUR\s+COMPANY\s*(?:IS|ARE|:))\s*"
+                r"([A-Z0-9][A-Z0-9 .,'’&()/-]{1,240}?)"
+                r"(?=\s+(?:DETAILS OF (?:THE )?(?:OFFER|ISSUE)|INITIAL PUBLIC|PUBLIC (?:ISSUE|OFFER)|"
+                r"FOR FURTHER|THIS (?:ISSUE|OFFER)|THE (?:ISSUE|OFFER)|RISKS IN RELATION|GENERAL RISKS)\b)",
+                flat,
+            )
             if m:
-                add("promoters", "issuer", m.group(1).strip(" ,"), "text", "as at RHP", pg.pdf_page, m.group(0), "COVER PAGE")
+                add("promoters", "issuer", m.group(1).strip(" ,.;:"), "text", "as at RHP", pg.pdf_page, m.group(0), "COVER PAGE")
             # an IPO issuer is a public company: its current name is the last change on the page that is not 'Private Limited'
             names = [x for x in re.finditer(r"name (?:of our Company )?(?:was )?changed\s+to\s+[“\"‘']([A-Z][^”\"’']{2,100}?Limited)[”\"’']", flat)
                      if not re.search(r"\bPrivate\s+Limited$", x.group(1), re.I)]
             m = names[-1] if names else None
             if m:
                 add("issuer_name", "issuer", m.group(1), "text", "n/a", pg.pdf_page, m.group(0), "CORPORATE PROFILE")
-            m = re.search(r"(?:INITIAL PUBLIC OFFER(?:ING)?|PUBLIC (?:ISSUE|OFFER)) OF UP TO \S+ EQUITY SHARES OF FACE VALUE OF "
-                          r"(?:Rs\.?|₹)\s*(\d+) EACH", flat, re.I)
+            if pg.pdf_page <= 5:
+                m = re.search(
+                    r"certificate of incorporation dated (\d{1,2}(?:st|nd|rd|th)?\s+(?:" + MONTH_NAMES + r"),?\s*\d{4}|(?:"
+                    + MONTH_NAMES + r")\s+\d{1,2},?\s*\d{4})",
+                    flat, re.I,
+                )
+                if m:
+                    add("incorporation_date", "issuer", m.group(1), "date", "n/a", pg.pdf_page, m.group(0), "CORPORATE PROFILE")
+            m = re.search(
+                r"(?:INITIAL PUBLIC OFFER(?:ING)?|PUBLIC (?:ISSUE|OFFER)) OF (?:UP TO )?\S+ EQUITY SHARES OF FACE VALUE OF "
+                r"(?:Rs\.?|₹|INR)\s*(\d+) EACH", flat, re.I,
+            )
             if m:
                 add("face_value", "issue", m.group(1), "INR", "offer", pg.pdf_page, m.group(0), "COVER PAGE")
-            m = re.search(r"Fresh Issue of up to \S+ Equity Shares(?: of face value of (?:Rs\.?|₹)\s*\d+ each)?,? aggregating up to "
-                          r"(?:Rs\.?|₹)\s*([\d,]+\.\d+) million", flat, re.I)
+            m = re.search(
+                r"Fresh\s+Issue\s+of\s+(?:up\s+to\s+)?\S+\s+Equity\s+Shares"
+                r"(?:(?!offer\s+for\s+sale|aggregating)[^.]){0,140}?"
+                r"aggregating\s+(?:up\s+)?to\s+(?:Rs\.?|₹|INR)\s*([\d,]+(?:\.\d+)?)\s*million",
+                flat, re.I,
+            )
             if m:
                 add("fresh_issue_amount", "objects", m.group(1), "INR_mn", "offer", pg.pdf_page, m.group(0), "OBJECTS OF THE ISSUE")
             m = re.search(r"(?:entirely|only|comprises (?:only )?(?:of )?an) Offer for Sale[^.]{0,120}?"
@@ -207,30 +250,71 @@ class ICDRStandardExtractor:
                     add("top10_customer_revenue_pct", "risk", v, "%", per, pg.pdf_page, m.group(0),
                         "RISK FACTORS — Customer concentration")
 
-            # ---- tables printed as label + number sequences (best page per field wins) ----
+            # ---- rolling statement context for two-page split restated statements ----
             mn = bool(_MN.search(flat))
+            bad_page = (("financial highlights" in low and ("subsidiar" in low or "group compan" in low))
+                        or "% of total" in low
+                        or bool(re.search(r"shareholding pattern of (?!our company)", low)))
+            if bad_page or (stmt_ctx and pg.pdf_page - stmt_ctx["start_page"] > 2):
+                stmt_ctx = None
+            if not bad_page:
+                stmt_pers = header_periods(flat[:1500]) or header_periods(flat[:2500])
+                if stmt_pers and re.search(
+                    r"(?:summary\s+of\s+)?restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+cash\s+flows",
+                    low,
+                ):
+                    stmt_ctx = {"kind": "cash_flow", "pers": stmt_pers, "mn": mn, "start_page": pg.pdf_page}
+                elif stmt_pers and re.search(
+                    r"(?:summary\s+of\s+)?restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+profit\s+and\s+loss",
+                    low,
+                ):
+                    stmt_ctx = {"kind": "pnl", "pers": stmt_pers, "mn": mn, "start_page": pg.pdf_page}
+                elif stmt_pers and re.search(
+                    r"(?:summary\s+of\s+)?restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+(?:assets|balance)",
+                    low,
+                ):
+                    stmt_ctx = {"kind": "balance", "pers": stmt_pers, "mn": mn, "start_page": pg.pdf_page}
+                elif stmt_ctx and _STMT_BREAK.search(flat[:500]):
+                    stmt_ctx = None
+
+            # ---- tables printed as label + number sequences (best page per field wins) ----
             for label, field, domain, unit in ROWS:
+                is_diluted_subrow = label.startswith(r"(?:[-–—]\s*)?Diluted")
                 for rm0 in re.finditer(label, flat, re.I):
+                    if is_diluted_subrow and "earnings per" not in flat[max(0, rm0.start() - 300):rm0.start()].lower():
+                        continue
+                    pr = page_priority(flat, field)
+                    if pr < 0:
+                        continue
+                    ctx_ok = (stmt_ctx is not None
+                              and not _STMT_BREAK.search(flat[:rm0.start()]))
+                    if pr == 0 and ctx_ok:
+                        if stmt_ctx["kind"] == "cash_flow" and field == "operating_cash_flow":
+                            pr = 2
+                        elif stmt_ctx["kind"] == "pnl" and field in {"revenue_from_operations", "total_income", "restated_profit", "eps_diluted"}:
+                            pr = 3
+                    if pr < 1:
+                        continue
                     pers = (header_periods(flat[max(0, rm0.start() - 900):rm0.start()])
-                            or header_periods(flat[:min(rm0.start(), 1500)]))   # statement pages: header at page top
+                            or header_periods(flat[:min(rm0.start(), 1500)])   # statement pages: header at page top
+                            or (stmt_ctx["pers"] if ctx_ok else None))
                     if not pers:
                         continue
                     n = len(pers)
-                    rm = re.compile(label + r"\s*[#*]?\s+((?:" + CELL + r"\s+){" + str(n - 1) + r"}" + CELL + r")(?=\s|$)",
-                                    re.I).match(flat, rm0.start())
+                    rm = re.compile(
+                        label + LABEL_FN + r"\s+((?:" + CELL + r"\s+){" + str(n - 1) + r"}" + CELL + r")(?=\s|$)(?!\s+" + CELL + r"(?=\s|$))",
+                        re.I,
+                    ).match(flat, rm0.start())
                     if not rm:
                         continue
                     cells = re.findall(CELL, rm.group(1))
                     if len(cells) != n or all(c == "-" for c in cells):
                         continue
-                    # column-count guard: a row with more cells than header periods is misaligned; reject, never truncate
-                    if re.match(r"\s+" + CELL + r"(?=\s|$)", flat[rm.end():]):
+                    eff_mn = mn or (ctx_ok and stmt_ctx["mn"])
+                    u = unit or ("INR_mn" if eff_mn else "UNKNOWN")
+                    if u == "UNKNOWN":
                         continue
-                    u = unit or ("INR_mn" if mn else "UNKNOWN")
-                    pr = page_priority(flat, field)
-                    # the issuer's own figures come from its restated financial information (or a risk-factor
-                    # disclosure); a table on any other page may belong to another entity
-                    if u == "UNKNOWN" or pr < 1:
+                    if u == "INR_mn" and any("%" in c for c in cells):
                         continue
                     for per, num in zip(pers, cells):
                         if num == "-":

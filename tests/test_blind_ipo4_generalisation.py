@@ -35,7 +35,7 @@ def test_blind_ipo4_floor_and_no_wrong_values(tmp_path):
 
     r = run(str(GOLD), str(RHP), None, str(tmp_path))
     results = [g["result"] for g in r["gold_rows"]]
-    assert r["extraction"]["matched"] >= 9                       # recorded blind score
+    assert r["extraction"]["matched"] >= 20                      # after generic SEBI fixes (blind score was 9/20)
     assert not [x for x in results if x in ("WRONG_VALUE", "WRONG_UNIT", "UNVERIFIED_QUOTE")]
     assert r["conclusion_blocked"] is True
     if find_soffice():
