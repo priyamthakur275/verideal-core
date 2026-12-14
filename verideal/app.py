@@ -148,6 +148,8 @@ def _load_ipo_benchmarks() -> list[dict]:
          "Blind_IPO5_RHP.pdf", None, "Gold set frozen 10:09 UTC before the run; code frozen at 0d2eaae, fingerprint unchanged", None),
         ("apar", "Apar Advertisers", "BSE SME", "SME smoke test", "sme_smoke_validation.json", False,
          "SME_Smoke_RHP.pdf", None, "No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", None),
+        ("carlsberg", "Carlsberg India", "FMCG · OFS only", "Development set", "carlsberg_postfix_validation.json", False,
+         "Blind_IPO7_RHP.pdf", None, "True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", "blind_ipo7_validation.json"),
     ]
     out: list[dict] = []
     for key, short_name, sector, role, json_name, blind, default_rhp, default_pages, note, hist_json in specs:

@@ -35,7 +35,8 @@ def measured_runs() -> list[dict]:
     for fname, label in (("second_ipo_validation.json", "TMC Transformers (development)"),
                          ("encube_dev_validation.json", "Encube Ethicals (development, after parser)"),
                          ("blind_ipo4_validation.json", "Crystal Crop Protection (development; blind was 9/20)"),
-                         ("blind_ipo5_validation.json", "Travelstack Tech (true blind 5th IPO)")):
+                         ("blind_ipo5_validation.json", "Travelstack Tech (true blind 5th IPO)"),
+                         ("carlsberg_postfix_validation.json", "Carlsberg India (development; blind was 10/20)")):
         p = BENCH / fname
         if p.exists():
             r = json.loads(p.read_text(encoding="utf-8"))

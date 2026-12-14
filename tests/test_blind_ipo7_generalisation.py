@@ -19,6 +19,7 @@ from verideal.recalc import find_soffice  # noqa: E402
 RHP = Path.home() / "Desktop" / "Blind_IPO7_RHP.pdf"
 GOLD = ROOT / "bench" / "gold_set_blind7_v1.json"
 REPORT = ROOT / "bench" / "blind_ipo7_validation.json"
+POSTFIX_REPORT = ROOT / "bench" / "carlsberg_postfix_validation.json"
 
 
 def test_blind7_protocol_recorded():
@@ -42,11 +43,22 @@ def test_blind_ipo7_floor_and_safety_invariants(tmp_path):
 
     r = run(str(GOLD), str(RHP), None, str(tmp_path))
     results = [g["result"] for g in r["gold_rows"]]
-    assert r["extraction"]["matched"] >= 10                      # recorded true blind floor on frozen 9df5cc7 (50%)
-    assert sum(1 for x in results if x == "WRONG_VALUE") <= 1    # recorded true blind ceiling (Stage B3 target = 0)
-    assert sum(1 for x in results if x == "WRONG_UNIT") <= 3     # recorded true blind ceiling (Stage B3 target = 0)
+    assert r["extraction"]["matched"] >= 19                      # Stage B3 post-fix score (true blind 10/20 stays in blind_ipo7_validation.json)
+    assert sum(1 for x in results if x == "WRONG_VALUE") == 0
+    assert sum(1 for x in results if x == "WRONG_UNIT") == 0
     assert not [x for x in results if x == "UNVERIFIED_QUOTE"]
     assert r["conclusion_blocked"] is True
     if find_soffice():
         assert r["numerical"]["workbook_formula_errors"] == 0
         assert r["numerical"]["numerical_accuracy_pct"] == 100.0
+
+
+def test_carlsberg_postfix_validation_recorded():
+    assert POSTFIX_REPORT.exists()
+    rep = json.loads(POSTFIX_REPORT.read_text(encoding="utf-8"))
+    assert rep["extraction"]["matched"] >= 19
+    assert rep["wrong_values_accepted"] == 0
+    assert rep["numerical"]["workbook_formula_errors"] == 0
+    assert rep["numerical"]["numerical_accuracy_pct"] == 100.0
+    assert rep["conclusion_blocked"] is True
+    assert len(rep["stage_b1_metrics"]["cash_and_cash_equivalents_records"]) >= 1

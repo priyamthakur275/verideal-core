@@ -1,13 +1,13 @@
 {
-  "timestamp_utc": "2026-12-14T10:13:07.172418+00:00",
+  "timestamp_utc": "2026-12-14T17:59:26.746567+00:00",
   "issuer": "Tonbo Imaging India Limited",
   "cold_run": {
     "cold_parse": true,
-    "ingest_and_compute_s": 46.63,
-    "review_s": 0.01,
+    "ingest_and_compute_s": 46.94,
+    "review_s": 0.02,
     "narrate_s": 0.01,
-    "outputs_s": 1.38,
-    "total_s": 48.03,
+    "outputs_s": 1.79,
+    "total_s": 48.76,
     "outputs": {
       "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
       "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
@@ -18,11 +18,11 @@
   },
   "warm_run": {
     "cold_parse": false,
-    "ingest_and_compute_s": 2.02,
-    "review_s": 0.01,
+    "ingest_and_compute_s": 2.74,
+    "review_s": 0.02,
     "narrate_s": 0.01,
-    "outputs_s": 1.36,
-    "total_s": 3.4,
+    "outputs_s": 1.31,
+    "total_s": 4.08,
     "outputs": {
       "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
       "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
@@ -52,11 +52,11 @@
         "minutes": 45.0
       }
     ],
-    "automated_cold_seconds": 48.03,
-    "automated_warm_seconds": 3.4,
-    "time_saved_cold_pct": 99.56,
-    "time_saved_warm_pct": 99.97,
-    "conservative_60m_baseline_time_saved_pct": 98.67,
+    "automated_cold_seconds": 48.76,
+    "automated_warm_seconds": 4.08,
+    "time_saved_cold_pct": 99.55,
+    "time_saved_warm_pct": 99.96,
+    "conservative_60m_baseline_time_saved_pct": 98.65,
     "target_pct": 60.0,
     "status": "MET"
   },
@@ -85,11 +85,11 @@
       }
     },
     "token_source": "measured_live_gemini_api",
-    "measurement_note": "Narration prompt chars = 46,577 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
+    "measurement_note": "Narration prompt chars = 48,352 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
     "narration_sections": [
       {
         "section": "Executive summary",
-        "prompt_chars": 12349
+        "prompt_chars": 12942
       },
       {
         "section": "Company and industry profile",
@@ -97,7 +97,7 @@
       },
       {
         "section": "Issue details",
-        "prompt_chars": 5017
+        "prompt_chars": 5021
       },
       {
         "section": "Financial analysis",
@@ -105,7 +105,7 @@
       },
       {
         "section": "Strengths",
-        "prompt_chars": 7932
+        "prompt_chars": 8521
       },
       {
         "section": "Risks",
@@ -113,7 +113,7 @@
       },
       {
         "section": "Valuation",
-        "prompt_chars": 2619
+        "prompt_chars": 3208
       },
       {
         "section": "Anchor assessment",

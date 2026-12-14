@@ -37,7 +37,7 @@ ROWS = [
     (r"(?:I\.\s*)?Revenue\s+from\s+operations", "revenue_from_operations", "financial", None),
     (r"(?:III\.\s*)?Total\s+Incomes?\s*(?:\(\s*I\s*\+\s*II\s*\))?", "total_income", "financial", None),
     (r"(?:[IVX]+\.\s*)?(?:Restated\s+)?(?:Net\s+)?Profit\s*(?:/\s*\(\s*loss\s*\)|\(\s*loss\s*\))?\s*for\s+the\s+(?:period|year)"
-     r"(?:\s*/\s*(?:period|year))?(?:\s*\(\s*[IVX]+\s*[-–]\s*[IVX]+\s*\))?"
+     r"(?:\s*/\s*(?:period|year))?(?:\s*\(\s*[IVX]+\s*[-–+]\s*[IVX]+(?:\s*=\s*[IVX]+)?\s*\))?"
      r"(?:\s*\(\s*(?:A|(?:in\s*)?(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?)\s*\))?",
      "restated_profit", "financial", None),
     (r"(?:[IVX]+\.\s*)?(?:Restated\s+)?(?:Net\s+)?Profit\s*(?:/\s*\(\s*loss\s*\))?\s*after\s+tax"
@@ -54,6 +54,7 @@ ROWS = [
      r"Diluted\s+(?:earnings\s+per\s+(?:equity\s+)?share|EPS))\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)",
      "eps_diluted", "financial", "INR"),
     (r"(?:[-–—]\s*)?Diluted\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)", "eps_diluted", "financial", "INR"),
+    (r"(?<!anti-)(?:[-–—]\s*)?Diluted\b", "eps_diluted", "financial", "INR"),
     (r"Net\s+cash\s+(?:flows?\s+)?[a-z/(), -]{0,55}?operating\s+activities(?:\s*[-–—]?\s*\(\s*[AI1]\s*\))?",
      "operating_cash_flow", "risk", None),
     (r"Cash\s+(?:and|&)\s+cash\s+equivalents\s+at\s+(?:the\s+)?end\s+of\s+(?:the\s+)?(?:year|period)"
@@ -151,12 +152,26 @@ _STMT_BREAK = re.compile(
 )
 
 
+_NON_CONSOL_GUARD = re.compile(
+    r"(?:interest\s+in\s+(?:a\s+)?(?:joint\s+venture|associate)"
+    r"|joint\s+venture\s+company"
+    r"|unquoted\s+equity\s+shares\s+of\s+(?:joint\s+venture|associate)"
+    r"|summarised\s+(?:restated\s+)?(?:consolidated\s+)?(?:financial\s+information|statement\s+of)"
+    r"|revised\s+amount\s+previously\s+reported"
+    r"|previously\s+reported\s+(?:audited\s+)?amount"
+    r"|material\s+regrouping\s*/?\s*reclassification)",
+    re.I,
+)
+
+
 def page_priority(flat: str, field: str) -> int:
     """Prefer the statutory statement or ratio table over summaries, segment splits and subsidiary highlights."""
     low = flat.lower()
     if ("financial highlights" in low and ("subsidiar" in low or "group compan" in low)) or "% of total" in low:
         return -1
     if re.search(r"shareholding pattern of (?!our company)", low):     # another entity's profile and financials
+        return -1
+    if _NON_CONSOL_GUARD.search(low):
         return -1
     if field in {"revenue_from_operations", "total_income", "restated_profit", "eps_diluted"} and \
             re.search(r"restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+profit\s+and\s+loss", low):
@@ -165,7 +180,7 @@ def page_priority(flat: str, field: str) -> int:
             "accounting ratios" in low and ("restated" in low or "sebi icdr" in low or "other financial information" in low):
         return 3
     if field in {"operating_cash_flow", "cash_and_cash_equivalents"} and (
-            "statement of cash flows" in low or "cash flow statement" in low
+            re.search(r"statement\s+of\s+cash\s+flows?\b|cash\s+flow\s+statement", low)
             or "negative cash flow" in low or "negative net cash flow" in low):
         return 2
     return 1 if "restated" in low else 0
@@ -266,10 +281,22 @@ class ICDRStandardExtractor:
             )
             if m:
                 add("fresh_issue_amount", "objects", m.group(1), "INR_mn", "offer", pg.pdf_page, m.group(0), "OBJECTS OF THE ISSUE")
-            m = re.search(r"(?:entirely|only|comprises (?:only )?(?:of )?an) Offer for Sale[^.]{0,120}?"
-                          r"(our Company will not receive any proceeds from the Offer)(?!\s+for\s+Sale)", flat, re.I)
+            m = re.search(
+                r"(?:(?:entirely|only|comprises\s+(?:only\s+)?(?:of\s+)?an|is\s+an|carry\s+out\s+the)\s+)?"
+                r"Offer\s+for\s+Sale[^.]{0,200}?"
+                r"(our\s+Company\s+will\s+not\s+receive\s+any\s+proceeds\s+from\s+the\s+Offer)(?!\s+for\s+Sale)",
+                flat,
+                re.I,
+            )
+            if not m:
+                m = re.search(
+                    r"(our\s+Company\s+will\s+not\s+receive\s+any\s+proceeds\s+from\s+the\s+Offer)(?!\s+for\s+Sale)"
+                    r"(?:.{0,220}?(?:Selling\s+Shareholders?|Offer\s+for\s+Sale))",
+                    flat,
+                    re.I,
+                )
             if m:
-                add("fresh_issue_amount", "objects", "0", "INR_mn", "offer", pg.pdf_page, m.group(0),
+                add("fresh_issue_amount", "objects", "0", "INR_mn", "offer", pg.pdf_page, m.group(0)[:200],
                     "OFFER FOR SALE ONLY", basis="pure_ofs_no_company_proceeds")
 
             # ---- generic SEBI price band (range / floor / cap) ----
@@ -315,13 +342,14 @@ class ICDRStandardExtractor:
             mn = bool(_MN.search(flat))
             bad_page = (("financial highlights" in low and ("subsidiar" in low or "group compan" in low))
                         or "% of total" in low
-                        or bool(re.search(r"shareholding pattern of (?!our company)", low)))
+                        or bool(re.search(r"shareholding pattern of (?!our company)", low))
+                        or bool(_NON_CONSOL_GUARD.search(low)))
             if bad_page or (stmt_ctx and pg.pdf_page - stmt_ctx["start_page"] > 2):
                 stmt_ctx = None
             if not bad_page:
                 stmt_pers = header_periods(flat[:1500]) or header_periods(flat[:2500])
                 if stmt_pers and re.search(
-                    r"(?:summary\s+of\s+)?restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+cash\s+flows",
+                    r"(?:summary\s+of\s+)?restated\s+(?:consolidated\s+|standalone\s+)?statement\s+of\s+cash\s+flows?\b",
                     low,
                 ):
                     stmt_ctx = {"kind": "cash_flow", "pers": stmt_pers, "mn": mn, "start_page": pg.pdf_page}
@@ -340,10 +368,19 @@ class ICDRStandardExtractor:
 
             # ---- tables printed as label + number sequences (best page per field wins) ----
             for label, field, domain, unit in ROWS:
-                is_diluted_subrow = label.startswith(r"(?:[-–—]\s*)?Diluted")
+                needs_parent_unit = label == r"(?<!anti-)(?:[-–—]\s*)?Diluted\b"
+                is_diluted_subrow = needs_parent_unit or label.startswith(r"(?:[-–—]\s*)?Diluted")
                 for rm0 in re.finditer(label, flat, re.I):
-                    if is_diluted_subrow and "earnings per" not in flat[max(0, rm0.start() - 300):rm0.start()].lower():
-                        continue
+                    if is_diluted_subrow:
+                        prev = flat[max(0, rm0.start() - 300):rm0.start()].lower()
+                        if "earnings per" not in prev:
+                            continue
+                        if needs_parent_unit and not re.search(
+                            r"earnings\s+per\s+(?:equity\s+)?shares?\s*\(\s*(?:in\s*)?(?:₹|rs\.?|inr)\s*\)",
+                            prev,
+                            re.I,
+                        ):
+                            continue
                     pr = page_priority(flat, field)
                     if pr < 0:
                         continue

@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-14T10:13:07.172418+00:00",
+  "timestamp_utc": "2026-12-14T17:59:26.746567+00:00",
   "gold_set_id": "AU-TONBO-60-v1",
   "gold_status": "VERIFIED against real Tonbo filings (RHP 10-Oct-2026, Abridged Prospectus, 14-Oct Anchor Letter, approved time-stamped market snapshots, CRISIL rating action header). AU internal sample note absent in data/au_internal/; AU policy clauses and CME book remain explicitly labelled pending AU's extract.",
   "au_internal_note_status": "ABSENT (data/au_internal/ not present; built strictly from Tonbo real filings; AU policy/CME inputs labelled pending AU extract)",
@@ -28,7 +28,7 @@
     "numerical_accuracy_pct": 100.0,
     "source_traceability_pct": 100.0,
     "ic_note_completeness_pct": 100.0,
-    "end_to_end_runtime_s": 48.03
+    "end_to_end_runtime_s": 48.76
   },
   "rubric_7_criteria": {
     "extraction_accuracy": {
@@ -45,7 +45,7 @@
       "weight_pct": 20.0,
       "target_display": "100% (0 errors)",
       "measured_pct": 100.0,
-      "measured_display": "100.0% (29/29)",
+      "measured_display": "100.0% (33/33)",
       "status": "MET",
       "points": 20.0
     },
@@ -54,7 +54,7 @@
       "weight_pct": 15.0,
       "target_display": "100%",
       "measured_pct": 100.0,
-      "measured_display": "100.0% (170/170 records, 70/70 IC facts)",
+      "measured_display": "100.0% (167/167 records, 70/70 IC facts)",
       "status": "MET",
       "points": 15.0
     },
@@ -80,8 +80,8 @@
       "label": "Productivity (Time Saved)",
       "weight_pct": 10.0,
       "target_display": ">= 60% time saved",
-      "measured_pct": 99.56,
-      "measured_display": "99.56% saved (48.03s cold, 3.4s cached vs 180m manual)",
+      "measured_pct": 99.55,
+      "measured_display": "99.55% saved (48.76s cold, 4.08s cached vs 180m manual)",
       "status": "MET",
       "points": 10.0
     },
@@ -116,11 +116,11 @@
     "end_to_end_runtime_s": "10% (productivity baseline)"
   },
   "runtime": {
-    "cold_total_s": 48.03,
-    "warm_total_s": 3.4,
-    "ingest_and_compute_s": 46.63,
-    "outputs_s": 1.38,
-    "total_s": 48.03,
+    "cold_total_s": 48.76,
+    "warm_total_s": 4.08,
+    "ingest_and_compute_s": 46.94,
+    "outputs_s": 1.79,
+    "total_s": 48.76,
     "note": "Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv)."
   },
   "extraction": {
@@ -629,12 +629,10 @@
         "expected": "3699.39",
         "unit": "INR_mn",
         "got": [
-          "3699.39",
           "3699.39"
         ],
         "got_units": [
-          "INR_mn",
-          "UNKNOWN"
+          "INR_mn"
         ],
         "result": "MATCH",
         "cited_page_agrees": true,
@@ -779,13 +777,11 @@
         "unit": "INR_mn",
         "got": [
           "5531.59",
-          "5531.59",
           "5531.59"
         ],
         "got_units": [
           "INR_mn",
-          "INR_mn",
-          "UNKNOWN"
+          "INR_mn"
         ],
         "result": "MATCH",
         "cited_page_agrees": true,
@@ -1471,25 +1467,25 @@
   },
   "numerical": {
     "status": "MEASURED",
-    "formulas_reconciled": 29,
-    "matched": 29,
+    "formulas_reconciled": 33,
+    "matched": 33,
     "numerical_accuracy_pct": 100.0,
-    "workbook_formulas": 162,
+    "workbook_formulas": 170,
     "workbook_formula_errors": 0,
     "error_cells": []
   },
   "traceability": {
-    "material_facts": 34,
-    "traceable": 34,
+    "material_facts": 36,
+    "traceable": 36,
     "source_traceability_pct": 100.0,
     "material_facts_traceability_pct": 100.0,
-    "extracted_fields_checked": 170,
-    "extracted_fields_traceable": 170,
+    "extracted_fields_checked": 167,
+    "extracted_fields_traceable": 167,
     "extracted_fields_traceability_pct": 100.0,
     "ic_note_facts_checked": 70,
     "ic_note_facts_cited": 70,
     "ic_note_facts_traceability_pct": 100.0,
-    "printed_page_recorded_pct": 79.41,
+    "printed_page_recorded_pct": 80.56,
     "note": "Printed page is recorded where the document prints page labels; anchor letter, snapshots, and rating header do not.",
     "untraceable": []
   },
@@ -1695,11 +1691,11 @@
         "minutes": 45.0
       }
     ],
-    "automated_cold_seconds": 48.03,
-    "automated_warm_seconds": 3.4,
-    "time_saved_cold_pct": 99.56,
-    "time_saved_warm_pct": 99.97,
-    "conservative_60m_baseline_time_saved_pct": 98.67,
+    "automated_cold_seconds": 48.76,
+    "automated_warm_seconds": 4.08,
+    "time_saved_cold_pct": 99.55,
+    "time_saved_warm_pct": 99.96,
+    "conservative_60m_baseline_time_saved_pct": 98.65,
     "target_pct": 60.0,
     "status": "MET"
   },
@@ -1744,11 +1740,11 @@
       }
     },
     "token_source": "measured_live_gemini_api",
-    "measurement_note": "Narration prompt chars = 46,577 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
+    "measurement_note": "Narration prompt chars = 48,352 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.",
     "narration_sections": [
       {
         "section": "Executive summary",
-        "prompt_chars": 12349
+        "prompt_chars": 12942
       },
       {
         "section": "Company and industry profile",
@@ -1756,7 +1752,7 @@
       },
       {
         "section": "Issue details",
-        "prompt_chars": 5017
+        "prompt_chars": 5021
       },
       {
         "section": "Financial analysis",
@@ -1764,7 +1760,7 @@
       },
       {
         "section": "Strengths",
-        "prompt_chars": 7932
+        "prompt_chars": 8521
       },
       {
         "section": "Risks",
@@ -1772,7 +1768,7 @@
       },
       {
         "section": "Valuation",
-        "prompt_chars": 2619
+        "prompt_chars": 3208
       },
       {
         "section": "Anchor assessment",

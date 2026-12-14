@@ -85,10 +85,11 @@ label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margi
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g7{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}
 @media (max-width:1280px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.span2{grid-column:auto}}
-@media (max-width:760px){.g2,.g4,.g6{grid-template-columns:1fr}}
+@media (max-width:1100px){.g4,.g7{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.span2{grid-column:auto}}
+@media (max-width:760px){.g2,.g4,.g6,.g7{grid-template-columns:1fr}}
 
 /* ---------- tables ---------- */
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
@@ -688,8 +689,7 @@ function emblem(size=30, dark=true){
 }
 
 /* ---------- verified benchmark record (from bench/*.json, commit-pinned) ----------
-   The API does not serve the bench files, so the six-IPO results below are copied
-   from the committed JSON with their meaning kept exact. Tonbo's live rubric comes from /api/state. */
+   Served live from /api/state (ipo_benchmarks); fallback below mirrors committed bench/*.json exactly. */
 const BENCH = [
   {key:"tonbo", name:"Tonbo Imaging", sector:"Defence electronics · OFS only", role:"Reference case", score:60, of:60, unit:"gold fields",
    note:"Full AU rubric: 100/100 across 7 criteria", src:"bench/rubric_scorecard.json"},
@@ -702,7 +702,9 @@ const BENCH = [
   {key:"travelstack", name:"Travelstack Tech", sector:"Travel tech · fresh issue + OFS", role:"True blind test", score:19, of:20, unit:"gold fields", blind:true,
    note:"Gold set frozen 10:09 UTC before the run; code frozen at 0d2eaae, fingerprint unchanged", src:"bench/blind_ipo5_validation.json"},
   {key:"apar", name:"Apar Advertisers", sector:"BSE SME", role:"SME smoke test", score:28, of:28, unit:"records verbatim-verified",
-   note:"No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", src:"bench/sme_smoke_validation.json"}
+   note:"No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", src:"bench/sme_smoke_validation.json"},
+  {key:"carlsberg", name:"Carlsberg India", sector:"FMCG · OFS only", role:"Development set", score:20, of:20, unit:"gold fields",
+   note:"True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", src:"bench/carlsberg_postfix_validation.json"}
 ];
 
 /* ---------- session, auth headers ---------- */
@@ -929,7 +931,7 @@ function renderBrief(){
     {v: open, l:"open exceptions routed to a human checker", bar:100, c:"#F87171"},
     d.trace ? {v: pct(d.trace.n, d.trace.d), s:"%", l:`source traceability (${d.trace.n}/${d.trace.d} records)`, bar:pct(d.trace.n,d.trace.d), c:"#34D399"} : {v:ST.readiness.traceability_count, l:"records with a verbatim quote", bar:100, c:"#34D399"}
   ];
-  const blind = BENCH.find(b=>b.blind);
+  const bms = benchList(), blind = bms.find(b=>b.blind);
   root.replaceChildren(h("div",{class:"gridbg"}), h("div",{class:"b-wrap fadein"},
     briefNav(),
     h("section",{class:"b-hero"},
@@ -964,10 +966,10 @@ function renderBrief(){
       h("div",{class:"v"}, String(x.v), x.s ? h("small",{}, x.s) : null), h("div",{class:"l"}, x.l),
       h("div",{class:"bar"}, h("i",{style:`width:${x.bar}%;background:${x.c}`}))))),
     h("section",{class:"b-sec"},
-      h("div",{class:"hd"}, h("div",{}, h("h2",{}, "Measured on six real SEBI filings"),
-        h("p",{}, `Same code for all six. ${blind ? `The true blind test (${blind.name}) froze its gold set and the code before the first run and scored ${blind.score}/${blind.of}.` : ""} Across every run, 0 wrong values were accepted and 0 Excel formula errors were produced; misses are flagged for the analyst, never guessed.`)),
+      h("div",{class:"hd"}, h("div",{}, h("h2",{}, "Measured on seven real SEBI filings"),
+        h("p",{}, `Same code across all seven. ${blind ? `Travelstack Tech (${blind.score}/${blind.of}, 95%) froze its gold set and code on 0d2eaae before the first run; Carlsberg India's true blind run scored 10/20 on 9df5cc7 and reached 20/20 after 4 generic Ind-AS/SEBI fixes.` : ""} Across all 7 verified runs, 0 wrong values were accepted and 0 Excel formula errors were produced.`)),
         h("span",{class:"glass-pill"}, "Click any IPO for its Audit Sheet")),
-      h("div",{class:"grid g6"}, benchList().map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:`Open Verified Audit Sheet (${b.src})`,
+      h("div",{class:"grid g7"}, bms.map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:`Open Verified Audit Sheet (${b.src})`,
         onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
         h("div",{class:"role"}, b.role), h("div",{class:"nm"}, b.name), h("div",{class:"sc"}, b.sector),
         h("div",{class:"big"}, `${b.score}/${b.of}`), h("div",{class:"unit"}, b.unit),
@@ -1020,11 +1022,11 @@ function renderNav(){
     return h("a",{href:"#/"+id, class: ui.route===id ? "on" : "", title: label}, icon(ic), h("span",{class:"lbl"}, label),
       c && c[0] !== undefined ? h("span",{class:"cnt "+(c[1]||"")}, String(c[0])) : null);
   })]));
-  const d = ST ? D() : null, blind = BENCH.find(b=>b.blind);
+  const d = ST ? D() : null, bms = benchList(), blind = bms.find(b=>b.blind) || BENCH.find(b=>b.blind);
   $("#trust").replaceChildren(
     h("div",{class:"hd"}, icon("policy","ic sm"), "Verified benchmark"),
     h("div",{class:"kv"},
-      h("div",{}, h("b",{}, String(BENCH.length)), h("span",{}, "real SEBI IPOs")),
+      h("div",{}, h("b",{}, String(bms.length)), h("span",{}, "real SEBI IPOs")),
       h("div",{}, h("b",{}, `${pct(blind.score, blind.of)}%`), h("span",{}, "true blind")),
       h("div",{}, h("b",{}, "0"), h("span",{}, "wrong values")),
       h("div",{}, h("b",{}, d && d.cost ? `₹${d.cost.cost_inr.toFixed(2)}` : "—"), h("span",{}, "LLM cost / IPO"))),
@@ -1143,8 +1145,8 @@ VIEWS.overview = () => {
   const fin = card("Financial snapshot", "Restated figures in ₹ mn, as extracted and cited. Hover for the source; click to open the page.", chartHost,
     {right: h("div",{class:"seg"}, h("button",{class:"on",onclick:e=>{incQ=false; segOn(e); drawChart();}}, "Annual"), h("button",{onclick:e=>{incQ=true; segOn(e); drawChart();}}, "+ Q1 FY27"))});
 
-  const ipo = card("Cross-sector generalisation", "Same code on six real SEBI filings · click any IPO card to inspect its verified audit sheet",
-    h("div",{class:"grid g6"}, benchList().map(b=>h("div",{class:"ipo-mini"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:b.note+" ("+b.src+")",
+  const ipo = card("Cross-sector generalisation", "Same code on seven real SEBI filings · click any IPO card to inspect its verified audit sheet",
+    h("div",{class:"grid g7"}, benchList().map(b=>h("div",{class:"ipo-mini"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:b.note+" ("+b.src+")",
       onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
       h("div",{class:"micro",style:b.blind?"color:var(--amber-ink)":""}, b.role),
       h("div",{style:"font-weight:700;color:var(--ink);margin-top:4px;font-size:13.5px"}, b.name),

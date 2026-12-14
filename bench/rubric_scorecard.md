@@ -9,17 +9,17 @@ Run: cold parse = True, scripted reviewer decisions = True, narrative provider =
 | # | AU Rubric Criterion | Weight | Measured | Target | Points | Status |
 |---|---|---|---|---|---|---|
 | 1 | Extraction Accuracy | 20% | 100.0% (60/60) | >= 95% | 20.00 / 20 | MET |
-| 2 | Numerical Accuracy | 20% | 100.0% (29/29) | 100% (0 errors) | 20.00 / 20 | MET |
-| 3 | Source Traceability | 15% | 100.0% (170/170 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
+| 2 | Numerical Accuracy | 20% | 100.0% (33/33) | 100% (0 errors) | 20.00 / 20 | MET |
+| 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.56% saved (48.03s cold, 3.4s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.55% saved (48.76s cold, 4.08s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
 Extraction: 60/60 gold fields matched (unit match 100.0%, verbatim quote 100.0%, cited page agrees 100.0%).
-Traceability: 34/34 metric/anchor facts; 170/170 real-filing/snapshot records; 70/70 IC Note facts cited.
-Numerical: 29/29 formulas reconciled (MEASURED, 0 formula errors).
+Traceability: 36/36 metric/anchor facts; 167/167 real-filing/snapshot records; 70/70 IC Note facts cited.
+Numerical: 33/33 formulas reconciled (MEASURED, 0 formula errors).
 Completeness: 9/9 IC Note sections filled; 9/9 workbook sheets populated.
 
 ## Extraction Coverage Across All 8 AU Domains
@@ -38,7 +38,7 @@ Completeness: 9/9 IC Note sections filled; 9/9 workbook sheets populated.
 
 ## Per-IPO LLM Token & Cost Efficiency
 
-FX assumption: 1 USD = INR 85.00. Narration prompt chars = 46,577 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.
+FX assumption: 1 USD = INR 85.00. Narration prompt chars = 48,352 across 8 sections; 4-page RHP extraction prompt chars = 24,239; Gemini token counts from live usageMetadata.
 
 | Mode / Provider | Model | Workflow | Input Tokens | Output Tokens | Total Tokens | Cost (USD) | Cost (INR) |
 |---|---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ FX assumption: 1 USD = INR 85.00. Narration prompt chars = 46,577 across 8 secti
 | ollama (local on-prem) | llama3.1 (on-prem) | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00000 | ₹0.0000 |
 | offline_stub | deterministic-template | Air-gapped template (0 LLM tokens) | 0 | 0 | 0 | $0.00000 | ₹0.0000 |
 
-Runtime: ingest + compute 46.63 s, outputs 1.38 s, total 48.03 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
+Runtime: ingest + compute 46.94 s, outputs 1.79 s, total 48.76 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
 
 <!-- time-saved-sensitivity:start -->
 ## Time saved: measured runtime and human-in-the-loop sensitivity
@@ -59,11 +59,12 @@ Measured (wall clock, cold = no parse cache):
 
 | IPO | Pages | Cold run | Cached run |
 |---|---|---|---|
-| Tonbo Imaging (reference) | 554 + 3 docs | 48.03 s | 3.4 s |
+| Tonbo Imaging (reference) | 554 + 3 docs | 48.76 s | 4.08 s |
 | TMC Transformers (development) | 519 + 14 | 53.25 s | - |
 | Encube Ethicals (development, after parser) | 570 | 81.53 s | - |
 | Crystal Crop Protection (development; blind was 9/20) | 729 | 115.15 s | - |
 | Travelstack Tech (true blind 5th IPO) | 492 | 40.40 s | - |
+| Carlsberg India (development; blind was 10/20) | 535 | 56.94 s | - |
 
 Sensitivity (assumptions, not measurements; slowest measured cold run of 115.15 s used):
 

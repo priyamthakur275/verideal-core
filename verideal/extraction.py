@@ -100,7 +100,20 @@ for _s in SPECS:
     SPEC_BY_NAME.setdefault(_s.field_name, _s)
 
 _FY = re.compile(r"(?:fiscal|fy|financial year)\s*'?(\d{2,4})", re.IGNORECASE)
-_UNIT_MN = re.compile(r"in\s*(?:rs\.?|₹|inr)?\s*million", re.IGNORECASE)
+_UNIT_MN = re.compile(r"(?:in\s*(?:rs\.?|₹|inr)?|\(\s*(?:rs\.?|₹|inr))\s*millions?", re.IGNORECASE)
+
+_NOTE_OR_RECLASS_GUARD = re.compile(
+    r"(?:notes\s+(?:forming\s+part\s+of|to\s+(?:the\s+)?restated)"
+    r"|revised\s+amount\s+previously\s+reported"
+    r"|previously\s+reported\s+(?:audited\s+)?amount"
+    r"|change\s+in\s+amount"
+    r"|material\s+regrouping\s*/?\s*reclassification"
+    r"|interest\s+in\s+(?:a\s+)?(?:joint\s+venture|associate)"
+    r"|joint\s+venture\s+company"
+    r"|unquoted\s+equity\s+shares\s+of\s+(?:joint\s+venture|associate)"
+    r"|summarised\s+(?:restated\s+)?(?:consolidated\s+)?(?:financial\s+information|statement\s+of))",
+    re.I,
+)
 
 
 def _norm(s: str) -> str:
@@ -146,8 +159,8 @@ TOK = r"\(?-?[\d,]+\.\d+\)?"
 
 
 def page_periods(text: str) -> list[str] | None:
-    """Column periods for a financial page: optional stub (June 30, 2026 interim) then the three fiscal
-    years in the order printed after 'March 31'."""
+    """Column periods for a financial page: optional interim stubs (June 30 / September 30 / December 31 / H1 / 6M / 9M)
+    followed by the three fiscal years in the order printed after 'March 31'."""
     flat = re.sub(r"\s+", " ", text)
     m = re.search(r"March 31,?\s*((?:20\d\d\s*){2,4})", flat)
     raw = re.findall(r"20\d\d", m.group(1)) if m else []
@@ -156,8 +169,35 @@ def page_periods(text: str) -> list[str] | None:
         raw = re.findall(r"20\d\d", seq.group(1)) if seq else []
     if len(raw) < 3:
         return None
-    stub = "June 30" in flat and (re.search(r"June 30,?\s*2026", flat) or len(raw) >= 4)
-    return (["Q1FY2027"] if stub else []) + [f"FY{y}" for y in raw[-3:]]
+    stubs: list[str] = []
+    for im in re.finditer(r"\b(June|September|December)\s+(30|31),?\s*(20\d\d)\b", flat, re.I):
+        mon, day, y = im.group(1).lower(), im.group(2), int(im.group(3))
+        if mon == "june" and day != "30":
+            continue
+        if mon == "september" and day != "30":
+            continue
+        if mon == "december" and day != "31":
+            continue
+        before = flat[max(0, im.start() - 80):im.start()].lower()
+        three_m = bool(re.search(r"\bthree\s+months?\b", before))
+        if mon == "june":
+            per = f"Q1FY{y + 1}"
+        elif mon == "september":
+            per = f"Q2FY{y + 1}" if three_m else f"H1FY{y + 1}"
+        else:
+            per = f"Q3FY{y + 1}" if three_m else f"9MFY{y + 1}"
+        if per not in stubs:
+            stubs.append(per)
+    if not stubs:
+        for hm in re.finditer(r"\b(H1|6M|9M)\s*FY\s*'?(\d{2,4})\b", flat, re.I):
+            tag = "H1" if hm.group(1).upper() in {"H1", "6M"} else "9M"
+            yr = hm.group(2)
+            per = f"{tag}FY{'20' + yr if len(yr) == 2 else yr}"
+            if per not in stubs:
+                stubs.append(per)
+    if not stubs and "June 30" in flat and (re.search(r"June 30,?\s*2026", flat) or len(raw) >= 4):
+        stubs.append("Q1FY2027")
+    return stubs + [f"FY{y}" for y in raw[-3:]]
 
 
 class SequenceExtractor:
@@ -168,10 +208,12 @@ class SequenceExtractor:
         for pg in doc.pages:
             if pg.method != "TEXT_LAYER":
                 continue
+            flat = re.sub(r"\s+", " ", pg.text)
+            if _NOTE_OR_RECLASS_GUARD.search(flat):
+                continue
             periods = page_periods(pg.text)
             if not periods:
                 continue
-            flat = re.sub(r"\s+", " ", pg.text)
             if (re.search(r"%\s*of\s*total\s*(?:income|revenue)", flat, re.I)
                     or re.search(r"Total\s+Income\s+" + TOK + r"\s+100\.00\b", flat, re.I)):
                 continue          # amount and %-of-income columns interleave: positional mapping would be wrong
@@ -343,7 +385,11 @@ class ObjectsOfIssueExtractor:
                     add("objects_ofs_shares", m.group(1), "shares", "offer",
                         pg.pdf_page, m.group(0), "OBJECTS OF THE OFFER")
 
-                m = re.search(r"(Our Company will not receive any proceeds from the Offer)[^.]{0,110}Selling Shareholders", flat)
+                m = re.search(
+                    r"(Our Company will not receive any proceeds from the Offer)(?!\s+for\s+Sale)[^.]{0,140}Selling Shareholders?",
+                    flat,
+                    re.IGNORECASE,
+                )
                 if m:
                     add("fresh_issue_amount", "0", "INR_mn", "offer",
                         pg.pdf_page, m.group(0), "OBJECTS OF THE OFFER", basis="pure_ofs_no_company_proceeds")
@@ -467,18 +513,23 @@ class RuleExtractor:
     name = "rule"
 
     def extract(self, doc: ParsedDocument) -> list[Candidate]:
-        out: list[Candidate] = (
-            SequenceExtractor().extract(doc)
-            + PeerExtractor().extract(doc)
+        legacy_seq = SequenceExtractor().extract(doc)
+        other_legacy = (
+            PeerExtractor().extract(doc)
             + IssuerExtractor().extract(doc)
             + ObjectsOfIssueExtractor().extract(doc)
             + RiskExtractor().extract(doc)
         )
-        # Issuer-agnostic ICDR layer fills only (field, period) pairs the rules above did not read from this document,
-        # so outputs on documents those rules already cover are unchanged.
+        # Issuer-agnostic ICDR layer fills (field, period) pairs not already extracted with a known unit,
+        # so consolidated ICDR statement tables supersede legacy SequenceExtractor when it emits unit=UNKNOWN.
         from .icdr_extractor import ICDRStandardExtractor
-        covered = {(c.field_name, c.period) for c in out}
-        out += [c for c in ICDRStandardExtractor().extract(doc) if (c.field_name, c.period) not in covered]
+        covered_known = {(c.field_name, c.period) for c in (legacy_seq + other_legacy) if c.unit != "UNKNOWN"}
+        icdr = ICDRStandardExtractor().extract(doc)
+        icdr_kept = [c for c in icdr if (c.field_name, c.period) not in covered_known]
+        known_pairs = covered_known | {(c.field_name, c.period) for c in icdr_kept if c.unit != "UNKNOWN"}
+        out: list[Candidate] = [
+            c for c in legacy_seq if not (c.unit == "UNKNOWN" and (c.field_name, c.period) in known_pairs)
+        ] + other_legacy + icdr_kept
         for pg in doc.pages:
             # tables
             mn = bool(_UNIT_MN.search(pg.text))
@@ -497,6 +548,8 @@ class RuleExtractor:
                             if cell is None or per is None or parse_number(cell) is None:
                                 continue
                             unit = spec.unit if (spec.unit != "INR_mn" or mn) else "UNKNOWN"
+                            if unit == "UNKNOWN" and (spec.field_name, per) in known_pairs:
+                                continue
                             out.append(Candidate(spec.field_name, spec.domain, cell.strip(), unit, per, pg.pdf_page,
                                                  f"{row[0]} | {header[ci]} | {cell}", self.name, "restated_consolidated"))
             # sentences

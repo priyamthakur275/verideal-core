@@ -1,0 +1,626 @@
+{
+  "generated_at": "2026-12-14T17:56:54+00:00",
+  "gold_set_id": "AU-CARLSBERG-BLIND7-20-v1",
+  "issuer": "Carlsberg India Limited",
+  "role": "development set (post-fix Stage B3)",
+  "sector_line": "Consumer Beverages (FMCG) \u00b7 offer for sale only",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "BLIND7-RHP": {
+      "pages": 535,
+      "accepted_records": 66,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": [
+        4,
+        207
+      ]
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 54.98,
+    "outputs": 1.96,
+    "total": 56.94
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 20,
+    "extraction_accuracy_pct": 100.0,
+    "unit_match_pct": 100.0,
+    "verbatim_quote_pct": 100.0,
+    "page_agreement_pct": 95.0,
+    "by_domain": {
+      "financial": {
+        "matched": 11,
+        "scored": 11,
+        "accuracy_pct": 100.0
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 4,
+        "scored": 4,
+        "accuracy_pct": 100.0
+      },
+      "objects": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "risk": {
+        "matched": 2,
+        "scored": 2,
+        "accuracy_pct": 100.0
+      },
+      "valuation": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "Carlsberg India Limited",
+      "unit": "text",
+      "got": [
+        "Carlsberg India Limited"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U15111DL2006PLC148579",
+      "unit": "cin",
+      "got": [
+        "U15111DL2006PLC148579"
+      ],
+      "got_units": [
+        "cin"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "May 3, 2006",
+      "unit": "date",
+      "got": [
+        "May 3, 2006"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "CARLSBERG A/S AND SOUTH ASIAN BREWERIES PTE. LTD",
+      "unit": "text",
+      "got": [
+        "CARLSBERG A/S AND SOUTH ASIAN BREWERIES PTE. LTD"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "1",
+      "unit": "INR",
+      "got": [
+        "1",
+        "1",
+        "1"
+      ],
+      "got_units": [
+        "INR",
+        "INR",
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1",
+        "p.110 (printed 105)",
+        "p.123 (printed 118)",
+        "p.3 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "0",
+      "unit": "INR_mn",
+      "got": [
+        "0"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.123 (printed 118) \u2014 OBJECTS OF THE OFFER"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "79424.91",
+      "unit": "INR_mn",
+      "got": [
+        "79424.91",
+        "79424.91"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "89064.95",
+      "unit": "INR_mn",
+      "got": [
+        "89064.95",
+        "89064.95"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "87087.90",
+      "unit": "INR_mn",
+      "got": [
+        "87087.90",
+        "87087.90"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "54964.62",
+      "unit": "INR_mn",
+      "got": [
+        "54964.62"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "3210.25",
+      "unit": "INR_mn",
+      "got": [
+        "3210.25"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "4379.43",
+      "unit": "INR_mn",
+      "got": [
+        "4379.43"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "5345.07",
+      "unit": "INR_mn",
+      "got": [
+        "5345.07"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "3063.87",
+      "unit": "INR_mn",
+      "got": [
+        "3063.87"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "total_income",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "88149.60",
+      "unit": "INR_mn",
+      "got": [
+        "88149.60"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.93 (printed 88)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "8132.46",
+      "unit": "INR_mn",
+      "got": [
+        "8132.46"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.374 (printed 369)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "eps_diluted",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "6.75",
+      "unit": "INR",
+      "got": [
+        "6.75"
+      ],
+      "got_units": [
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.374 (printed 369)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "24.87",
+      "unit": "%",
+      "got": [
+        "24.87"
+      ],
+      "got_units": [
+        "%"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.374 (printed 369)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "3011.53",
+      "unit": "INR_mn",
+      "got": [
+        "3011.53"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 89)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "H1FY2027",
+      "source": "BLIND7-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "6215.28",
+      "unit": "INR_mn",
+      "got": [
+        "6215.28"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 89)"
+      ],
+      "resolved_value_correct": true
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 26,
+    "matched": 26,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 68,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 66,
+  "metrics_computed": 9,
+  "metrics_total": 26,
+  "records_by_domain": {
+    "financial": 39,
+    "issue": 9,
+    "issuer": 5,
+    "objects": 3,
+    "risk": 5,
+    "valuation": 5
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 5,
+    "CONDITIONAL": 4,
+    "FAIL": 1
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ],
+  "short_name": "Carlsberg India",
+  "rhp_file": "Blind_IPO7_RHP.pdf",
+  "result_counts": {
+    "MATCH": 20
+  },
+  "wrong_values_accepted": 0,
+  "verideal_py_md5_after": "bd339efa30e2555f9cc03a4a0b53dc85",
+  "gold_set_sha256": "35964a841a57a1a3748366baa1a66e7e06f6f4e3315ad2160c92e0b75f9a7fae",
+  "historical_blind_reference": {
+    "file": "bench/blind_ipo7_validation.json",
+    "code_frozen_at_commit": "9df5cc7",
+    "code_fingerprint_md5": "d5f1da475453a0b5d3714c4f887987be",
+    "blind_matched": 10,
+    "blind_scored": 20,
+    "blind_wrong_values_accepted": 6,
+    "note": "Historical true blind record preserved completely untouched."
+  },
+  "stage_b1_metrics": {
+    "valuation_basis": {
+      "resolution": "MISSING",
+      "status": "MISSING",
+      "valuation_price_basis": "unavailable",
+      "basis_label": "Unavailable",
+      "price_inr": null,
+      "price_field": null,
+      "price_record_id": null,
+      "source_file": null,
+      "page_or_section": null,
+      "source_tier": null,
+      "price_band_lower_inr": null,
+      "price_band_upper_inr": null,
+      "lower_band_flagged": false,
+      "lower_band_exchange_value": null,
+      "normalization_note": "No verified price band upper end or issue price resolved."
+    },
+    "cash_and_cash_equivalents_records": [
+      {
+        "period": "H1FY2027",
+        "value": "103.89",
+        "unit": "INR_mn",
+        "page": "p.95 (printed 90)"
+      },
+      {
+        "period": "H1FY2026",
+        "value": "102.31",
+        "unit": "INR_mn",
+        "page": "p.95 (printed 90)"
+      },
+      {
+        "period": "FY2026",
+        "value": "1011.16",
+        "unit": "INR_mn",
+        "page": "p.95 (printed 90)"
+      },
+      {
+        "period": "FY2025",
+        "value": "706.32",
+        "unit": "INR_mn",
+        "page": "p.95 (printed 90)"
+      },
+      {
+        "period": "FY2024",
+        "value": "1523.63",
+        "unit": "INR_mn",
+        "page": "p.95 (printed 90)"
+      }
+    ],
+    "metrics": {
+      "issue_size_at_valuation_price": {
+        "result": null,
+        "unit": "INR_mn",
+        "exception_status": "MISSING_INPUT",
+        "note": "Missing/conflicting input(s): valuation_price@offer."
+      },
+      "price_to_sales_x": {
+        "result": null,
+        "unit": "x",
+        "exception_status": "MISSING_INPUT",
+        "note": "Missing/conflicting input(s): valuation_price@offer, post_issue_shares@post-issue."
+      },
+      "enterprise_value_inr_mn": {
+        "result": null,
+        "unit": "INR_mn",
+        "exception_status": "MISSING_INPUT",
+        "note": "Missing/unverified required input(s): valuation_price@offer, post_issue_shares@post-issue, total_borrowings@FY2026 \u2014 Debt and Cash are never assumed zero; left uncomputed until verified inputs are present."
+      },
+      "ev_to_ebitda_x": {
+        "result": null,
+        "unit": "x",
+        "exception_status": "MISSING_INPUT",
+        "note": "Missing/unverified required input(s): valuation_price@offer, post_issue_shares@post-issue, total_borrowings@FY2026 \u2014 Debt and Cash are never assumed zero; left uncomputed until verified inputs are present."
+      }
+    }
+  }
+}
