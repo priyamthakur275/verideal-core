@@ -1,0 +1,486 @@
+{
+  "generated_at": "2026-12-14T09:28:16+00:00",
+  "gold_set_id": "AU-CRYSTAL-BLIND-20-v1",
+  "issuer": "Crystal Crop Protection Limited",
+  "role": "true blind held-out test",
+  "sector_line": "Agrochemicals \u00b7 fresh issue + OFS",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "CRYSTAL-RHP": {
+      "pages": 729,
+      "accepted_records": 25,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": [
+        4,
+        326,
+        437,
+        722,
+        723,
+        724,
+        725,
+        726,
+        727,
+        728,
+        729
+      ]
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 113.98,
+    "outputs": 1.17,
+    "total": 115.15
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 9,
+    "extraction_accuracy_pct": 45.0,
+    "unit_match_pct": 45.0,
+    "verbatim_quote_pct": 45.0,
+    "page_agreement_pct": 45.0,
+    "by_domain": {
+      "financial": {
+        "matched": 5,
+        "scored": 11,
+        "accuracy_pct": 45.45
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 3,
+        "scored": 4,
+        "accuracy_pct": 75.0
+      },
+      "objects": {
+        "matched": 0,
+        "scored": 1,
+        "accuracy_pct": 0.0
+      },
+      "risk": {
+        "matched": 0,
+        "scored": 2,
+        "accuracy_pct": 0.0
+      },
+      "valuation": {
+        "matched": 0,
+        "scored": 1,
+        "accuracy_pct": 0.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "Crystal Crop Protection Limited",
+      "unit": "text",
+      "got": [
+        "Crystal Crop Protection Limited"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U72100GJ1994PLC097033",
+      "unit": "cin",
+      "got": [
+        "U72100GJ1994PLC097033"
+      ],
+      "got_units": [
+        "cin"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "July 13, 1994",
+      "unit": "date",
+      "got": [
+        "July 13, 1994"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "NAND KISHORE AGGARWAL, ANKUR AGGARWAL, KOMAL AGGARWAL AND ANKUR AGGARWAL KNK FAMILY TRUST",
+      "unit": "text",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "10",
+      "unit": "INR",
+      "got": [
+        "10",
+        "10",
+        "10"
+      ],
+      "got_units": [
+        "INR",
+        "INR",
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.128 (printed 123)",
+        "p.17 (printed 12)",
+        "p.3",
+        "p.664 (printed 659)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "3550.03",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "22299.27",
+      "unit": "INR_mn",
+      "got": [
+        "22299.27"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.106 (printed 101)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "26905.10",
+      "unit": "INR_mn",
+      "got": [
+        "26905.10"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.106 (printed 101)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "31519.68",
+      "unit": "INR_mn",
+      "got": [
+        "31519.68"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.106 (printed 101)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "11971.49",
+      "unit": "INR_mn",
+      "got": [
+        "11971.49"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.106 (printed 101)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "872.37",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1183.92",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1449.14",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1357.83",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "total_income",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "31809.79",
+      "unit": "INR_mn",
+      "got": [
+        "31809.79"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.106 (printed 101)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "4562.29",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "eps_diluted",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "11.06",
+      "unit": "INR",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "7.14",
+      "unit": "%",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "2564.15",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "Q1FY2027",
+      "source": "CRYSTAL-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "434.68",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 22,
+    "matched": 22,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 60,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 25,
+  "metrics_computed": 2,
+  "metrics_total": 22,
+  "records_by_domain": {
+    "financial": 11,
+    "issue": 10,
+    "issuer": 4
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 6,
+    "FAIL": 1,
+    "CONDITIONAL": 3
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ],
+  "short_name": "Crystal Crop",
+  "result_counts": {
+    "MATCH": 9,
+    "MISSED": 11
+  },
+  "wrong_values_accepted": 0,
+  "blind_protocol": {
+    "gold_set_frozen_at_utc": "2026-12-14T09:26:15+00:00",
+    "code_frozen_at_commit": "c0dfa28",
+    "code_fingerprint_before_and_after": "e9c02e37c619ce19b4bc88f3a4e8e613 (unchanged)",
+    "code_changes_after_gold_set": "none"
+  },
+  "diagnosis": [
+    "Promoters (1): heading 'PROMOTERS OF OUR COMPANY: ...' is not one of the two promoter forms the rules read.",
+    "Fresh issue (1): 'FRESH ISSUE OF [\u25cf] EQUITY SHARES ... BY OUR COMPANY AGGREGATING UP TO Rs 3,550.03 MILLION'; the rule expects 'of up to' and no 'by our Company'.",
+    "Restated profit (4): row label 'Profit for the period/ year' has no '(loss)'; the label patterns require it or 'Restated'.",
+    "EBITDA, RoNW, diluted EPS (3): footnote markers such as '(5)' and '^(2)' sit between the label and the values; RoNW label reads '(RoNW) (in %)'.",
+    "Operating cash flow (2): the cash-flow statement continues onto a page without a 'restated' or 'cash flows' title, so the restated-pages-only safety rule rejected it."
+  ],
+  "diagnosis_line": "Crystal Crop, a true blind test (gold frozen first, code frozen at c0dfa28): 9/20, 0 wrong values; misses come from footnote markers, a profit label without '(loss)' and a two-page cash-flow statement."
+}

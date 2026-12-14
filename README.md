@@ -30,20 +30,22 @@ System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` langu
 ---
 
 
-## Generalisation: three real IPOs
+## Generalisation: four real IPOs
 
-| IPO | Role | Gold fields | Wrong values accepted | Ratios computed · Excel agrees | Formula errors |
-|---|---|---|---|---|---|
-| Tonbo Imaging (defence, OFS) | reference | 60/60 | 0 | 22 · 29/29 | 0 |
-| TMC Transformers (power equipment, fresh issue) | development set | 20/20 | 0 | 5 · 22/22 | 0 |
-| Encube Ethicals (pharma, OFS) | blind held-out | 2/20 | 0 | 0 · inputs missing | 0 |
+| IPO | Role | Gold fields | Wrong values accepted | Excel formula errors |
+|---|---|---|---|---|
+| Tonbo Imaging (defence, OFS) | reference | 60/60 | 0 | 0 |
+| TMC Transformers (power equipment, fresh issue) | development | 20/20 (first run 2/20) | 0 | 0 |
+| Encube Ethicals (pharma, OFS) | development (blind score before the parser: 2/20) | 20/20 | 0 | 0 |
+| Crystal Crop Protection (agrochemicals, fresh issue + OFS) | **true blind** | **9/20** | **0** | **0** |
 
-- TMC (`bench/second_ipo_validation.md`) was used to build the issuer-agnostic ICDR layer (`verideal/icdr_extractor.py`); its first run scored 2/20.
-- Encube (`bench/blind_ipo_validation.md`) is a true blind test: the gold set (`bench/gold_set_encube_blind_v1.json`) was frozen before the first run and no rule changed afterwards. It scored 2/20. Every miss surfaced as a missing field; no wrong value was accepted. The main cause is a five-column table layout with whole-number amounts, which the rules do not parse yet.
-- Most ratios need the offer price, which an RHP does not carry, so they are correctly UNAVAILABLE on TMC and Encube.
+- Blind protocol for Crystal Crop: gold set (`bench/gold_set_crystal_blind_v1.json`) frozen with SHA-256 and timestamp before the first run; code frozen at commit `c0dfa28` (fingerprint recorded) and unchanged afterwards. Result and diagnosis of every miss: `bench/blind_ipo4_validation.md`.
+- Every record extracted from the blind RHP (25, not only the 20 gold fields) was audited against its page: none was wrong. Misses surface as missing fields for the analyst.
+- The issuer-agnostic layer (`verideal/icdr_extractor.py`) reads the ICDR-mandated sections structurally (3-5 column tables, interim columns, whole or decimal amounts) and rejects any row whose cell count does not match its header. A test forbids issuer names in it.
+- Most ratios need the offer price, which an RHP does not carry, so they are correctly UNAVAILABLE before pricing.
 
 ```bash
-python scripts/eval_second_ipo.py --gold bench/gold_set_encube_blind_v1.json --rhp data/blind_ipo/Encube_Ethicals_RHP_2026-11.pdf
+python scripts/eval_second_ipo.py --gold bench/gold_set_crystal_blind_v1.json --rhp data/blind_ipo4/Crystal_Crop_Protection_RHP_2026-11.pdf
 python scripts/time_saved_sensitivity.py   # measured runtimes + HITL time-saved sensitivity (bench/rubric_scorecard.md)
 ```
 
@@ -110,16 +112,16 @@ Evaluated against the 60-field verified gold set `AU-TONBO-60-v1` built from Ton
 |---|---|---|---|---|---|---|
 | 1 | Extraction Accuracy | 20% | 100.0% (60/60) | >= 95% | 20.00 / 20 | MET |
 | 2 | Numerical Accuracy | 20% | 100.0% (29/29) | 100% (0 errors) | 20.00 / 20 | MET |
-| 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
+| 3 | Source Traceability | 15% | 100.0% (170/170 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.54% saved (49.92s cold, 1.9s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.47% saved (57.56s cold, 2.66s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
 - **8-Domain Extraction Coverage:** **60/60 (100.0%)** across all 8 AU domains (`anchor` 5/5, `financial` 15/15, `issue` 6/6, `issuer` 10/10, `market` 6/6, `objects` 5/5, `risk` 7/7, `valuation` 6/6).
 - **Productivity Note (Raw Draft vs. Realistic Human-in-the-Loop):**
-  - **Raw automated draft generation:** **99.54% time saved** (`49.92 s` cold parse + deliverable build / `1.90 s` cached warm run vs. `180 min` manual analyst baseline).
+  - **Raw automated draft generation:** **99.47% time saved** (`57.56 s` cold parse + deliverable build / `2.66 s` cached warm run vs. `180 min` manual analyst baseline).
   - **Realistic Human-in-the-Loop (HITL) end-to-end workflow:** **~83–89% total time saved** (`~1 min` automated ingestion & draft + `~20–30 min` Maker/Checker ProofGraph spot-check, exception resolution, commentary & sign-off = `~21–31 min` total vs. `180 min` manual baseline).
 
 ### Per-IPO LLM Token & Cost Efficiency
@@ -157,7 +159,7 @@ Alternatively, point `VERIDEAL_AU_DIR`, `VERIDEAL_POLICY_FILE`, and `VERIDEAL_EX
 ## Common Commands
 
 ```bash
-python -m pytest -q                       # Full test suite (126 tests, works offline)
+python -m pytest -q                       # Full test suite (128 tests, works offline)
 python scripts/eval_gold_set.py           # Recompute 100-point rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # Recompute cold/warm runtime & per-IPO LLM cost table
 python scripts/verify_setup.py --quick    # Verify Python, Tesseract eng+hin, and LibreOffice readiness

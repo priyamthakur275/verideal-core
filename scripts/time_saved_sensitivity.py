@@ -33,7 +33,8 @@ def measured_runs() -> list[dict]:
     runs.append({"ipo": "Tonbo Imaging (reference)", "pages": "554 + 3 docs", "cold_s": cold,
                  "cached_s": rt.get("warm_total_s")})
     for fname, label in (("second_ipo_validation.json", "TMC Transformers (development)"),
-                         ("blind_ipo_validation.json", "Encube Ethicals (blind)")):
+                         ("encube_dev_validation.json", "Encube Ethicals (development, after parser)"),
+                         ("blind_ipo4_validation.json", "Crystal Crop Protection (true blind)")):
         p = BENCH / fname
         if p.exists():
             r = json.loads(p.read_text(encoding="utf-8"))
@@ -74,9 +75,9 @@ def main() -> int:
     md += ["", f"Worst case in this grid: {worst_case}% against AU's >= {TARGET_PCT:.0f}% target. "
            "The target holds while human review stays under "
            + ", ".join(f"{v} min ({b}-min baseline)" for b, v in breakeven.items()) + ".", "",
-           "Caveat: the grid assumes extraction coverage like Tonbo and TMC. On the blind Encube RHP, 18 of 20 gold fields "
-           "were flagged missing and would be keyed in by the analyst, so review takes longer and the saving is lower "
-           "for layouts the rules do not yet cover." if (BENCH / "blind_ipo_validation.json").exists() else "", END]
+           "Caveat: the grid assumes the draft is largely complete, as on the development IPOs. On the true blind IPO, "
+           "11 of 20 gold fields were flagged missing and would be keyed in by the analyst, so review takes longer and the "
+           "saving is lower for layouts the rules do not yet cover." if (BENCH / "blind_ipo4_validation.json").exists() else "", END]
     block = "\n".join(md) + "\n"
     p = BENCH / "rubric_scorecard.md"
     s = p.read_text(encoding="utf-8")

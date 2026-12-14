@@ -61,20 +61,21 @@ Measured (wall clock, cold = no parse cache):
 |---|---|---|---|
 | Tonbo Imaging (reference) | 554 + 3 docs | 57.56 s | 2.66 s |
 | TMC Transformers (development) | 519 + 14 | 53.25 s | - |
-| Encube Ethicals (blind) | 570 | 83.52 s | - |
+| Encube Ethicals (development, after parser) | 570 | 81.53 s | - |
+| Crystal Crop Protection (true blind) | 729 | 115.15 s | - |
 
-Sensitivity (assumptions, not measurements; slowest measured cold run of 83.52 s used):
+Sensitivity (assumptions, not measurements; slowest measured cold run of 115.15 s used):
 
 | Manual baseline | Human review | FolioProof total | Time saved |
 |---|---|---|---|
-| 90 min | 20 min | 21.4 min | 76.2% |
-| 90 min | 30 min | 31.4 min | 65.1% |
-| 180 min | 20 min | 21.4 min | 88.1% |
-| 180 min | 30 min | 31.4 min | 82.6% |
-| 240 min | 20 min | 21.4 min | 91.1% |
-| 240 min | 30 min | 31.4 min | 86.9% |
+| 90 min | 20 min | 21.9 min | 75.6% |
+| 90 min | 30 min | 31.9 min | 64.5% |
+| 180 min | 20 min | 21.9 min | 87.8% |
+| 180 min | 30 min | 31.9 min | 82.3% |
+| 240 min | 20 min | 21.9 min | 90.9% |
+| 240 min | 30 min | 31.9 min | 86.7% |
 
-Worst case in this grid: 65.1% against AU's >= 60% target. The target holds while human review stays under 34.6 min (90-min baseline), 70.6 min (180-min baseline), 94.6 min (240-min baseline).
+Worst case in this grid: 64.5% against AU's >= 60% target. The target holds while human review stays under 34.1 min (90-min baseline), 70.1 min (180-min baseline), 94.1 min (240-min baseline).
 
-Caveat: the grid assumes extraction coverage like Tonbo and TMC. On the blind Encube RHP, 18 of 20 gold fields were flagged missing and would be keyed in by the analyst, so review takes longer and the saving is lower for layouts the rules do not yet cover.
+Caveat: the grid assumes the draft is largely complete, as on the development IPOs. On the true blind IPO, 11 of 20 gold fields were flagged missing and would be keyed in by the analyst, so review takes longer and the saving is lower for layouts the rules do not yet cover.
 <!-- time-saved-sensitivity:end -->

@@ -28,16 +28,16 @@
 - **Click / View:** Land on **Overview** tab (`analyst_a`, `MAKER`).
 - **Point At:**
   1. Top dark **Live Readiness Strip**: `10 rules` (`0 pass · 6 cond · 1 fail · 3 manual`), `162 live Excel formulas · 100% Decimal-reconciled`, verbatim PDF quotes (`100%`), `SQLite WAL` persistence, `offline_stub`, and `VERIFIED` SHA-256 audit chain.
-  2. **Verified Rubric Scorecard (100/100)** card (`Benchmark: AU-TONBO-60-v1`): `7/7 criteria met`, `100%` extraction (`60/60`), `100%` numerical (`29/29` reconciled), `100%` traceability (`167/167` records, `70/70` IC facts), `99.54%` raw draft time saved (`49.92s` cold / `1.9s` warm vs `180m` manual), `126` tests passing, and `₹0.23/IPO` (`₹0.2266` Gemini 3.5 Flash-Lite standard; `₹0.00` offline).
+  2. **Verified Rubric Scorecard (100/100)** card (`Benchmark: AU-TONBO-60-v1`): `7/7 criteria met`, `100%` extraction (`60/60`), `100%` numerical (`29/29` reconciled), `100%` traceability (`170/170` records, `70/70` IC facts), `99.47%` raw draft time saved (`57.56s` cold / `2.66s` warm vs `180m` manual), `128` tests passing, and `₹0.23/IPO` (`₹0.2266` Gemini 3.5 Flash-Lite standard; `₹0.00` offline).
   3. **Ingested source hierarchy (Tiers 1–5)** table (12 documents including Tonbo RHP, Abridged Prospectus, Anchor Intimation, CRISIL header, and time-stamped snapshots).
 - **Talking Point:**
-  > *"This is FolioProof for AU Bank DCM. On Tonbo Imaging's real 554-page RHP, FolioProof scores 100/100 on our 60-field gold benchmark with 126 passing tests, runs completely offline, and costs ₹0.23 per IPO with a live LLM. On a blind third IPO it found 2 of 20 fields and guessed none: misses are flagged, never filled."*
+  > *"This is FolioProof for AU Bank DCM. On Tonbo Imaging's real 554-page RHP, FolioProof scores 100/100 on our 60-field gold benchmark with 128 passing tests, runs completely offline, and costs ₹0.23 per IPO with a live LLM. On a true blind fourth IPO it found 9 of 20 fields and got none wrong: misses are flagged, never filled."*
 
 ---
 
 ### 2. Evidence Explorer (8 Domains) & ProofGraph PDF Cropped Box View (`0:20 – 0:45`)
 - **Click Sequence:**
-  1. Left nav → **Evidence explorer** (shows `195` cited field records on the public demo; a local copy with the licensed CRISIL file shows `200`).
+  1. Left nav → **Evidence explorer** (shows `198` cited field records on the public demo; a local copy with the licensed CRISIL file shows `203`).
   2. Briefly sweep the **8 AU domain pills**: `Issuer Profile`, `Issue Terms`, `Financials`, `Valuation`, `Market & Subscription`, `Risk Factors`, `Objects of Issue`, `Anchor Book`.
   3. Type `restated_profit` in the filter box → click the **`restated_profit · Q1FY2027`** row (`-177.37 INR_mn`, `TONBO-RHP`).
   4. On the right **ProofGraph page inspector**, highlight `PDF page: 263`, `Printed page: 258`, and the red bounding-box crop in **Cropped Box View** (optionally click **Full Page View** or click the image for full-screen zoom, then press `Esc`).
