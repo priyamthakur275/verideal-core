@@ -1,13 +1,13 @@
 {
-  "timestamp_utc": "2026-12-14T08:21:18.583857+00:00",
+  "timestamp_utc": "2026-12-14T09:15:49.096779+00:00",
   "issuer": "Tonbo Imaging India Limited",
   "cold_run": {
     "cold_parse": true,
-    "ingest_and_compute_s": 49.08,
-    "review_s": 0.01,
-    "narrate_s": 0.01,
-    "outputs_s": 0.82,
-    "total_s": 49.92,
+    "ingest_and_compute_s": 56.68,
+    "review_s": 0.02,
+    "narrate_s": 0.02,
+    "outputs_s": 0.84,
+    "total_s": 57.56,
     "outputs": {
       "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
       "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
@@ -18,11 +18,11 @@
   },
   "warm_run": {
     "cold_parse": false,
-    "ingest_and_compute_s": 1.2,
-    "review_s": 0.01,
-    "narrate_s": 0.01,
-    "outputs_s": 0.67,
-    "total_s": 1.9,
+    "ingest_and_compute_s": 1.88,
+    "review_s": 0.02,
+    "narrate_s": 0.02,
+    "outputs_s": 0.74,
+    "total_s": 2.66,
     "outputs": {
       "ipo_working": "FolioProof_IPO_Working_v1.xlsx",
       "ic_note": "FolioProof_IC_Note_Draft_v1.docx",
@@ -52,11 +52,11 @@
         "minutes": 45.0
       }
     ],
-    "automated_cold_seconds": 49.92,
-    "automated_warm_seconds": 1.9,
-    "time_saved_cold_pct": 99.54,
+    "automated_cold_seconds": 57.56,
+    "automated_warm_seconds": 2.66,
+    "time_saved_cold_pct": 99.47,
     "time_saved_warm_pct": 99.98,
-    "conservative_60m_baseline_time_saved_pct": 98.61,
+    "conservative_60m_baseline_time_saved_pct": 98.4,
     "target_pct": 60.0,
     "status": "MET"
   },

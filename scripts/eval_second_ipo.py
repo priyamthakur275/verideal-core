@@ -101,6 +101,7 @@ def to_markdown(r: dict) -> str:
         f"| Cited page agrees with gold page | {e['page_agreement_pct']}% |",
         f"| Workbook formulas recalculated in LibreOffice | {n.get('workbook_formulas')} formulas, {n.get('workbook_formula_errors')} errors |",
         f"| Python Decimal vs Excel reconciliation | {n.get('matched')}/{n.get('formulas_reconciled')} ({n.get('numerical_accuracy_pct')}%) |",
+        f"| Ratios computed (rest correctly UNAVAILABLE, e.g. no offer price in an RHP) | {r.get('metrics_computed')}/{r.get('metrics_total')} |",
         f"| Cited records extracted | {r['records_total']} |",
         f"| Runtime (ingest, extract, compute, outputs) | {r['runtime_s']['total']} s |",
         f"| Policy check statuses | {', '.join(f'{k} {v}' for k, v in sorted(r['policy_check_statuses'].items()))} |",

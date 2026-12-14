@@ -36,12 +36,12 @@ def test_recorded_blind_result_has_no_wrong_values():
 
 
 @pytest.mark.skipif(not RHP.exists(), reason="Encube Ethicals RHP not present")
-def test_blind_ipo_never_accepts_a_wrong_value(tmp_path):
+def test_encube_now_a_development_set_never_accepts_a_wrong_value(tmp_path):
     from eval_second_ipo import run
 
     r = run(str(GOLD), str(RHP), None, str(tmp_path))
     results = [g["result"] for g in r["gold_rows"]]
-    assert r["extraction"]["matched"] >= 2                      # floor = the recorded blind score
+    assert r["extraction"]["matched"] >= 20                     # after the multi-column parser (blind score was 2/20)
     assert not [x for x in results if x in ("WRONG_VALUE", "WRONG_UNIT", "UNVERIFIED_QUOTE")]
     assert r["conclusion_blocked"] is True
     if find_soffice():
