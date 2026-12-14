@@ -3,8 +3,8 @@
     {
       "ipo": "Tonbo Imaging (reference)",
       "pages": "554 + 3 docs",
-      "cold_s": 57.56,
-      "cached_s": 2.66
+      "cold_s": 48.03,
+      "cached_s": 3.4
     },
     {
       "ipo": "TMC Transformers (development)",
@@ -19,9 +19,15 @@
       "cached_s": null
     },
     {
-      "ipo": "Crystal Crop Protection (true blind)",
+      "ipo": "Crystal Crop Protection (development; blind was 9/20)",
       "pages": "729",
       "cold_s": 115.15,
+      "cached_s": null
+    },
+    {
+      "ipo": "Travelstack Tech (true blind 5th IPO)",
+      "pages": "492",
+      "cold_s": 40.4,
       "cached_s": null
     }
   ],

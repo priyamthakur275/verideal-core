@@ -7,7 +7,7 @@ Team **AuditCraft**: Priyam Thakur (`priyamthakur275@gmail.com`) and Sarim Ali (
 > **Live Demo URL:** https://folioproof-7ums.onrender.com *(deployed on Render Free Tier — allow ~30–60s cold wake-up if idle)*  
 > **Key Guides:** [AWS Deployment & Cost Blueprint](docs/AWS_DEPLOYMENT.md) · [Phase 4 Demo & Presentation Script](docs/PHASE4_DEMO_SCRIPT.md) · [Rubric Scorecard](bench/rubric_scorecard.md) · [Install & Demo Runbook](DEMO_RUNBOOK.md)
 
-The Python package `verideal/`, `VERIDEAL_*` environment variables, and repository directory `verideal-core` retain their original internal names for backwards compatibility — all imports, CLI entrypoints, and all **116 tests** run cleanly out of the box.
+The Python package `verideal/`, `VERIDEAL_*` environment variables, and repository directory `verideal-core` retain their original internal names for backwards compatibility — all imports, CLI entrypoints, and all **134 tests** run cleanly out of the box.
 
 ---
 
@@ -30,22 +30,24 @@ System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` langu
 ---
 
 
-## Generalisation: four real IPOs
+## Generalisation: five real IPOs
 
 | IPO | Role | Gold fields | Wrong values accepted | Excel formula errors |
 |---|---|---|---|---|
 | Tonbo Imaging (defence, OFS) | reference | 60/60 | 0 | 0 |
 | TMC Transformers (power equipment, fresh issue) | development | 20/20 (first run 2/20) | 0 | 0 |
 | Encube Ethicals (pharma, OFS) | development (blind score before the parser: 2/20) | 20/20 | 0 | 0 |
-| Crystal Crop Protection (agrochemicals, fresh issue + OFS) | **true blind** | **9/20** | **0** | **0** |
+| Crystal Crop Protection (agrochemicals, fresh issue + OFS) | development (blind score before generic fixes: 9/20) | 20/20 | 0 | 0 |
+| Travelstack Tech (travel tech, fresh issue + OFS) | **true blind 5th IPO** | **19/20 (95%)** | **0** | **0** |
 
-- Blind protocol for Crystal Crop: gold set (`bench/gold_set_crystal_blind_v1.json`) frozen with SHA-256 and timestamp before the first run; code frozen at commit `c0dfa28` (fingerprint recorded) and unchanged afterwards. Result and diagnosis of every miss: `bench/blind_ipo4_validation.md`.
-- Every record extracted from the blind RHP (25, not only the 20 gold fields) was audited against its page: none was wrong. Misses surface as missing fields for the analyst.
-- The issuer-agnostic layer (`verideal/icdr_extractor.py`) reads the ICDR-mandated sections structurally (3-5 column tables, interim columns, whole or decimal amounts) and rejects any row whose cell count does not match its header. A test forbids issuer names in it.
+- Blind progression across unseen IPOs: **2/20** (Encube) → **9/20** (Crystal Crop, `bench/blind_ipo4_validation.md`) → **19/20** (Travelstack Tech, `bench/blind_ipo5_validation.md`), with **0 wrong values** accepted across every extracted record on all 5 real IPOs and **0 Excel formula errors**.
+- Blind protocol for Travelstack Tech: gold set (`bench/gold_set_blind5_v1.json`) frozen with SHA-256 (`bd5ff0fa...`) and timestamp (`2026-12-14T10:09:02+00:00`) before the first run; code frozen at commit `0d2eaae` (`verideal/` MD5 `f68c03f07195f235985d0ffeafd473c5` identical before and after). Result and diagnosis of the single miss (`NA*` nil token in RoNW): `bench/blind_ipo5_validation.md`.
+- Every record extracted from the blind RHP (65 on Travelstack Tech; 25 blind / 48 dev on Crystal Crop) was audited against its page: none was wrong. Misses surface as missing fields for the analyst.
+- The issuer-agnostic layer (`verideal/icdr_extractor.py`) reads the ICDR-mandated sections structurally (3-5 column tables, interim columns, footnote markers, split cash-flow/P&L statements, whole or decimal amounts) and rejects any row whose cell count does not match its header. A test forbids issuer names in it.
 - Most ratios need the offer price, which an RHP does not carry, so they are correctly UNAVAILABLE before pricing.
 
 ```bash
-python scripts/eval_second_ipo.py --gold bench/gold_set_crystal_blind_v1.json --rhp data/blind_ipo4/Crystal_Crop_Protection_RHP_2026-11.pdf
+python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp ~/Desktop/Blind_IPO5_RHP.pdf
 python scripts/time_saved_sensitivity.py   # measured runtimes + HITL time-saved sensitivity (bench/rubric_scorecard.md)
 ```
 
@@ -115,14 +117,14 @@ Evaluated against the 60-field verified gold set `AU-TONBO-60-v1` built from Ton
 | 3 | Source Traceability | 15% | 100.0% (170/170 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.47% saved (57.56s cold, 2.66s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.56% saved (48.03s cold, 3.4s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
 - **8-Domain Extraction Coverage:** **60/60 (100.0%)** across all 8 AU domains (`anchor` 5/5, `financial` 15/15, `issue` 6/6, `issuer` 10/10, `market` 6/6, `objects` 5/5, `risk` 7/7, `valuation` 6/6).
 - **Productivity Note (Raw Draft vs. Realistic Human-in-the-Loop):**
-  - **Raw automated draft generation:** **99.47% time saved** (`57.56 s` cold parse + deliverable build / `2.66 s` cached warm run vs. `180 min` manual analyst baseline).
-  - **Realistic Human-in-the-Loop (HITL) end-to-end workflow:** **~83–89% total time saved** (`~1 min` automated ingestion & draft + `~20–30 min` Maker/Checker ProofGraph spot-check, exception resolution, commentary & sign-off = `~21–31 min` total vs. `180 min` manual baseline).
+  - **Raw automated draft generation:** **99.56% time saved** (`48.03 s` cold parse + deliverable build / `3.4 s` cached warm run vs. `180 min` manual analyst baseline).
+  - **Realistic Human-in-the-Loop (HITL) end-to-end workflow:** **~82–91% total time saved** across 180–240 min baselines (and **64.5–90.9%** across 90–240 min baselines using the slowest 115.15 s 729-page cold run + 20–30 min human Maker/Checker review; see `bench/rubric_scorecard.md`).
 
 ### Per-IPO LLM Token & Cost Efficiency
 
@@ -159,7 +161,7 @@ Alternatively, point `VERIDEAL_AU_DIR`, `VERIDEAL_POLICY_FILE`, and `VERIDEAL_EX
 ## Common Commands
 
 ```bash
-python -m pytest -q                       # Full test suite (128 tests, works offline)
+python -m pytest -q                       # Full test suite (134 tests, works offline)
 python scripts/eval_gold_set.py           # Recompute 100-point rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # Recompute cold/warm runtime & per-IPO LLM cost table
 python scripts/verify_setup.py --quick    # Verify Python, Tesseract eng+hin, and LibreOffice readiness

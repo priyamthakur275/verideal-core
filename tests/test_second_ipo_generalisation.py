@@ -39,7 +39,7 @@ def test_header_periods_cover_common_rhp_layouts(header, expected):
 def test_icdr_layer_has_no_issuer_specific_terms():
     src = (ROOT / "verideal" / "icdr_extractor.py").read_text(encoding="utf-8").lower()
     for term in ("tonbo", "tmc", "encube", "crystal", "crop", "ethicals", "transformer",
-                 "thermal", "defence", "pharma", "agro", "inc42"):
+                 "thermal", "defence", "pharma", "agro", "travelstack", "casa2", "inc42"):
         assert not re.search(rf"\b{term}\b", src), term
 
 

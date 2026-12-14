@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-14T09:15:49.096779+00:00",
+  "timestamp_utc": "2026-12-14T10:13:07.172418+00:00",
   "gold_set_id": "AU-TONBO-60-v1",
   "gold_status": "VERIFIED against real Tonbo filings (RHP 10-Oct-2026, Abridged Prospectus, 14-Oct Anchor Letter, approved time-stamped market snapshots, CRISIL rating action header). AU internal sample note absent in data/au_internal/; AU policy clauses and CME book remain explicitly labelled pending AU's extract.",
   "au_internal_note_status": "ABSENT (data/au_internal/ not present; built strictly from Tonbo real filings; AU policy/CME inputs labelled pending AU extract)",
@@ -28,7 +28,7 @@
     "numerical_accuracy_pct": 100.0,
     "source_traceability_pct": 100.0,
     "ic_note_completeness_pct": 100.0,
-    "end_to_end_runtime_s": 57.56
+    "end_to_end_runtime_s": 48.03
   },
   "rubric_7_criteria": {
     "extraction_accuracy": {
@@ -80,8 +80,8 @@
       "label": "Productivity (Time Saved)",
       "weight_pct": 10.0,
       "target_display": ">= 60% time saved",
-      "measured_pct": 99.47,
-      "measured_display": "99.47% saved (57.56s cold, 2.66s cached vs 180m manual)",
+      "measured_pct": 99.56,
+      "measured_display": "99.56% saved (48.03s cold, 3.4s cached vs 180m manual)",
       "status": "MET",
       "points": 10.0
     },
@@ -116,11 +116,11 @@
     "end_to_end_runtime_s": "10% (productivity baseline)"
   },
   "runtime": {
-    "cold_total_s": 57.56,
-    "warm_total_s": 2.66,
-    "ingest_and_compute_s": 56.68,
-    "outputs_s": 0.84,
-    "total_s": 57.56,
+    "cold_total_s": 48.03,
+    "warm_total_s": 3.4,
+    "ingest_and_compute_s": 46.63,
+    "outputs_s": 1.38,
+    "total_s": 48.03,
     "note": "Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv)."
   },
   "extraction": {
@@ -1695,11 +1695,11 @@
         "minutes": 45.0
       }
     ],
-    "automated_cold_seconds": 57.56,
-    "automated_warm_seconds": 2.66,
-    "time_saved_cold_pct": 99.47,
-    "time_saved_warm_pct": 99.98,
-    "conservative_60m_baseline_time_saved_pct": 98.4,
+    "automated_cold_seconds": 48.03,
+    "automated_warm_seconds": 3.4,
+    "time_saved_cold_pct": 99.56,
+    "time_saved_warm_pct": 99.97,
+    "conservative_60m_baseline_time_saved_pct": 98.67,
     "target_pct": 60.0,
     "status": "MET"
   },

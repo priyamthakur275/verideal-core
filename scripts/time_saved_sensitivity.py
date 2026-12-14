@@ -34,7 +34,8 @@ def measured_runs() -> list[dict]:
                  "cached_s": rt.get("warm_total_s")})
     for fname, label in (("second_ipo_validation.json", "TMC Transformers (development)"),
                          ("encube_dev_validation.json", "Encube Ethicals (development, after parser)"),
-                         ("blind_ipo4_validation.json", "Crystal Crop Protection (true blind)")):
+                         ("blind_ipo4_validation.json", "Crystal Crop Protection (development; blind was 9/20)"),
+                         ("blind_ipo5_validation.json", "Travelstack Tech (true blind 5th IPO)")):
         p = BENCH / fname
         if p.exists():
             r = json.loads(p.read_text(encoding="utf-8"))
@@ -75,9 +76,10 @@ def main() -> int:
     md += ["", f"Worst case in this grid: {worst_case}% against AU's >= {TARGET_PCT:.0f}% target. "
            "The target holds while human review stays under "
            + ", ".join(f"{v} min ({b}-min baseline)" for b, v in breakeven.items()) + ".", "",
-           "Caveat: the grid assumes the draft is largely complete, as on the development IPOs. On the true blind IPO, "
-           "11 of 20 gold fields were flagged missing and would be keyed in by the analyst, so review takes longer and the "
-           "saving is lower for layouts the rules do not yet cover." if (BENCH / "blind_ipo4_validation.json").exists() else "", END]
+           "Caveat: the grid assumes the draft is largely complete, as on the development IPOs and on the 5th blind IPO "
+           "(19/20 matched, 1 field flagged missing for analyst entry). Earlier unseen layouts missed more fields "
+           "(Encube 2/20, Crystal Crop 9/20 before generic parser updates), so review takes longer when rules do not yet cover a layout."
+           if (BENCH / "blind_ipo5_validation.json").exists() else "", END]
     block = "\n".join(md) + "\n"
     p = BENCH / "rubric_scorecard.md"
     s = p.read_text(encoding="utf-8")
