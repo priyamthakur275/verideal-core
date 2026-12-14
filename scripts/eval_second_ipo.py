@@ -37,7 +37,7 @@ def run(gold_path: str, rhp: str, ap: str | None, out_dir: str) -> dict:
     rid = gold["documents"]["rhp"]["document_id"]
     ingest[rid] = s.ingest_pdf(rhp, rid, "Red Herring Prospectus", SourceTier.RHP,
                                gold["documents"]["rhp"]["version_or_date"], recompute=False)
-    if ap:
+    if ap and "ap" in gold["documents"]:
         aid = gold["documents"]["ap"]["document_id"]
         ingest[aid] = s.ingest_pdf(ap, aid, "Abridged Prospectus (with RHP)", SourceTier.OFFICIAL_FILING,
                                    gold["documents"]["ap"]["version_or_date"], recompute=False)
@@ -65,6 +65,8 @@ def run(gold_path: str, rhp: str, ap: str | None, out_dir: str) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "gold_set_id": gold["gold_set_id"],
         "issuer": gold["issuer"],
+        "role": gold.get("role", ""),
+        "sector_line": gold.get("sector_line", ""),
         "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
         "documents": {k: {"pages": v["pages"], "accepted_records": v["accepted"],
                           "rejected_by_citation_check": len(v["rejected"]), "ocr_pages": v["ocr_pages"]}
@@ -76,6 +78,8 @@ def run(gold_path: str, rhp: str, ap: str | None, out_dir: str) -> dict:
         "gold_rows": ext["fields"],
         "numerical": num,
         "records_total": len(recs),
+        "metrics_computed": sum(1 for m in s.metrics if m.result is not None),
+        "metrics_total": len(s.metrics),
         "records_by_domain": dict(sorted(per_domain_records.items())),
         "policy_check_statuses": statuses,
         "conclusion_blocked": blocked,
@@ -125,13 +129,14 @@ def main(argv=None) -> int:
     ap.add_argument("--rhp", required=True)
     ap.add_argument("--ap", default=None)
     ap.add_argument("--out", default=str(ROOT / "out" / "second_ipo"))
-    ap.add_argument("--write-bench", action="store_true", help="write bench/second_ipo_validation.{json,md}")
+    ap.add_argument("--write-bench", action="store_true", help="write bench/<bench-name>.{json,md}")
+    ap.add_argument("--bench-name", default="second_ipo_validation")
     a = ap.parse_args(argv)
     r = run(a.gold, a.rhp, a.ap, a.out)
     print(to_markdown(r))
     if a.write_bench:
-        (ROOT / "bench" / "second_ipo_validation.json").write_text(json.dumps(r, indent=2, default=str), encoding="utf-8")
-        (ROOT / "bench" / "second_ipo_validation.md").write_text(to_markdown(r), encoding="utf-8")
+        (ROOT / "bench" / f"{a.bench_name}.json").write_text(json.dumps(r, indent=2, default=str), encoding="utf-8")
+        (ROOT / "bench" / f"{a.bench_name}.md").write_text(to_markdown(r), encoding="utf-8")
     return 0
 
 

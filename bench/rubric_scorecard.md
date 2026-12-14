@@ -51,3 +51,30 @@ FX assumption: 1 USD = INR 85.00. Narration prompt chars = 46,577 across 8 secti
 | offline_stub | deterministic-template | Air-gapped template (0 LLM tokens) | 0 | 0 | 0 | $0.00000 | ₹0.0000 |
 
 Runtime: ingest + compute 49.08 s, outputs 0.82 s, total 49.92 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
+
+<!-- time-saved-sensitivity:start -->
+## Time saved: measured runtime and human-in-the-loop sensitivity
+
+Measured (wall clock, cold = no parse cache):
+
+| IPO | Pages | Cold run | Cached run |
+|---|---|---|---|
+| Tonbo Imaging (reference) | 554 + 3 docs | 49.92 s | 1.9 s |
+| TMC Transformers (development) | 519 + 14 | 53.25 s | - |
+| Encube Ethicals (blind) | 570 | 83.52 s | - |
+
+Sensitivity (assumptions, not measurements; slowest measured cold run of 83.52 s used):
+
+| Manual baseline | Human review | FolioProof total | Time saved |
+|---|---|---|---|
+| 90 min | 20 min | 21.4 min | 76.2% |
+| 90 min | 30 min | 31.4 min | 65.1% |
+| 180 min | 20 min | 21.4 min | 88.1% |
+| 180 min | 30 min | 31.4 min | 82.6% |
+| 240 min | 20 min | 21.4 min | 91.1% |
+| 240 min | 30 min | 31.4 min | 86.9% |
+
+Worst case in this grid: 65.1% against AU's >= 60% target. The target holds while human review stays under 34.6 min (90-min baseline), 70.6 min (180-min baseline), 94.6 min (240-min baseline).
+
+Caveat: the grid assumes extraction coverage like Tonbo and TMC. On the blind Encube RHP, 18 of 20 gold fields were flagged missing and would be keyed in by the analyst, so review takes longer and the saving is lower for layouts the rules do not yet cover.
+<!-- time-saved-sensitivity:end -->

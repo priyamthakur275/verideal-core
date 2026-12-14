@@ -528,5 +528,8 @@
     "FolioProof_IC_Note_Draft_v1.docx",
     "FolioProof_IC_Note_Draft_v1.pdf",
     "FolioProof_IPO_Working_v1.xlsx"
-  ]
+  ],
+  "metrics_computed": 5,
+  "metrics_total": 22,
+  "metrics_computed_note": "Counted from the recalculated workbook of the recorded run; most ratios need the offer price, which an RHP does not yet carry."
 }

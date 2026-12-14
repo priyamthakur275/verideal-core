@@ -1,0 +1,429 @@
+{
+  "generated_at": "2026-12-14T08:49:40+00:00",
+  "gold_set_id": "AU-ENCUBE-BLIND-20-v1",
+  "issuer": "Encube Ethicals Limited",
+  "role": "blind held-out test",
+  "sector_line": "Pharmaceuticals \u00b7 offer for sale only",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "ENCUBE-RHP": {
+      "pages": 570,
+      "accepted_records": 2,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": [
+        4,
+        316
+      ]
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 82.34,
+    "outputs": 1.17,
+    "total": 83.52
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 2,
+    "extraction_accuracy_pct": 10.0,
+    "unit_match_pct": 10.0,
+    "verbatim_quote_pct": 10.0,
+    "page_agreement_pct": 10.0,
+    "by_domain": {
+      "financial": {
+        "matched": 0,
+        "scored": 11,
+        "accuracy_pct": 0.0
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 1,
+        "scored": 4,
+        "accuracy_pct": 25.0
+      },
+      "objects": {
+        "matched": 0,
+        "scored": 1,
+        "accuracy_pct": 0.0
+      },
+      "risk": {
+        "matched": 0,
+        "scored": 2,
+        "accuracy_pct": 0.0
+      },
+      "valuation": {
+        "matched": 0,
+        "scored": 1,
+        "accuracy_pct": 0.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "Encube Ethicals Limited",
+      "unit": "text",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U24230MH1995PLC092485",
+      "unit": "cin",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "September 7, 1995",
+      "unit": "date",
+      "got": [
+        "September 7, 1995"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "MEHUL MADHUSUDAN SHAH",
+      "unit": "text",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "1",
+      "unit": "INR",
+      "got": [
+        "1"
+      ],
+      "got_units": [
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "0",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "10859",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "13448",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "18487",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "10645",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1561",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2496",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "4367",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2803",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "total_income",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "19118",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "6633",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "eps_diluted",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "14.36",
+      "unit": "INR",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "25.21",
+      "unit": "%",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "top10_customer_revenue_pct",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "59.74",
+      "unit": "%",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "ENCUBE-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "3031",
+      "unit": "INR_mn",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 22,
+    "matched": 22,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 60,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 2,
+  "records_by_domain": {
+    "issue": 1,
+    "issuer": 1
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 6,
+    "FAIL": 1,
+    "CONDITIONAL": 3
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ],
+  "blind_protocol": {
+    "gold_set_frozen_at_utc": "2026-12-14T08:48:11+00:00",
+    "code_changes_after_gold_set": "none (verideal/ fingerprint identical before and after the run)"
+  },
+  "result_counts": {
+    "MISSED": 18,
+    "MATCH": 2
+  },
+  "wrong_values_accepted": 0,
+  "short_name": "Encube Ethicals",
+  "diagnosis": [
+    "Financial tables (11 misses): five-column layout (current half-year, prior-year half-year, three fiscal years) and whole-number amounts without decimals; the period header 'six month period ended ... For the Financial Year ended' is not recognised, and the number pattern requires decimals.",
+    "CIN: printed in mixed case ('Corporate Identity Number:'); the rule expects capitals.",
+    "Promoter: phrased 'THE PROMOTER OF OUR COMPANY IS ...' instead of 'OUR PROMOTER(S): ...'.",
+    "Issuer name: new name in single quotes after 'changed to' without 'was'.",
+    "Fresh issue 0 (OFS only): the 'will not receive any proceeds' sentence sits in Risk Factors, outside the Objects section the rule reads.",
+    "RoNW: values carry a % sign inside the cell (25.21%).",
+    "Top-10 customers: percentages come before the period list in the sentence.",
+    "Operating cash flow: label 'Net cash flows generated from /(used in) operating activities (A)' with whole numbers."
+  ],
+  "diagnosis_line": "Blind test on Encube (written before the run, no rule changes after): 2/20. All 18 misses were flagged as missing, none filled with a wrong value; main cause: five-column tables with whole-number amounts.",
+  "metrics_computed": 0,
+  "metrics_total": 22,
+  "metrics_computed_note": "Counted from the recalculated workbook of the recorded run; most ratios need the offer price, which an RHP does not yet carry."
+}

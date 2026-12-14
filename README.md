@@ -30,11 +30,22 @@ System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` langu
 ---
 
 
-## Second real IPO: generalisation check
+## Generalisation: three real IPOs
 
-`python scripts/eval_second_ipo.py --rhp data/second_ipo/TMC_Transformers_RHP_2026-11-27.pdf --ap data/second_ipo/TMC_Transformers_Abridged_Prospectus_2026-11.pdf --write-bench`
+| IPO | Role | Gold fields | Wrong values accepted | Ratios computed · Excel agrees | Formula errors |
+|---|---|---|---|---|---|
+| Tonbo Imaging (defence, OFS) | reference | 60/60 | 0 | 22 · 29/29 | 0 |
+| TMC Transformers (power equipment, fresh issue) | development set | 20/20 | 0 | 5 · 22/22 | 0 |
+| Encube Ethicals (pharma, OFS) | blind held-out | 2/20 | 0 | 0 · inputs missing | 0 |
 
-Runs the same pipeline from an empty session (no Tonbo facts) on TMC Transformers (India) Limited's RHP dated 27 Nov 2026 and scores it against a 20-field hand-verified gold set (`bench/gold_set_second_ipo_v1.json`). Result in `bench/second_ipo_validation.md`: 20/20 fields matched with verbatim quotes, 60 workbook formulas recalculated in LibreOffice with 0 errors, 22/22 Decimal-vs-Excel reconciliations. TMC was the development set for the issuer-agnostic ICDR extraction layer (`verideal/icdr_extractor.py`), so it shows the layer works on a second issuer; it is not a blind test.
+- TMC (`bench/second_ipo_validation.md`) was used to build the issuer-agnostic ICDR layer (`verideal/icdr_extractor.py`); its first run scored 2/20.
+- Encube (`bench/blind_ipo_validation.md`) is a true blind test: the gold set (`bench/gold_set_encube_blind_v1.json`) was frozen before the first run and no rule changed afterwards. It scored 2/20. Every miss surfaced as a missing field; no wrong value was accepted. The main cause is a five-column table layout with whole-number amounts, which the rules do not parse yet.
+- Most ratios need the offer price, which an RHP does not carry, so they are correctly UNAVAILABLE on TMC and Encube.
+
+```bash
+python scripts/eval_second_ipo.py --gold bench/gold_set_encube_blind_v1.json --rhp data/blind_ipo/Encube_Ethicals_RHP_2026-11.pdf
+python scripts/time_saved_sensitivity.py   # measured runtimes + HITL time-saved sensitivity (bench/rubric_scorecard.md)
+```
 
 ## Core Architecture
 
@@ -146,7 +157,7 @@ Alternatively, point `VERIDEAL_AU_DIR`, `VERIDEAL_POLICY_FILE`, and `VERIDEAL_EX
 ## Common Commands
 
 ```bash
-python -m pytest -q                       # Full test suite (123 tests, works offline)
+python -m pytest -q                       # Full test suite (126 tests, works offline)
 python scripts/eval_gold_set.py           # Recompute 100-point rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # Recompute cold/warm runtime & per-IPO LLM cost table
 python scripts/verify_setup.py --quick    # Verify Python, Tesseract eng+hin, and LibreOffice readiness

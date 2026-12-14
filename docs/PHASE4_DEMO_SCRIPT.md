@@ -28,10 +28,10 @@
 - **Click / View:** Land on **Overview** tab (`analyst_a`, `MAKER`).
 - **Point At:**
   1. Top dark **Live Readiness Strip**: `10 rules` (`0 pass · 6 cond · 1 fail · 3 manual`), `162 live Excel formulas · 100% Decimal-reconciled`, verbatim PDF quotes (`100%`), `SQLite WAL` persistence, `offline_stub`, and `VERIFIED` SHA-256 audit chain.
-  2. **Verified Rubric Scorecard (100/100)** card (`Benchmark: AU-TONBO-60-v1`): `7/7 criteria met`, `100%` extraction (`60/60`), `100%` numerical (`29/29` reconciled), `100%` traceability (`167/167` records, `70/70` IC facts), `99.54%` raw draft time saved (`49.92s` cold / `1.9s` warm vs `180m` manual), `123` tests passing, and `₹0.23/IPO` (`₹0.2266` Gemini 3.5 Flash-Lite standard; `₹0.00` offline).
+  2. **Verified Rubric Scorecard (100/100)** card (`Benchmark: AU-TONBO-60-v1`): `7/7 criteria met`, `100%` extraction (`60/60`), `100%` numerical (`29/29` reconciled), `100%` traceability (`167/167` records, `70/70` IC facts), `99.54%` raw draft time saved (`49.92s` cold / `1.9s` warm vs `180m` manual), `126` tests passing, and `₹0.23/IPO` (`₹0.2266` Gemini 3.5 Flash-Lite standard; `₹0.00` offline).
   3. **Ingested source hierarchy (Tiers 1–5)** table (12 documents including Tonbo RHP, Abridged Prospectus, Anchor Intimation, CRISIL header, and time-stamped snapshots).
 - **Talking Point:**
-  > *"This is FolioProof for AU Bank DCM. On Tonbo Imaging's real 554-page RHP, FolioProof scores 100/100 on our 60-field gold benchmark with 123 passing tests, runs completely offline right now, and costs just ₹0.23 per IPO with a live LLM—while saving ~83–89% of end-to-end analyst + checker time including human review."*
+  > *"This is FolioProof for AU Bank DCM. On Tonbo Imaging's real 554-page RHP, FolioProof scores 100/100 on our 60-field gold benchmark with 126 passing tests, runs completely offline, and costs ₹0.23 per IPO with a live LLM. On a blind third IPO it found 2 of 20 fields and guessed none: misses are flagged, never filled."*
 
 ---
 

@@ -8,6 +8,7 @@ Gold set `AU-TMC-20-v1`. Pipeline code changes for this issuer: none (verideal/ 
 | Cited page agrees with gold page | 65.0% |
 | Workbook formulas recalculated in LibreOffice | 60 formulas, 0 errors |
 | Python Decimal vs Excel reconciliation | 22/22 (100.0%) |
+| Ratios computed (rest correctly UNAVAILABLE) | 5/22 |
 | Cited records extracted | 90 |
 | Runtime (ingest, extract, compute, outputs) | 53.25 s |
 | Policy check statuses | CONDITIONAL 4, FAIL 1, MANUAL_REVIEW 5 |
