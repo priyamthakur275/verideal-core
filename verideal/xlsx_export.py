@@ -118,11 +118,13 @@ def build(res: dict, path: str) -> dict:
         refs = [ref(v["record_id"]) if isinstance(v, dict) else None for v in ins]
         spec = SPEC_BY_METRIC.get(m.metric)
         if m.metric == "peer_median_pe_FY2026" and refs and all(refs):
-            formula = f'=IFERROR(MEDIAN({",".join(refs)}),"UNAVAILABLE")'
+            formula = f'=IF($H{i}="UNAVAILABLE","UNAVAILABLE",IFERROR(MEDIAN({",".join(refs)}),"UNAVAILABLE"))'
         elif spec and refs and all(refs):
             expr = spec.excel.format(*refs)
             guard = ",".join(f"ISNUMBER({x})" for x in refs)
-            formula = f'=IFERROR(IF(AND({guard}),{expr},"UNAVAILABLE"),"UNAVAILABLE")'
+            # where the Decimal engine refused to compute (column H, e.g. inputs on different bases or units), the live
+            # formula is gated too; the arithmetic itself stays independent of the engine
+            formula = f'=IF($H{i}="UNAVAILABLE","UNAVAILABLE",IFERROR(IF(AND({guard}),{expr},"UNAVAILABLE"),"UNAVAILABLE"))'
         else:
             formula = '="UNAVAILABLE"'
         row = [m.metric, formula, m.unit, m.period, m.formula, ", ".join(rids), m.exception_status.value,

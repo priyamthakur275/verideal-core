@@ -29,6 +29,13 @@ System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` langu
 
 ---
 
+
+## Second real IPO: generalisation check
+
+`python scripts/eval_second_ipo.py --rhp data/second_ipo/TMC_Transformers_RHP_2026-11-27.pdf --ap data/second_ipo/TMC_Transformers_Abridged_Prospectus_2026-11.pdf --write-bench`
+
+Runs the same pipeline from an empty session (no Tonbo facts) on TMC Transformers (India) Limited's RHP dated 27 Nov 2026 and scores it against a 20-field hand-verified gold set (`bench/gold_set_second_ipo_v1.json`). Result in `bench/second_ipo_validation.md`: 20/20 fields matched with verbatim quotes, 60 workbook formulas recalculated in LibreOffice with 0 errors, 22/22 Decimal-vs-Excel reconciliations. TMC was the development set for the issuer-agnostic ICDR extraction layer (`verideal/icdr_extractor.py`), so it shows the layer works on a second issuer; it is not a blind test.
+
 ## Core Architecture
 
 ```text
@@ -92,16 +99,16 @@ Evaluated against the 60-field verified gold set `AU-TONBO-60-v1` built from Ton
 |---|---|---|---|---|---|---|
 | 1 | Extraction Accuracy | 20% | 100.0% (60/60) | >= 95% | 20.00 / 20 | MET |
 | 2 | Numerical Accuracy | 20% | 100.0% (29/29) | 100% (0 errors) | 20.00 / 20 | MET |
-| 3 | Source Traceability | 15% | 100.0% (163/163 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
+| 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.55% saved (48.28s cold, 2.14s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.54% saved (49.92s cold, 1.9s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
 - **8-Domain Extraction Coverage:** **60/60 (100.0%)** across all 8 AU domains (`anchor` 5/5, `financial` 15/15, `issue` 6/6, `issuer` 10/10, `market` 6/6, `objects` 5/5, `risk` 7/7, `valuation` 6/6).
 - **Productivity Note (Raw Draft vs. Realistic Human-in-the-Loop):**
-  - **Raw automated draft generation:** **99.55% time saved** (`48.28 s` cold parse + deliverable build / `2.14 s` cached warm run vs. `180 min` manual analyst baseline).
+  - **Raw automated draft generation:** **99.54% time saved** (`49.92 s` cold parse + deliverable build / `1.90 s` cached warm run vs. `180 min` manual analyst baseline).
   - **Realistic Human-in-the-Loop (HITL) end-to-end workflow:** **~83–89% total time saved** (`~1 min` automated ingestion & draft + `~20–30 min` Maker/Checker ProofGraph spot-check, exception resolution, commentary & sign-off = `~21–31 min` total vs. `180 min` manual baseline).
 
 ### Per-IPO LLM Token & Cost Efficiency
@@ -139,7 +146,7 @@ Alternatively, point `VERIDEAL_AU_DIR`, `VERIDEAL_POLICY_FILE`, and `VERIDEAL_EX
 ## Common Commands
 
 ```bash
-python -m pytest -q                       # Full test suite (116 tests, works offline)
+python -m pytest -q                       # Full test suite (123 tests, works offline)
 python scripts/eval_gold_set.py           # Recompute 100-point rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # Recompute cold/warm runtime & per-IPO LLM cost table
 python scripts/verify_setup.py --quick    # Verify Python, Tesseract eng+hin, and LibreOffice readiness

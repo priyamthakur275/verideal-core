@@ -10,15 +10,15 @@ Run: cold parse = True, scripted reviewer decisions = True, narrative provider =
 |---|---|---|---|---|---|---|
 | 1 | Extraction Accuracy | 20% | 100.0% (60/60) | >= 95% | 20.00 / 20 | MET |
 | 2 | Numerical Accuracy | 20% | 100.0% (29/29) | 100% (0 errors) | 20.00 / 20 | MET |
-| 3 | Source Traceability | 15% | 100.0% (163/163 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
+| 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.55% saved (48.28s cold, 2.14s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.54% saved (49.92s cold, 1.9s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
 Extraction: 60/60 gold fields matched (unit match 100.0%, verbatim quote 100.0%, cited page agrees 100.0%).
-Traceability: 34/34 metric/anchor facts; 163/163 real-filing/snapshot records; 70/70 IC Note facts cited.
+Traceability: 34/34 metric/anchor facts; 167/167 real-filing/snapshot records; 70/70 IC Note facts cited.
 Numerical: 29/29 formulas reconciled (MEASURED, 0 formula errors).
 Completeness: 9/9 IC Note sections filled; 9/9 workbook sheets populated.
 
@@ -50,4 +50,4 @@ FX assumption: 1 USD = INR 85.00. Narration prompt chars = 46,577 across 8 secti
 | ollama (local on-prem) | llama3.1 (on-prem) | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00000 | ₹0.0000 |
 | offline_stub | deterministic-template | Air-gapped template (0 LLM tokens) | 0 | 0 | 0 | $0.00000 | ₹0.0000 |
 
-Runtime: ingest + compute 46.28 s, outputs 1.97 s, total 48.28 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
+Runtime: ingest + compute 49.08 s, outputs 0.82 s, total 49.92 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).

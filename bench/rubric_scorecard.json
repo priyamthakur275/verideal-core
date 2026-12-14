@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-13T10:50:10.841732+00:00",
+  "timestamp_utc": "2026-12-14T08:21:18.583857+00:00",
   "gold_set_id": "AU-TONBO-60-v1",
   "gold_status": "VERIFIED against real Tonbo filings (RHP 10-Oct-2026, Abridged Prospectus, 14-Oct Anchor Letter, approved time-stamped market snapshots, CRISIL rating action header). AU internal sample note absent in data/au_internal/; AU policy clauses and CME book remain explicitly labelled pending AU's extract.",
   "au_internal_note_status": "ABSENT (data/au_internal/ not present; built strictly from Tonbo real filings; AU policy/CME inputs labelled pending AU extract)",
@@ -28,7 +28,7 @@
     "numerical_accuracy_pct": 100.0,
     "source_traceability_pct": 100.0,
     "ic_note_completeness_pct": 100.0,
-    "end_to_end_runtime_s": 48.28
+    "end_to_end_runtime_s": 49.92
   },
   "rubric_7_criteria": {
     "extraction_accuracy": {
@@ -54,7 +54,7 @@
       "weight_pct": 15.0,
       "target_display": "100%",
       "measured_pct": 100.0,
-      "measured_display": "100.0% (163/163 records, 70/70 IC facts)",
+      "measured_display": "100.0% (167/167 records, 70/70 IC facts)",
       "status": "MET",
       "points": 15.0
     },
@@ -80,8 +80,8 @@
       "label": "Productivity (Time Saved)",
       "weight_pct": 10.0,
       "target_display": ">= 60% time saved",
-      "measured_pct": 99.55,
-      "measured_display": "99.55% saved (48.28s cold, 2.14s cached vs 180m manual)",
+      "measured_pct": 99.54,
+      "measured_display": "99.54% saved (49.92s cold, 1.9s cached vs 180m manual)",
       "status": "MET",
       "points": 10.0
     },
@@ -116,11 +116,11 @@
     "end_to_end_runtime_s": "10% (productivity baseline)"
   },
   "runtime": {
-    "cold_total_s": 48.28,
-    "warm_total_s": 2.14,
-    "ingest_and_compute_s": 46.28,
-    "outputs_s": 1.97,
-    "total_s": 48.28,
+    "cold_total_s": 49.92,
+    "warm_total_s": 1.9,
+    "ingest_and_compute_s": 49.08,
+    "outputs_s": 0.82,
+    "total_s": 49.92,
     "note": "Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv)."
   },
   "extraction": {
@@ -425,15 +425,18 @@
         "expected": "2",
         "unit": "INR",
         "got": [
+          "2",
           "2"
         ],
         "got_units": [
+          "INR",
           "INR"
         ],
         "result": "MATCH",
         "cited_page_agrees": true,
         "pages_cited": [
-          "p.139 (printed 134)"
+          "p.139 (printed 134)",
+          "p.3 \u2014 COVER PAGE"
         ],
         "resolved_value_correct": true
       },
@@ -1480,13 +1483,13 @@
     "traceable": 34,
     "source_traceability_pct": 100.0,
     "material_facts_traceability_pct": 100.0,
-    "extracted_fields_checked": 163,
-    "extracted_fields_traceable": 163,
+    "extracted_fields_checked": 167,
+    "extracted_fields_traceable": 167,
     "extracted_fields_traceability_pct": 100.0,
     "ic_note_facts_checked": 70,
     "ic_note_facts_cited": 70,
     "ic_note_facts_traceability_pct": 100.0,
-    "printed_page_recorded_pct": 82.35,
+    "printed_page_recorded_pct": 79.41,
     "note": "Printed page is recorded where the document prints page labels; anchor letter, snapshots, and rating header do not.",
     "untraceable": []
   },
@@ -1692,11 +1695,11 @@
         "minutes": 45.0
       }
     ],
-    "automated_cold_seconds": 48.28,
-    "automated_warm_seconds": 2.14,
-    "time_saved_cold_pct": 99.55,
+    "automated_cold_seconds": 49.92,
+    "automated_warm_seconds": 1.9,
+    "time_saved_cold_pct": 99.54,
     "time_saved_warm_pct": 99.98,
-    "conservative_60m_baseline_time_saved_pct": 98.66,
+    "conservative_60m_baseline_time_saved_pct": 98.61,
     "target_pct": 60.0,
     "status": "MET"
   },

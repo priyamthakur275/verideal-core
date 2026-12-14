@@ -1,0 +1,532 @@
+{
+  "generated_at": "2026-12-14T08:22:20+00:00",
+  "gold_set_id": "AU-TMC-20-v1",
+  "issuer": "TMC Transformers (India) Limited",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "TMC-RHP": {
+      "pages": 519,
+      "accepted_records": 67,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": []
+    },
+    "TMC-AP": {
+      "pages": 14,
+      "accepted_records": 23,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": []
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 52.52,
+    "outputs": 0.73,
+    "total": 53.25
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 20,
+    "extraction_accuracy_pct": 100.0,
+    "unit_match_pct": 100.0,
+    "verbatim_quote_pct": 100.0,
+    "page_agreement_pct": 65.0,
+    "by_domain": {
+      "financial": {
+        "matched": 10,
+        "scored": 10,
+        "accuracy_pct": 100.0
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 4,
+        "scored": 4,
+        "accuracy_pct": 100.0
+      },
+      "objects": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "risk": {
+        "matched": 3,
+        "scored": 3,
+        "accuracy_pct": 100.0
+      },
+      "valuation": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "TMC Transformers (India) Limited",
+      "unit": "text",
+      "got": [
+        "TMC Transformers (India) Limited"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U29299GJ2009PLC107122",
+      "unit": "cin",
+      "got": [
+        "U29299GJ2009PLC107122"
+      ],
+      "got_units": [
+        "cin"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "February 18, 2009",
+      "unit": "date",
+      "got": [
+        "February 18, 2009"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "HRIDAY NARAYAN R SHUKLA",
+      "unit": "text",
+      "got": [
+        "HRIDAY NARAYAN R SHUKLA"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "10",
+      "unit": "INR",
+      "got": [
+        "10"
+      ],
+      "got_units": [
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "5500.00",
+      "unit": "INR_mn",
+      "got": [
+        "5500.00"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.132 (printed 127) \u2014 OBJECTS OF THE ISSUE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2475.25",
+      "unit": "INR_mn",
+      "got": [
+        "2475.25",
+        "2475.25",
+        "2475.25"
+      ],
+      "got_units": [
+        "INR_mn",
+        "UNKNOWN",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2716.85",
+      "unit": "INR_mn",
+      "got": [
+        "2716.85",
+        "2716.85",
+        "9.76"
+      ],
+      "got_units": [
+        "INR_mn",
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "4172.35",
+      "unit": "INR_mn",
+      "got": [
+        "4172.35",
+        "4172.35",
+        "53.57"
+      ],
+      "got_units": [
+        "INR_mn",
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1505.18",
+      "unit": "INR_mn",
+      "got": [
+        "1505.18"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "150.99",
+      "unit": "INR_mn",
+      "got": [
+        "150.99"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "466.45",
+      "unit": "INR_mn",
+      "got": [
+        "466.45"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "957.12",
+      "unit": "INR_mn",
+      "got": [
+        "957.12"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-63.59",
+      "unit": "INR_mn",
+      "got": [
+        "-63.59"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "1330.53",
+      "unit": "INR_mn",
+      "got": [
+        "1330.53"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "net_worth",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2053.31",
+      "unit": "INR_mn",
+      "got": [
+        "2053.31",
+        "390.13"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "62.28",
+      "unit": "%",
+      "got": [
+        "62.28"
+      ],
+      "got_units": [
+        "%"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.388 (printed 383)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "top10_customer_revenue_pct",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "74.65",
+      "unit": "%",
+      "got": [
+        "74.65"
+      ],
+      "got_units": [
+        "%"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.24 (printed 19) \u2014 RISK FACTORS \u2014 Customer concentration"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "-98.19",
+      "unit": "INR_mn",
+      "got": [
+        "-98.19"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.71 (printed 66)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "Q1FY2027",
+      "source": "TMC-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "-417.08",
+      "unit": "INR_mn",
+      "got": [
+        "-417.08"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.71 (printed 66)"
+      ],
+      "resolved_value_correct": true
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 22,
+    "matched": 22,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 60,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 90,
+  "records_by_domain": {
+    "financial": 61,
+    "issue": 1,
+    "issuer": 6,
+    "objects": 2,
+    "risk": 16,
+    "valuation": 4
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 5,
+    "CONDITIONAL": 4,
+    "FAIL": 1
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ]
+}

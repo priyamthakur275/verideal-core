@@ -474,6 +474,11 @@ class RuleExtractor:
             + ObjectsOfIssueExtractor().extract(doc)
             + RiskExtractor().extract(doc)
         )
+        # Issuer-agnostic ICDR layer fills only (field, period) pairs the rules above did not read from this document,
+        # so outputs on documents those rules already cover are unchanged.
+        from .icdr_extractor import ICDRStandardExtractor
+        covered = {(c.field_name, c.period) for c in out}
+        out += [c for c in ICDRStandardExtractor().extract(doc) if (c.field_name, c.period) not in covered]
         for pg in doc.pages:
             # tables
             mn = bool(_UNIT_MN.search(pg.text))
