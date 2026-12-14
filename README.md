@@ -45,6 +45,7 @@ System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` langu
 - Every record extracted from the blind RHP (65 on Travelstack Tech; 25 blind / 48 dev on Crystal Crop) was audited against its page: none was wrong. Misses surface as missing fields for the analyst.
 - The issuer-agnostic layer (`verideal/icdr_extractor.py`) reads the ICDR-mandated sections structurally (3-5 column tables, interim columns, footnote markers, split cash-flow/P&L statements, whole or decimal amounts) and rejects any row whose cell count does not match its header. A test forbids issuer names in it.
 - Most ratios need the offer price, which an RHP does not carry, so they are correctly UNAVAILABLE before pricing.
+- **Real SME IPO smoke test (`template="sme"`):** Verified on Apar Advertisers Limited's 338-page BSE SME RHP (`bench/sme_smoke_validation.md`) with frozen `0d2eaae` — 5/5 deliverables, 60 Excel formulas with **0 errors**, **0 wrong values** across 28 verbatim-verified records, `Market-making arrangement` IC section + `market_maker` CRITICAL flag, and SME eligibility honestly gated `PENDING` (`conclusion_blocked=True`).
 
 ```bash
 python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp ~/Desktop/Blind_IPO5_RHP.pdf

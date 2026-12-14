@@ -1,0 +1,415 @@
+{
+  "generated_at": "2026-12-14T10:45:46+00:00",
+  "issuer": "Apar Advertisers Limited",
+  "exchange": "BSE SME",
+  "source_url": "https://www.aparadvertisers.com/files/RHP-AAL-12122026.pdf",
+  "rhp_file": "SME_Smoke_RHP.pdf",
+  "rhp_sha256": "9692552834d64ab62b0d715f21cea21d065f77d35da1333e0ceb009704418b63",
+  "template_id": "SME",
+  "template_label": "SME IPO (NSE Emerge / BSE SME)",
+  "code_frozen_at_commit": "0d2eaae",
+  "verideal_py_md5_before": "f68c03f07195f235985d0ffeafd473c5",
+  "verideal_py_md5_after": "f68c03f07195f235985d0ffeafd473c5",
+  "documents": {
+    "SME-SMOKE-RHP": {
+      "pages": 338,
+      "accepted_records": 28,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": [
+        133,
+        176,
+        177,
+        178,
+        179,
+        180
+      ]
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 42.95,
+    "outputs": 2.12,
+    "total": 45.06
+  },
+  "records_total": 28,
+  "records_by_domain": {
+    "financial": 23,
+    "issue": 1,
+    "issuer": 4
+  },
+  "verbatim_quotes_verified": 28,
+  "unverified_quotes": 0,
+  "wrong_values_accepted": 0,
+  "metrics_computed": 2,
+  "metrics_total": 22,
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 22,
+    "matched": 22,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 60,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "deliverables": {
+    "ipo_working": {
+      "file": "FolioProof_IPO_Working_v1.xlsx",
+      "ok": true,
+      "bytes": 25437,
+      "signature": "504b0304"
+    },
+    "ic_note": {
+      "file": "FolioProof_IC_Note_Draft_v1.docx",
+      "ok": true,
+      "bytes": 41009,
+      "signature": "504b0304"
+    },
+    "ic_note_pdf": {
+      "file": "FolioProof_IC_Note_Draft_v1.pdf",
+      "ok": true,
+      "bytes": 241806,
+      "signature": "%PDF-"
+    },
+    "exception_report": {
+      "file": "FolioProof_Exception_Report_v1.md",
+      "ok": true,
+      "bytes": 13905,
+      "signature": "# FolioProof Exception Report"
+    },
+    "audit_trail": {
+      "file": "FolioProof_Audit_Trail_v1.csv",
+      "ok": true,
+      "bytes": 1230,
+      "signature": "version,timestamp,user_or_system_action,actor,role,source_fi"
+    }
+  },
+  "sme_checks": {
+    "market_making_section_present": true,
+    "market_maker_exception_flagged": true,
+    "market_maker_exception_severity": "CRITICAL",
+    "sme_eligibility_status": "PENDING",
+    "policy_note": "SME eligibility under AU's Investment Policy is not stated in the Theme 2 brief: PENDING confirmation from the policy extract.",
+    "conclusion_blocked": true,
+    "conclusion_reasons": [
+      "SME eligibility under AU's Investment Policy is not stated in the Theme 2 brief: PENDING confirmation from the policy extract.",
+      "Policy version PS-THRESHOLDS-v0.1 uncertain: clause references pending",
+      "Exposure provenance SYNTHETIC: labelled synthetic demonstration inputs",
+      "R1_CREDIT_RATING: MANUAL_REVIEW"
+    ]
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 6,
+    "FAIL": 1,
+    "CONDITIONAL": 3
+  },
+  "audit_chain_valid": true,
+  "audited_records": [
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:Q1FY2027:rule:p100:038c42",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "Q1FY2027",
+      "value": "1720.07",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from operations 1720.07 6,125.06 5,239.17 4,253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2026:rule:p100:038c42",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2026",
+      "value": "6125.06",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from operations 1720.07 6,125.06 5,239.17 4,253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2025:rule:p100:038c42",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2025",
+      "value": "5239.17",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from operations 1720.07 6,125.06 5,239.17 4,253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2024:rule:p100:038c42",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2024",
+      "value": "4253.72",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from operations 1720.07 6,125.06 5,239.17 4,253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:Q1FY2027:rule:p100:93a8bb",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "Q1FY2027",
+      "value": "1868.75",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2026:rule:p100:93a8bb",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2026",
+      "value": "1636.55",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2025:rule:p100:93a8bb",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2025",
+      "value": "932.28",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2024:rule:p100:93a8bb",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2024",
+      "value": "564.97",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.100",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:Q1FY2027:rule:p125:322cda",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "Q1FY2027",
+      "value": "1720.07",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from Operations 1,720.07 6125.06 5239.17 4253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2026:rule:p125:322cda",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2026",
+      "value": "6125.06",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from Operations 1,720.07 6125.06 5239.17 4253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2025:rule:p125:322cda",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2025",
+      "value": "5239.17",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from Operations 1,720.07 6125.06 5239.17 4253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:revenue_from_operations:FY2024:rule:p125:322cda",
+      "domain": "financial",
+      "field_name": "revenue_from_operations",
+      "period": "FY2024",
+      "value": "4253.72",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Revenue from Operations 1,720.07 6125.06 5239.17 4253.72"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:total_income:Q1FY2027:rule:p125:cc915d",
+      "domain": "financial",
+      "field_name": "total_income",
+      "period": "Q1FY2027",
+      "value": "1729.05",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Total Income 1729.05 6155.89 5265.62 4265.69"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:total_income:FY2026:rule:p125:cc915d",
+      "domain": "financial",
+      "field_name": "total_income",
+      "period": "FY2026",
+      "value": "6155.89",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Total Income 1729.05 6155.89 5265.62 4265.69"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:total_income:FY2025:rule:p125:cc915d",
+      "domain": "financial",
+      "field_name": "total_income",
+      "period": "FY2025",
+      "value": "5265.62",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Total Income 1729.05 6155.89 5265.62 4265.69"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:total_income:FY2024:rule:p125:cc915d",
+      "domain": "financial",
+      "field_name": "total_income",
+      "period": "FY2024",
+      "value": "4265.69",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.125",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Total Income 1729.05 6155.89 5265.62 4265.69"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:Q1FY2027:rule:p227:f1019e",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "Q1FY2027",
+      "value": "1868.75",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.227",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth (7) 1868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2026:rule:p227:f1019e",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2026",
+      "value": "1636.55",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.227",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth (7) 1868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2025:rule:p227:f1019e",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2025",
+      "value": "932.28",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.227",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth (7) 1868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2024:rule:p227:f1019e",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2024",
+      "value": "564.97",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.227",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth (7) 1868.75 1636.55 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2026:rule:p248:5eb7f5",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2026",
+      "value": "1642.29",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.248",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,642.29 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2025:rule:p248:5eb7f5",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2025",
+      "value": "932.28",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.248",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,642.29 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:net_worth:FY2024:rule:p248:5eb7f5",
+      "domain": "financial",
+      "field_name": "net_worth",
+      "period": "FY2024",
+      "value": "564.97",
+      "unit": "UNKNOWN",
+      "page_or_section": "p.248",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Net worth 1,642.29 932.28 564.97"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:incorporation_date:n/a:rule:p243:9d1b83",
+      "domain": "issuer",
+      "field_name": "incorporation_date",
+      "period": "n/a",
+      "value": "April 10, 2026",
+      "unit": "date",
+      "page_or_section": "p.243 \u2014 CORPORATE PROFILE",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "certificate of incorporation dated April 10, 2026"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:promoters:as at RHP:rule:p2:6e14a0",
+      "domain": "issuer",
+      "field_name": "promoters",
+      "period": "as at RHP",
+      "value": "MR. VINOD BASANT PANDEY, MR. AMIT CHANDRAKANT SHETH AND MR. TEJEN BHARAT BOTADRA",
+      "unit": "text",
+      "page_or_section": "p.2 \u2014 COVER PAGE",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "THE PROMOTERS OF OUR COMPANY ARE MR. VINOD BASANT PANDEY, MR. AMIT CHANDRAKANT SHETH AND MR. TEJEN BHARAT BOTADRA"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:issuer_name:n/a:rule:p2:3e2fde",
+      "domain": "issuer",
+      "field_name": "issuer_name",
+      "period": "n/a",
+      "value": "Apar Advertisers Limited",
+      "unit": "text",
+      "page_or_section": "p.2 \u2014 CORPORATE PROFILE",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "name of our Company was changed to \u2018Apar Advertisers Limited\u2019"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:cin:n/a:rule:p243:7dd208",
+      "domain": "issuer",
+      "field_name": "cin",
+      "period": "n/a",
+      "value": "U74300MH2020PLC339725",
+      "unit": "cin",
+      "page_or_section": "p.243 \u2014 COVER PAGE",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "corporate identity number U74300MH2020PLC339725"
+    },
+    {
+      "record_id": "SME-SMOKE-RHP:lot_size:offer:rule:p9:d2f2f8",
+      "domain": "issue",
+      "field_name": "lot_size",
+      "period": "offer",
+      "value": "1600",
+      "unit": "shares",
+      "page_or_section": "p.9",
+      "verbatim_verified_on_page": true,
+      "quote_snippet": "Bid Lot 1,600 Equity Shares"
+    }
+  ]
+}
