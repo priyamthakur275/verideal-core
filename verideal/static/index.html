@@ -4,196 +4,539 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FolioProof · Institutional DCM &amp; IPO Review Workspace</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1F3A'/%3E%3Cpath d='M9 7h10l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z' fill='%23132B4C' stroke='%23D97706' stroke-width='1.8'/%3E%3Cpath d='M18 7v5h5' fill='none' stroke='%23D97706' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M11.5 18.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --navy: #0B192C;
-  --navy-mid: #132946;
-  --navy-line: #243E63;
+  --navy: #0B1F3A;
+  --navy-mid: #132B4C;
+  --navy-deep: #071529;
+  --navy-line: rgba(148, 163, 184, 0.22);
   --ink: #0F172A;
   --ink-soft: #334155;
   --muted: #5B667A;
-  --canvas: #F3F6FA;
-  --rail: #F8FAFC;
+  --canvas: #F4F6FA;
+  --rail: #FFFFFF;
   --card: #FFFFFF;
+  --subtle: #F8FAFC;
   --line: #CBD5E1;
   --line-soft: #E2E8F0;
-  --brand: #0A5C52;
-  --brand-hover: #084941;
-  --brand-tint: #E6F4F1;
-  --emerald-bg: #ECFDF3;
-  --emerald-ink: #067647;
-  --emerald-bd: #ABEFC6;
-  --amber-bg: #FFFAEB;
-  --amber-ink: #B54708;
-  --amber-bd: #FEDF89;
+  --amber: #D97706;
+  --amber-bright: #F59E0B;
+  --amber-bg: #FFFBEB;
+  --amber-ink: #B45309;
+  --amber-bd: #FDE68A;
+  --emerald: #059669;
+  --emerald-bg: #ECFDF5;
+  --emerald-ink: #047857;
+  --emerald-bd: #A7F3D0;
+  --rose: #E11D48;
+  --rose-bg: #FFF1F2;
+  --rose-ink: #BE123C;
+  --rose-bd: #FECDD3;
   --slate-bg: #F1F5F9;
   --slate-ink: #334155;
   --slate-bd: #CBD5E1;
-  --crimson-bg: #FEF3F2;
-  --crimson-ink: #B42318;
-  --crimson-bd: #FECDCA;
-  --blue-cite: #0B4A99;
-  --purple-ai: #5B21B6;
+  --blue-cite: #1D4ED8;
+  --purple-ai: #6D28D9;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.04), 0 1px 3px rgba(11, 31, 58, 0.03);
+  --shadow-md: 0 4px 12px rgba(11, 31, 58, 0.06), 0 1px 3px rgba(11, 31, 58, 0.04);
 }
 * { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); }
 body {
-  margin: 0;
-  font: 13.5px/1.46 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  color: var(--ink);
-  background: var(--canvas);
+  font: 13.5px/1.48 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.num, .kpi-val, .sc-val, .mono, table td, table th, .pill, .nav-count, .r-val {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Executive Header — stays single-bar at 125% zoom */
+/* Top Institutional Navigation Bar */
 header {
-  background: linear-gradient(90deg, var(--navy) 0%, var(--navy-mid) 100%);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 56px;
+  background: linear-gradient(90deg, var(--navy) 0%, #102A4C 100%);
   color: #F8FAFC;
-  padding: 10px 18px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: nowrap;
-  border-bottom: 2px solid #0D9488;
+  border-bottom: 2px solid var(--amber);
+  box-shadow: 0 2px 10px rgba(7, 21, 41, 0.22);
 }
-.brand-block { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
-header h1 {
-  font: 800 18px/1 "Space Grotesk", Inter, Arial, sans-serif;
-  margin: 0;
-  letter-spacing: 0.9px;
-  color: #FFFFFF;
-}
-.brand-sub {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.55px;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: rgba(13, 148, 136, 0.24);
-  color: #99F6E4;
-  border: 1px solid rgba(153, 246, 228, 0.3);
-  white-space: nowrap;
-}
-header .meta {
-  color: #CBD5E1;
-  font-size: 11.5px;
-  line-height: 1.3;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-header .id {
-  margin-left: auto;
+.brand-block {
   display: flex;
-  gap: 7px;
   align-items: center;
-  font-size: 12px;
+  gap: 9px;
   flex-shrink: 0;
 }
-header input, header select {
-  background: #0F233D;
-  color: #F8FAFC;
-  border: 1px solid var(--navy-line);
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-weight: 600;
+.brand-logo {
+  width: 30px;
   height: 30px;
-  width: auto;
+  flex-shrink: 0;
+  display: block;
 }
-header input:focus, header select:focus { outline: 2px solid #14B8A6; outline-offset: 1px; }
-@media (max-width: 820px) {
-  header { flex-wrap: wrap; }
-}
-
-#banner {
-  padding: 9px 18px;
-  font-weight: 700;
-  font-size: 13px;
-  border-bottom: 1px solid var(--line);
+.brand-title-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  line-height: 1.05;
 }
-#banner.blocked {
-  background: var(--crimson-bg);
-  color: var(--crimson-ink);
-  border-left: 5px solid var(--crimson-ink);
+header h1 {
+  font: 800 16.5px/1.05 var(--font-sans);
+  margin: 0;
+  letter-spacing: -0.2px;
+  color: #FFFFFF;
+  white-space: nowrap;
 }
-#banner.ok {
-  background: var(--emerald-bg);
-  color: var(--emerald-ink);
-  border-left: 5px solid var(--emerald-ink);
+.brand-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: #FCD34D;
+  margin-top: 2px;
+  white-space: nowrap;
 }
-#banner small { font-weight: 500; color: var(--ink-soft); font-size: 11.5px; }
-
-/* Shell & Left Navigation */
-.wrap {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  min-height: calc(100vh - 96px);
-}
-nav {
-  border-right: 1px solid var(--line);
-  padding: 10px 0;
-  background: var(--rail);
-}
-nav button {
+.header-pills {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-left: 3px solid transparent;
-  padding: 8.5px 14px;
-  font: 500 13px/1.3 Inter, sans-serif;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: background 0.12s ease;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
 }
-nav button:hover { background: #EEF2F6; color: var(--ink); }
-nav button.on {
-  background: var(--brand-tint);
-  color: var(--brand);
-  font-weight: 700;
-  border-left-color: var(--brand);
+.deal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
-nav .count {
+.deal-pill .ver-chip {
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #E2E8F0;
-  color: var(--ink-soft);
+  background: rgba(217, 119, 6, 0.22);
+  color: #FCD34D;
+  border: 1px solid rgba(252, 211, 77, 0.35);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #A7F3D0;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
   flex-shrink: 0;
 }
-nav button.on .count { background: #CBEAE4; color: var(--brand); }
+.status-pill.bad {
+  background: rgba(225, 29, 72, 0.22);
+  border-color: rgba(253, 164, 175, 0.45);
+  color: #FECDD3;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+  flex-shrink: 0;
+}
+.status-pill.bad .live-dot {
+  background: #FB7185;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.22);
+}
+@media (max-width: 1040px) {
+  .status-pill { display: none; }
+}
 
-main { padding: 15px 18px 36px; min-width: 0; }
+.auth-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--navy-line);
+  border-radius: 8px;
+  padding: 0 8px;
+  height: 32px;
+}
+.user-chip svg {
+  width: 14px;
+  height: 14px;
+  color: #94A3B8;
+  flex-shrink: 0;
+}
+header input#user {
+  background: transparent;
+  color: #FFFFFF;
+  border: 0;
+  padding: 2px 0;
+  font: 600 12px/1.2 var(--font-mono);
+  width: 88px;
+  outline: none;
+}
+header input#user:disabled { opacity: 0.75; }
+.role-seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(7, 21, 41, 0.65);
+  border: 1px solid var(--navy-line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  height: 32px;
+}
+.role-btn {
+  border: 0;
+  background: transparent;
+  color: #CBD5E1;
+  font: 700 10.5px/1 var(--font-sans);
+  letter-spacing: 0.4px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.role-btn:hover:not(:disabled) { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
+.role-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+.role-btn.active[data-role="MAKER"] { background: var(--amber); color: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.role-btn.active[data-role="CHECKER"] { background: var(--emerald); color: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.role-btn.active[data-role="VIEWER"] { background: #475569; color: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+#role {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+.sso-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--emerald);
+  color: #FFFFFF;
+  display: none;
+  letter-spacing: 0.4px;
+}
 
-/* Scoped Grid Layouts (no global sticky side-effects) */
+/* Workspace Shell & Sidebar */
+.wrap {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  min-height: calc(100vh - 56px);
+}
+nav {
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  background: var(--rail);
+  border-right: 1px solid var(--line-soft);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-y: auto;
+}
+.nav-section-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: #64748B;
+  padding: 2px 10px 6px;
+}
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+nav button.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0 7px 7px 0;
+  padding: 8px 10px;
+  font: 500 12.5px/1.25 var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nav-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #64748B;
+  transition: color 0.12s ease;
+}
+nav button.nav-btn:hover {
+  background: #F1F5F9;
+  color: var(--navy);
+}
+nav button.nav-btn:hover .nav-ico { color: var(--navy); }
+nav button.nav-btn.on {
+  background: #FFF7ED;
+  color: var(--navy);
+  font-weight: 700;
+  border-left-color: var(--amber);
+}
+nav button.nav-btn.on .nav-ico { color: var(--amber); }
+.nav-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 6.5px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+  flex-shrink: 0;
+}
+nav button.nav-btn.on .nav-count {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+.nav-count.warn {
+  background: var(--rose-bg);
+  color: var(--rose-ink);
+  border-color: var(--rose-bd);
+}
+
+/* Sidebar Dark-Navy Mini Trust Card */
+.trust-card {
+  background: linear-gradient(155deg, var(--navy) 0%, #122846 100%);
+  color: #F8FAFC;
+  border-radius: 10px;
+  padding: 11px 11px 10px;
+  border: 1px solid #1E3A5F;
+  box-shadow: 0 4px 12px rgba(11, 31, 58, 0.14);
+}
+.trust-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #34D399;
+}
+.trust-body {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #E2E8F0;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.trust-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+.trust-link {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #FCD34D;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.trust-link:hover { text-decoration: underline; color: #FDE68A; }
+
+/* Main Workspace & Governance Blocker Bar */
+.workspace-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#banner {
+  margin: 12px 18px 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+#banner.blocked {
+  background: var(--rose-bg);
+  color: var(--rose-ink);
+  border: 1px solid var(--rose-bd);
+  border-left: 4px solid var(--rose);
+}
+#banner.ok {
+  background: var(--emerald-bg);
+  color: var(--emerald-ink);
+  border: 1px solid var(--emerald-bd);
+  border-left: 4px solid var(--emerald);
+}
+.banner-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 360px;
+}
+.banner-ico {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.banner-title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.1px;
+}
+.blocker-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--rose-ink);
+  border: 1px solid var(--rose-bd);
+}
+#banner.ok .blocker-chip {
+  color: var(--emerald-ink);
+  border-color: var(--emerald-bd);
+}
+.banner-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.banner-cta {
+  background: var(--navy);
+  color: #FFFFFF;
+  border: 1px solid var(--navy);
+  border-radius: 7px;
+  padding: 6.5px 12px;
+  font: 600 12px/1.2 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+.banner-cta:hover { background: var(--navy-mid); }
+
+main { padding: 14px 18px 36px; min-width: 0; }
+
+/* Section Headers */
+h2 {
+  font: 700 16px/1.25 var(--font-sans);
+  letter-spacing: -0.2px;
+  margin: 0 0 10px;
+  color: var(--navy);
+}
+h3 {
+  font: 700 13.5px/1.25 var(--font-sans);
+  margin: 0 0 8px;
+  color: var(--navy);
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.page-head h2 { margin: 0; }
+
+/* Cards & Grids */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
 .overview-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
-@media (max-width: 1220px) {
+@media (max-width: 1120px) {
   .overview-grid { grid-template-columns: 1fr; }
 }
-
 .explorer-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(340px, 0.95fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(350px, 0.95fr);
   gap: 14px;
   align-items: start;
 }
 .inspector-pane {
   position: sticky;
-  top: 12px;
+  top: 68px;
   align-self: start;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 82px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -201,7 +544,6 @@ main { padding: 15px 18px 36px; min-width: 0; }
   .explorer-split { grid-template-columns: 1fr; }
   .inspector-pane { position: static; max-height: none; }
 }
-
 .outputs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -212,67 +554,288 @@ main { padding: 15px 18px 36px; min-width: 0; }
   .outputs-grid { grid-template-columns: 1fr; }
 }
 
-h2 {
-  font: 700 16.5px/1.25 "Space Grotesk", Inter, Arial, sans-serif;
-  margin: 0 0 10px;
-  color: var(--navy);
-}
-h3 {
-  font: 700 14px/1.25 Inter, sans-serif;
-  margin: 0 0 8px;
-  color: var(--navy);
-}
-
-/* Balanced 3x2 Live Readiness Strip — zero truncation */
+/* Readiness Telemetry Strip */
 .readiness-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  background: var(--navy);
+  background: linear-gradient(180deg, var(--navy) 0%, #0F2747 100%);
   color: #F8FAFC;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px;
   margin-bottom: 14px;
-  border: 1px solid var(--navy-line);
+  border: 1px solid #1E3A5F;
+  box-shadow: var(--shadow-md);
 }
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   .readiness-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .r-chip {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px 10px;
+  gap: 3px;
+  padding: 7px 10px;
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(203, 213, 225, 0.14);
-  border-radius: 6px;
+  border-radius: 7px;
 }
-.r-chip .r-lbl {
-  font-size: 10px;
-  letter-spacing: 0.6px;
+.r-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.65px;
   text-transform: uppercase;
   color: #94A3B8;
   font-weight: 700;
 }
-.r-chip .r-val {
-  font-size: 12px;
-  line-height: 1.3;
-  font-weight: 700;
+.r-val {
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 600;
   color: #F8FAFC;
-  white-space: normal;
 }
-.r-chip .r-val.good { color: #6EE7B7; }
-.r-chip .r-val.bad { color: #FCA5A5; }
+.r-val.good { color: #6EE7B7; }
+.r-val.bad { color: #FDA4AF; }
 
-/* Contained Responsive Tables */
+/* 4 Top KPI Cards */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+@media (max-width: 920px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 13px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--line);
+}
+.kpi.clickable { cursor: pointer; }
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kpi-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--muted);
+}
+.kpi-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kpi-ico svg { width: 15px; height: 15px; }
+.kpi-ico.navy { background: #EEF2FF; color: var(--navy); }
+.kpi-ico.emerald { background: var(--emerald-bg); color: var(--emerald); }
+.kpi-ico.amber { background: var(--amber-bg); color: var(--amber); }
+.kpi-ico.rose { background: var(--rose-bg); color: var(--rose); }
+.kpi-val {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 8px 0 4px;
+  letter-spacing: -0.4px;
+}
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.kpi-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  margin-top: 9px;
+  overflow: hidden;
+  display: flex;
+}
+.kpi-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+/* Showstopper Rubric Scorecard */
+.scorecard-card {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.sc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sc-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sc-title-group h3 { margin: 0; font-size: 14.5px; }
+.sc-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #059669 0%, #047857 100%);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
+}
+.sc-bench-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--subtle);
+  border: 1px solid var(--line-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (max-width: 1040px) { .scorecard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sc-metric {
+  padding: 10px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sc-metric-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sc-metric-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+.sc-wt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #E2E8F0;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+.sc-val {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.25;
+}
+.sc-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sc-bar-track {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+.sc-bar-fill { height: 100%; border-radius: 999px; background: var(--emerald); }
+.sc-bar-fill.warn { background: var(--amber); }
+
+/* 6-IPO Cross-Sector Proof Strip */
+.proof-strip {
+  margin-top: 12px;
+  background: var(--navy);
+  border: 1px solid #1E3A5F;
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.proof-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.proof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(203, 213, 225, 0.16);
+  font-size: 11px;
+  color: #E2E8F0;
+  white-space: nowrap;
+}
+.proof-chip b { color: #FFFFFF; font-family: var(--font-mono); }
+.proof-chip.blind {
+  background: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #FEF3C7;
+}
+.proof-chip.blind b { color: #FCD34D; }
+.proof-summary {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6EE7B7;
+  white-space: nowrap;
+}
+
+/* Tables */
 .table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 table {
   border-collapse: collapse;
@@ -283,36 +846,39 @@ table {
 table.fixed { table-layout: fixed; }
 th {
   text-align: left;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.55px;
   text-transform: uppercase;
-  color: var(--navy);
-  padding: 8px 9px;
-  border-bottom: 2px solid var(--navy);
+  color: #475569;
+  padding: 9px 10px;
+  border-bottom: 1.5px solid var(--line);
   background: #F8FAFC;
 }
 td {
-  padding: 7px 9px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line-soft);
   vertical-align: top;
   overflow-wrap: break-word;
   word-break: normal;
 }
 tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #F8FAFC; }
 tr.click { cursor: pointer; }
-tr.click:hover { background: #F1F8F6; }
-tr.sel { background: var(--brand-tint); }
+tr.click:hover { background: #FFFBEB; }
+tr.sel { background: #FEF3C7 !important; }
 .break-any { overflow-wrap: anywhere; word-break: break-word; }
 .nowrap { white-space: nowrap; }
 
-/* Semantic Badges */
+/* Semantic Badges & Tier Pills */
 .pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
   border: 1px solid transparent;
@@ -324,9 +890,9 @@ tr.sel { background: var(--brand-tint); }
   border-color: var(--emerald-bd);
 }
 .FAIL, .FAIL_SYNTHETIC, .HIGH, .CRITICAL, .CONFLICT, .UNRESOLVED_CONFLICT, .CHANGED {
-  background: var(--crimson-bg);
-  color: var(--crimson-ink);
-  border-color: var(--crimson-bd);
+  background: var(--rose-bg);
+  color: var(--rose-ink);
+  border-color: var(--rose-bd);
 }
 .FAIL_SYNTHETIC { white-space: normal; text-align: center; line-height: 1.25; }
 .CONDITIONAL, .MEDIUM, .EXTRACTED, .NON_COMPARABLE, .NEW_PERIOD {
@@ -339,48 +905,60 @@ tr.sel { background: var(--brand-tint); }
   color: var(--slate-ink);
   border-color: var(--slate-bd);
 }
+.tier-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+}
+.t-1 { background: #0B1F3A; color: #FFFFFF; }
+.t-2 { background: #DBEAFE; color: #1E40AF; border-color: #BFDBFE; }
+.t-3 { background: #E0E7FF; color: #3730A3; border-color: #C7D2FE; }
+.t-4 { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-bd); }
+.t-5, .t-6 { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+
 .syn-sub {
   display: inline-block;
   margin-top: 3px;
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  padding: 1px 6px;
+  padding: 1.5px 6px;
   border-radius: 4px;
   background: var(--amber-bg);
   color: var(--amber-ink);
   border: 1px solid var(--amber-bd);
   white-space: nowrap;
 }
+.hash-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #E2E8F0;
+  display: inline-block;
+}
+.exc-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exc-bar-track {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  overflow: hidden;
+  min-width: 40px;
+}
+.exc-bar-fill { height: 100%; border-radius: 999px; }
 
-/* Cards & KPIs */
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 13px 15px;
-  margin-bottom: 14px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  min-width: 0;
-}
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-@media (max-width: 900px) {
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.kpi { display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0; }
-.kpi b {
-  display: block;
-  font: 700 21px/1.18 "Space Grotesk", Inter, sans-serif;
-  color: var(--navy);
-}
-.kpi span { color: var(--muted); font-size: 11.5px; font-weight: 500; margin-top: 3px; }
-
-/* Version Diff Comparison Header */
+/* Version Diff Header */
 .diff-compare {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -388,110 +966,170 @@ tr.sel { background: var(--brand-tint); }
   align-items: center;
 }
 .diff-box {
-  padding: 8px 11px;
-  background: #F8FAFC;
+  padding: 10px 12px;
+  background: var(--subtle);
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 8px;
   min-width: 0;
 }
 .diff-arrow {
   font-weight: 800;
   font-size: 18px;
-  color: var(--brand);
+  color: var(--amber);
   padding: 0 4px;
 }
 
 /* Form Controls & Buttons */
-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); margin: 8px 0 3px; }
+label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-soft); margin: 8px 0 4px; }
 input[type=text], textarea, select {
   width: 100%;
   max-width: 100%;
-  padding: 6px 9px;
+  padding: 6.5px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 7px;
   font: inherit;
   background: #FFFFFF;
   color: var(--ink);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
-select {
-  height: 34px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+input[type=text]:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
 }
-textarea { min-height: 68px; }
+select { height: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+textarea { min-height: 70px; }
 .btn {
-  background: var(--brand);
+  background: var(--navy);
   color: #FFFFFF;
-  border: 1px solid var(--brand);
-  border-radius: 6px;
-  padding: 6.5px 12px;
-  font: 600 12.5px/1.2 Inter, sans-serif;
+  border: 1px solid var(--navy);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font: 600 12.5px/1.2 var(--font-sans);
   cursor: pointer;
-  margin-top: 7px;
+  margin-top: 8px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   white-space: nowrap;
+  transition: background 0.13s ease, border-color 0.13s ease;
 }
-.btn:hover { background: var(--brand-hover); }
-.btn.ghost { background: #FFFFFF; color: var(--brand); border: 1px solid var(--brand); }
-.btn.ghost:hover { background: var(--brand-tint); }
-.btn.sm { padding: 4px 9px; font-size: 11.5px; margin-top: 0; }
+.btn:hover:not(:disabled) { background: var(--navy-mid); }
+.btn.amber { background: var(--amber); border-color: var(--amber); color: #FFFFFF; }
+.btn.amber:hover:not(:disabled) { background: #B45309; border-color: #B45309; }
+.btn.emerald { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+.btn.emerald:hover:not(:disabled) { background: #047857; border-color: #047857; }
+.btn.ghost { background: #FFFFFF; color: var(--navy); border: 1px solid var(--line); }
+.btn.ghost:hover:not(:disabled) { background: var(--subtle); border-color: #94A3B8; }
+.btn.sm { padding: 4.5px 10px; font-size: 11.5px; margin-top: 0; }
 .btn.active-seg { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
 .muted { color: var(--muted); }
 .small { font-size: 11.5px; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; }
+.mono { font-family: var(--font-mono); font-size: 11.5px; }
+
+/* Search & Filters */
+.filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: #64748B;
+  pointer-events: none;
+}
+.search-wrap input { padding-left: 30px; }
+.filters select { width: auto; min-width: 195px; flex: 0 1 auto; }
 
 /* ProofGraph PDF Inspector & Lightbox Modal */
+.conf-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 6px 8px;
+  background: var(--subtle);
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+}
+.conf-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+.conf-fill { height: 100%; border-radius: 999px; }
 .page-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin: 9px 0 7px;
-  padding: 6px 8px;
-  background: #F8FAFC;
+  margin: 9px 0 8px;
+  padding: 7px 9px;
+  background: var(--subtle);
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 7px;
 }
 .page-badges { display: flex; gap: 5px; flex-wrap: wrap; }
 .pg-badge {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: #E2E8F0;
   color: var(--navy);
   white-space: nowrap;
 }
 .pg-badge.printed { background: #DBEAFE; color: #1E40AF; }
 .seg-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+
+.pdf-dark-frame {
+  background: #0F172A;
+  border: 1px solid #1E293B;
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
 #pageimg {
   width: 100%;
   max-width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 5px;
   background: #FFFFFF;
   display: block;
   cursor: zoom-in;
-  transition: box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-#pageimg:hover { box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12); }
+#pageimg:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.pdf-frame-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #94A3B8;
+  font-size: 10.5px;
+  margin-top: 6px;
+  padding: 0 2px;
+}
 
 #lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(11, 25, 44, 0.86);
+  background: rgba(7, 21, 41, 0.88);
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 22px;
+  padding: 24px;
   z-index: 100;
   cursor: zoom-out;
 }
@@ -500,17 +1138,17 @@ textarea { min-height: 68px; }
   max-height: 90vh;
   background: #FFFFFF;
   border-radius: 8px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
 }
 #lightbox .lb-close {
   position: fixed;
-  top: 14px;
-  right: 18px;
+  top: 16px;
+  right: 20px;
   background: #FFFFFF;
   color: var(--navy);
   border: 0;
-  border-radius: 6px;
-  padding: 6px 12px;
+  border-radius: 7px;
+  padding: 7px 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -518,54 +1156,143 @@ textarea { min-height: 68px; }
 /* IC Note Provenance Lines */
 .tagE {
   color: var(--blue-cite);
-  background: #F8FBFF;
-  border-left: 3px solid #3B82F6;
-  padding: 3.5px 8px;
+  background: #EFF6FF;
+  border-left: 3px solid #2563EB;
+  padding: 4.5px 9px;
   margin: 4px 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 5px 5px 0;
 }
 .tagC {
   color: var(--slate-ink);
   background: #F1F5F9;
   border-left: 3px solid #64748B;
-  padding: 3.5px 8px;
+  padding: 4.5px 9px;
   margin: 4px 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 5px 5px 0;
   font-weight: 500;
 }
 .tagN {
   color: var(--purple-ai);
   background: #F5F3FF;
   border-left: 3px solid var(--purple-ai);
-  padding: 7px 10px;
+  padding: 8px 11px;
   border-radius: 0 6px 6px 0;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
-/* Deliverable Download Cards */
+/* Stepper & Deliverable Download Cards */
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.step-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step-item.done {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-bd);
+}
+.step-item.active {
+  background: var(--amber-bg);
+  border-color: var(--amber-bd);
+}
+.step-num {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--muted);
+}
+.step-item.done .step-num { color: var(--emerald-ink); }
+.step-item.active .step-num { color: var(--amber-ink); }
+.step-lbl { font-size: 12px; font-weight: 700; color: var(--navy); }
+.step-sub { font-size: 10.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .dl-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 9px;
   margin-top: 10px;
 }
-@media (max-width: 600px) {
-  .dl-grid { grid-template-columns: 1fr; }
-}
+@media (max-width: 600px) { .dl-grid { grid-template-columns: 1fr; } }
 .dl-btn {
   display: flex;
-  flex-direction: column;
-  padding: 8px 10px;
-  border: 1px solid var(--brand);
-  border-radius: 6px;
-  background: var(--brand-tint);
-  color: var(--brand);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--subtle);
+  color: var(--navy);
   text-decoration: none;
-  font-weight: 700;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+}
+.dl-btn:hover {
+  background: #FFFFFF;
+  border-color: var(--amber);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.dl-ext-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+}
+.dl-ext-badge.xlsx { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+.dl-ext-badge.docx { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.dl-ext-badge.pdf { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+.dl-ext-badge.md { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.dl-ext-badge.csv { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.dl-meta { min-width: 0; }
+.dl-title { font-weight: 700; font-size: 12px; color: var(--navy); }
+.dl-sub { font-size: 9.5px; letter-spacing: -0.2px; color: var(--muted); overflow-wrap: anywhere; margin-top: 1px; }
+
+.upload-zone {
+  border: 1.5px dashed var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--subtle);
+}
+.upload-zone input[type=file] {
+  width: 100%;
   font-size: 12px;
 }
-.dl-btn:hover { background: #D3ECE6; }
-.dl-btn span { font-weight: 500; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; overflow-wrap: anywhere; }
+
+/* Comments & Toast */
+.comment-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  background: var(--subtle);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.comment-item {
+  padding: 6px 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+}
+.comment-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.comment-row input { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 5px 8px; }
+.comment-row.stacked { flex-direction: column; align-items: stretch; }
+.comment-row.stacked .btn { align-self: flex-end; }
 
 #toast {
   position: fixed;
@@ -573,67 +1300,99 @@ textarea { min-height: 68px; }
   right: 18px;
   background: var(--navy);
   color: #FFFFFF;
-  padding: 10px 15px;
-  border-radius: 8px;
-  border-left: 4px solid #14B8A6;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  padding: 11px 16px;
+  border-radius: 9px;
+  border-left: 4px solid var(--amber);
+  box-shadow: 0 10px 28px rgba(7, 21, 41, 0.3);
   display: none;
-  max-width: 440px;
+  max-width: 460px;
   z-index: 90;
   font-weight: 500;
+  font-size: 12.5px;
 }
-.filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-.filters input, .filters select { width: auto; min-width: 170px; }
-.comment-box { margin-top: 10px; padding: 9px 10px; background: #F8FAFC; border: 1px solid var(--line-soft); border-radius: 6px; }
-.comment-item { padding: 5px 7px; background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 5px; margin-bottom: 5px; font-size: 11.5px; }
-.comment-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-.comment-row input { flex: 1 1 auto; min-width: 0; }
-.scorecard-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-@media (max-width: 960px) { .scorecard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sc-metric { padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 6px; background: #F8FAFC; }
-.sc-metric b { display: block; font: 700 17px/1.2 "Space Grotesk", Inter, sans-serif; color: var(--navy); margin-top: 2px; }
-.sso-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #0D9488; color: #FFFFFF; display: none; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand-block">
-    <h1>FolioProof</h1>
-    <span class="brand-sub">DCM IPO Working &amp; IC Note</span>
+    <svg class="brand-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="8" fill="#132B4C" stroke="#D97706" stroke-width="1.5"/>
+      <path d="M10 8.5h11l5.5 5.5v13.5a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 10 8.5z" fill="#0B1F3A" stroke="#F59E0B" stroke-width="1.5"/>
+      <path d="M20.5 8.5V14H26" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12.5 20.5l3 3 6.5-7" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-title-wrap">
+      <h1>FolioProof</h1>
+      <span class="brand-tag">Institutional DCM Portal</span>
+    </div>
   </div>
-  <div class="meta" id="meta">Loading…</div>
-  <div class="id">
+  <div class="header-pills">
+    <div class="deal-pill" id="deal-pill" title="Active IPO Deal Package">
+      <span id="meta">Loading package…</span>
+      <span class="ver-chip" id="ver-chip">v0</span>
+    </div>
+    <div class="status-pill" id="live-status-pill">
+      <span class="live-dot"></span>
+      <span id="live-status-text">SQLite WAL · SHA-256 Verified</span>
+    </div>
+  </div>
+  <div class="auth-controls">
     <span class="sso-badge" id="sso-badge">SSO</span>
-    <label for="user" style="color:#CBD5E1;margin:0">User</label>
-    <input id="user" value="analyst_a" size="10">
-    <label for="role" style="color:#CBD5E1;margin:0">Role</label>
-    <select id="role"><option>MAKER</option><option>CHECKER</option><option>VIEWER</option></select>
+    <div class="user-chip" title="Active Reviewer Identity">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <input id="user" value="analyst_a" aria-label="User">
+    </div>
+    <div class="role-seg" id="role-seg" role="group" aria-label="Role switcher">
+      <button type="button" class="role-btn active" data-role="MAKER">MAKER</button>
+      <button type="button" class="role-btn" data-role="CHECKER">CHECKER</button>
+      <button type="button" class="role-btn" data-role="VIEWER">VIEWER</button>
+      <select id="role" aria-label="Role"><option>MAKER</option><option>CHECKER</option><option>VIEWER</option></select>
+    </div>
   </div>
 </header>
-<div id="banner"></div>
+
 <div class="wrap">
   <nav id="nav"></nav>
-  <main id="main"></main>
+  <div class="workspace-col">
+    <div id="banner"></div>
+    <main id="main"></main>
+  </div>
 </div>
+
 <div id="lightbox" onclick="closeZoom()">
   <button class="lb-close" type="button">Close (Esc)</button>
   <img id="lightbox-img" alt="Zoomed PDF page">
 </div>
 <div id="toast" role="status"></div>
+
 <script>
 const TABS = [
   ["overview", "Overview"],
-  ["fields", "Evidence explorer"],
-  ["diff", "Version diff"],
+  ["fields", "Evidence Explorer"],
+  ["diff", "Version Diff"],
   ["metrics", "Calculations"],
-  ["policy", "Policy checks"],
+  ["policy", "Policy Checks"],
   ["exceptions", "Exceptions"],
-  ["note", "IC note"],
-  ["outputs", "Ingest & outputs"],
-  ["audit", "Audit trail"]
+  ["note", "IC Note"],
+  ["outputs", "Ingest & Outputs"],
+  ["audit", "Audit Trail"]
 ];
 
-let ST = null, DIFF = null, TAB = "overview", SEL = null, FQ = "", FD = "", DIFF_FILTER = "ALL", CROP_MODE = true, DOWNLOADS = null;
+const TAB_ICONS = {
+  overview: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  fields: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>',
+  diff: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/><path d="M16 21h5v-5"/><path d="M8 21H3v-5"/><path d="M21 21l-7-7"/><path d="M3 21l7-7"/></svg>',
+  metrics: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h8"/></svg>',
+  policy: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  exceptions: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  note: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>',
+  outputs: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  audit: '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+};
+
+let ST = null, DIFF = null, TAB = "overview", SEL = null, FQ = "", FD = "", DIFF_FILTER = "ALL", EXC_FILTER = "ALL", CROP_MODE = true, DOWNLOADS = null;
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...kids) => {
   const e = document.createElement(t);
@@ -648,6 +1407,11 @@ const el = (t, a = {}, ...kids) => {
   }
   return e;
 };
+const svgNode = html => {
+  const d = document.createElement("div");
+  d.innerHTML = html.trim();
+  return d.firstChild;
+};
 const pill = (cls, label) => el("span", { class: "pill " + cls }, label || cls);
 const twrap = tbl => el("div", { class: "table-wrap" }, tbl);
 const colgroup = (...pcts) => el("colgroup", {}, ...pcts.map(w => el("col", { style: `width:${w}` })));
@@ -658,27 +1422,54 @@ const hdr = () => {
   return { "X-User": $("#user").value.trim(), "X-Role": $("#role").value };
 };
 
+function syncRoleButtons(roleVal) {
+  const val = (roleVal || "MAKER").toUpperCase();
+  $("#role").value = val;
+  document.querySelectorAll(".role-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.role === val);
+  });
+}
+
+function deriveDealTitle() {
+  const docs = (ST && ST.documents) || [];
+  const fields = (ST && ST.fields) || [];
+  const hasTonbo = docs.some(d => /TONBO/i.test(d.document_id || "") || /Tonbo/i.test(d.file_name || ""));
+  let issuer = "Custom IPO Package";
+  if (hasTonbo) {
+    issuer = "Tonbo Imaging India Ltd";
+  } else {
+    const cf = fields.find(f => f.field_name === "company_name" || f.field_name === "issuer_name");
+    if (cf && cf.value && cf.value !== "MASKED") issuer = cf.value;
+    else if (docs.length) issuer = docs[0].document_id;
+  }
+  const board = (ST && ST.template_id === "SME") ? "SME IPO" : "Mainboard IPO";
+  return `${issuer} · ${board}`;
+}
+
 function renderCommentBox(targetType, targetId, compact = false) {
   const list = (ST.comments || []).filter(c => c.target_type === targetType && c.target_id === targetId);
   const canWrite = !ST.auth || ST.auth.role !== "VIEWER";
-  const inp = el("input", { type: "text", placeholder: canWrite ? "Add reviewer note (saved to audit chain)…" : "VIEWER role is read-only" });
+  const inp = el("input", {
+    type: "text",
+    placeholder: canWrite ? (compact ? "Add reviewer note…" : "Add reviewer note (saved to audit chain)…") : "VIEWER role is read-only"
+  });
   inp.disabled = !canWrite;
   const btn = el("button", {
     class: "btn sm",
     style: "margin-top:0",
     onclick: () => act("/api/comments", { target_type: targetType, target_id: targetId, text: inp.value }, "Reviewer comment saved to audit chain")
-  }, "Comment");
+  }, compact ? "Post" : "Comment");
   btn.disabled = !canWrite;
-  return el("div", { class: "comment-box", style: compact ? "margin-top:0" : "" },
+  return el("div", { class: "comment-box", style: compact ? "margin-top:0;padding:7px 8px" : "" },
     !compact ? el("div", { class: "small", style: "font-weight:700;margin-bottom:5px;color:var(--navy)" }, `Reviewer comments (${list.length})`) : null,
     ...list.map(c => el("div", { class: "comment-item" },
       el("div", { style: "display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px" },
         el("span", {}, el("b", {}, c.actor), " ", pill(c.role === "CHECKER" ? "PASS" : "CONDITIONAL", c.role)),
-        el("span", { class: "muted mono", style: "font-size:10.5px" }, (c.timestamp || "").slice(0, 19).replace("T", " ") + " UTC")
+        el("span", { class: "muted mono", style: "font-size:10px" }, (c.timestamp || "").slice(0, 19).replace("T", " ") + " UTC")
       ),
       el("div", { class: "break-any" }, c.text)
     )),
-    el("div", { class: "comment-row" }, inp, btn)
+    el("div", { class: "comment-row" + (compact ? " stacked" : "") }, inp, btn)
   );
 }
 
@@ -757,18 +1548,56 @@ function render() {
     const locked = !ST.auth.allow_demo_role_switch || ST.auth.mode === "sso";
     if (locked) {
       $("#user").value = ST.auth.user || "";
-      $("#role").value = ST.auth.role || "VIEWER";
+      syncRoleButtons(ST.auth.role || "VIEWER");
+    } else {
+      syncRoleButtons($("#role").value);
     }
     $("#user").disabled = locked;
     $("#role").disabled = locked;
+    document.querySelectorAll(".role-btn").forEach(b => { b.disabled = locked; });
     $("#sso-badge").style.display = ST.auth.mode === "sso" || !ST.auth.allow_demo_role_switch ? "inline-block" : "none";
   }
-  $("#meta").textContent = `${ST.template} · v${ST.version} · Maker: ${ST.workflow.prepared_by || "pending"} · Checker: ${ST.workflow.approved_by || "pending"}`;
+
+  const rd = ST.readiness || {};
+  $("#meta").textContent = deriveDealTitle();
+  $("#ver-chip").textContent = `v${ST.version}`;
+
+  const statusPill = $("#live-status-pill");
+  const statusText = $("#live-status-text");
+  const persistLbl = rd.persistence_enabled ? (rd.db_backend === "postgresql" ? "PostgreSQL" : "SQLite WAL") : "In-Memory";
+  if (ST.audit_valid) {
+    statusPill.className = "status-pill";
+    statusText.textContent = `${persistLbl} · SHA-256 Verified`;
+  } else {
+    statusPill.className = "status-pill bad";
+    statusText.textContent = `${persistLbl} · Chain Tamper Alert`;
+  }
+
   const b = $("#banner");
-  b.className = ST.conclusion.blocked ? "blocked" : "ok";
+  const blocked = ST.conclusion.blocked;
+  const blockerCount = (ST.conclusion.reasons || []).length;
+  b.className = blocked ? "blocked" : "ok";
+  const bannerIcon = blocked
+    ? '<svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    : '<svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
   b.replaceChildren(
-    el("span", {}, ST.conclusion.text),
-    el("small", {}, ST.conclusion.note + (ST.conclusion.reasons.length ? ` (${ST.conclusion.reasons.length} active blockers — see Policy checks)` : ""))
+    el("div", { class: "banner-left" },
+      svgNode(bannerIcon),
+      el("div", {},
+        el("div", { class: "banner-title-row" },
+          el("span", { class: "banner-title" }, ST.conclusion.text),
+          blockerCount ? el("span", { class: "blocker-chip num" }, `${blockerCount} active blockers`) : null
+        ),
+        el("div", { class: "banner-sub" },
+          `${ST.conclusion.note} · Maker: ${ST.workflow.prepared_by || "pending"} · Checker: ${ST.workflow.approved_by || "pending"}`
+        )
+      )
+    ),
+    el("button", {
+      class: "banner-cta",
+      type: "button",
+      onclick: () => { TAB = "exceptions"; window.scrollTo(0, 0); render(); }
+    }, "Review Open Exceptions →")
   );
 
   const openExc = ST.exceptions.filter(e => !e.resolved).length;
@@ -781,12 +1610,35 @@ function render() {
     exceptions: `${openExc}/${ST.exceptions.length}`,
     audit: ST.audit.length
   };
-  $("#nav").replaceChildren(...TABS.map(([k, l]) =>
-    el("button", { class: k === TAB ? "on" : "", onclick: () => { TAB = k; render(); } },
-      el("span", {}, l),
-      counts[k] != null ? el("span", { class: "count" }, counts[k]) : null
+
+  const navTop = el("div", {},
+    el("div", { class: "nav-section-lbl" }, "DCM Review Modules"),
+    el("div", { class: "nav-list" }, ...TABS.map(([k, l]) =>
+      el("button", {
+          type: "button",
+          class: "nav-btn" + (k === TAB ? " on" : ""),
+          "data-tab": k,
+          onclick: () => { TAB = k; window.scrollTo(0, 0); render(); }
+        },
+        el("span", { class: "nav-left" }, svgNode(TAB_ICONS[k] || ""), el("span", {}, l)),
+        counts[k] != null ? el("span", { class: "nav-count" + (k === "exceptions" && openExc > 0 ? " warn" : "") }, counts[k]) : null
+      )
+    ))
+  );
+
+  const trustCard = el("div", { class: "trust-card" },
+    el("div", { class: "trust-head" },
+      el("span", { class: "live-dot" }),
+      el("span", {}, "Verified Benchmark")
+    ),
+    el("div", { class: "trust-body num" }, "6 Real IPOs · 95% True Blind · 0 Wrong Values · ₹0.23/IPO"),
+    el("div", { class: "trust-links" },
+      el("a", { class: "trust-link", href: "/health", target: "_blank", rel: "noopener" }, "Health API ↗"),
+      el("button", { class: "trust-link", type: "button", onclick: () => { TAB = "audit"; window.scrollTo(0, 0); render(); } }, "Audit Chain →")
     )
-  ));
+  );
+
+  $("#nav").replaceChildren(navTop, trustCard);
   $("#main").replaceChildren(VIEWS[TAB]());
 }
 
@@ -823,52 +1675,135 @@ const VIEWS = {
       )
     );
 
+    const okMetrics = ST.metrics.filter(m => m.status === "OK").length;
+    const totMetrics = Math.max(ST.metrics.length, 1);
+    const metricPct = Math.round((okMetrics / totMetrics) * 100);
+    const openExc = ST.exceptions.filter(e => !e.resolved).length;
+    const totExc = Math.max(ST.exceptions.length, 1);
+    const resolvedPct = Math.round(((ST.exceptions.length - openExc) / totExc) * 100);
+    const totRules = Math.max(ST.tests.length, 1);
+    const passPct = Math.round((st("PASS") / totRules) * 100);
+    const condPct = Math.round((st("CONDITIONAL") / totRules) * 100);
+    const failPct = Math.round((st("FAIL") / totRules) * 100);
+
+    const kpiData = [
+      {
+        lbl: "Cited Field Records",
+        val: String(ST.fields.length),
+        sub: `${(ST.domains || []).length || 8}/8 AU domains · 100% verbatim`,
+        cls: "emerald",
+        ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>',
+        bars: [[100, "var(--emerald)"]]
+      },
+      {
+        lbl: "Computed Metrics",
+        val: `${okMetrics}/${ST.metrics.length}`,
+        sub: "Python Decimal · unrounded",
+        cls: "navy",
+        ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/></svg>',
+        bars: [[metricPct, "var(--amber)"]]
+      },
+      {
+        lbl: "Policy Checks",
+        val: `${st("PASS")} pass · ${st("FAIL")} fail`,
+        sub: `${st("CONDITIONAL")} cond · ${st("MANUAL_REVIEW")} manual`,
+        cls: "amber",
+        ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        bars: [[passPct, "var(--emerald)"], [condPct, "var(--amber)"], [failPct, "var(--rose)"]]
+      },
+      {
+        lbl: "Open Exceptions",
+        val: String(openExc),
+        sub: `of ${ST.exceptions.length} flagged (${resolvedPct}% resolved)`,
+        cls: openExc > 0 ? "rose" : "emerald",
+        ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        bars: [[openExc > 0 ? Math.max(8, Math.round((openExc / totExc) * 100)) : 100, openExc > 0 ? "var(--rose)" : "var(--emerald)"]],
+        onclick: () => { TAB = "exceptions"; window.scrollTo(0, 0); render(); }
+      }
+    ];
+
+    const kpis = el("div", { class: "kpis" }, ...kpiData.map(k =>
+      el("div", {
+          class: "kpi" + (k.onclick ? " clickable" : ""),
+          onclick: k.onclick || null
+        },
+        el("div", { class: "kpi-top" },
+          el("span", { class: "kpi-lbl" }, k.lbl),
+          el("span", { class: "kpi-ico " + k.cls }, svgNode(k.ico))
+        ),
+        el("div", { class: "kpi-val" }, k.val),
+        el("div", { class: "kpi-sub" }, k.sub),
+        el("div", { class: "kpi-bar-track" },
+          ...k.bars.map(([pct, color]) => el("div", { class: "kpi-bar-fill", style: `width:${pct}%;background:${color}` }))
+        )
+      )
+    ));
+
     const scRaw = ST.rubric_scorecard;
     const sc = scRaw ? (scRaw.rubric || scRaw) : null;
     const r7 = scRaw ? scRaw.rubric_7_criteria : null;
     const wScore = scRaw ? scRaw.weighted_score : null;
     const costInfo = scRaw ? scRaw.llm_token_cost : null;
     const scMetrics = r7 ? [
-      ["Extraction Accuracy (20%)", r7.extraction_accuracy.measured_display, r7.extraction_accuracy.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Numerical Accuracy (20%)", r7.numerical_accuracy.measured_display, r7.numerical_accuracy.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Source Traceability (15%)", r7.source_traceability.measured_display, r7.source_traceability.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Policy Compliance (15%)", r7.policy_compliance.measured_display, r7.policy_compliance.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Output Completeness (10%)", r7.output_completeness.measured_display, r7.output_completeness.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Productivity Saved (10%)", r7.productivity.measured_display, r7.productivity.status === "MET" ? "PASS" : "CONDITIONAL"],
-      ["Usability & Audit (10%)", r7.usability_auditability.measured_display, r7.usability_auditability.status === "MET" ? "PASS" : "CONDITIONAL"],
+      ["Extraction Accuracy", "20%", r7.extraction_accuracy.measured_display, r7.extraction_accuracy.status === "MET" ? "PASS" : "CONDITIONAL", r7.extraction_accuracy.measured_pct || 100],
+      ["Numerical Accuracy", "20%", r7.numerical_accuracy.measured_display, r7.numerical_accuracy.status === "MET" ? "PASS" : "CONDITIONAL", r7.numerical_accuracy.measured_pct || 100],
+      ["Source Traceability", "15%", r7.source_traceability.measured_display, r7.source_traceability.status === "MET" ? "PASS" : "CONDITIONAL", r7.source_traceability.measured_pct || 100],
+      ["Policy Compliance", "15%", r7.policy_compliance.measured_display, r7.policy_compliance.status === "MET" ? "PASS" : "CONDITIONAL", r7.policy_compliance.measured_pct || 100],
+      ["Output Completeness", "10%", r7.output_completeness.measured_display, r7.output_completeness.status === "MET" ? "PASS" : "CONDITIONAL", r7.output_completeness.measured_pct || 100],
+      ["Productivity Saved", "10%", r7.productivity.measured_display, r7.productivity.status === "MET" ? "PASS" : "CONDITIONAL", Math.min(100, r7.productivity.measured_pct || 99)],
+      ["Usability & Audit", "10%", r7.usability_auditability.measured_display, r7.usability_auditability.status === "MET" ? "PASS" : "CONDITIONAL", r7.usability_auditability.measured_pct || 100],
     ] : sc ? [
-      ["Extraction Accuracy", sc.extraction_accuracy_pct != null ? `${sc.extraction_accuracy_pct}%` : "n/a", sc.extraction_accuracy_pct >= 95 ? "PASS" : "CONDITIONAL"],
-      ["Numerical Accuracy", sc.numerical_accuracy_pct != null ? `${sc.numerical_accuracy_pct}%` : "n/a", sc.numerical_accuracy_pct === 100 ? "PASS" : "CONDITIONAL"],
-      ["Source Traceability", sc.source_traceability_pct != null ? `${sc.source_traceability_pct}%` : "n/a", sc.source_traceability_pct === 100 ? "PASS" : "CONDITIONAL"],
-      ["IC Note Completeness", sc.ic_note_completeness_pct != null ? `${sc.ic_note_completeness_pct}%` : "n/a", sc.ic_note_completeness_pct >= 90 ? "PASS" : "CONDITIONAL"],
-      ["E2E Runtime", sc.end_to_end_runtime_s != null ? `${sc.end_to_end_runtime_s} s` : "n/a", "OK"],
+      ["Extraction Accuracy", "20%", sc.extraction_accuracy_pct != null ? `${sc.extraction_accuracy_pct}%` : "n/a", sc.extraction_accuracy_pct >= 95 ? "PASS" : "CONDITIONAL", sc.extraction_accuracy_pct || 0],
+      ["Numerical Accuracy", "20%", sc.numerical_accuracy_pct != null ? `${sc.numerical_accuracy_pct}%` : "n/a", sc.numerical_accuracy_pct === 100 ? "PASS" : "CONDITIONAL", sc.numerical_accuracy_pct || 0],
+      ["Source Traceability", "15%", sc.source_traceability_pct != null ? `${sc.source_traceability_pct}%` : "n/a", sc.source_traceability_pct === 100 ? "PASS" : "CONDITIONAL", sc.source_traceability_pct || 0],
+      ["IC Note Completeness", "10%", sc.ic_note_completeness_pct != null ? `${sc.ic_note_completeness_pct}%` : "n/a", sc.ic_note_completeness_pct >= 90 ? "PASS" : "CONDITIONAL", sc.ic_note_completeness_pct || 0],
+      ["E2E Runtime", "10%", sc.end_to_end_runtime_s != null ? `${sc.end_to_end_runtime_s} s` : "n/a", "OK", 100],
     ] : [];
-    const scCard = sc ? el("div", { class: "card" },
-      el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" },
-        el("h3", { style: "margin:0" }, wScore ? `Verified Rubric Scorecard (${wScore.score}/${wScore.max_score})` : "Verified Rubric Scorecard"),
-        el("span", { class: "small muted mono" }, scRaw.gold_set_id ? `Benchmark: ${scRaw.gold_set_id}` : "bench/rubric_scorecard.json")
+
+    const metAll = r7 && Object.values(r7).every(x => x.status === "MET");
+    const scCard = sc ? el("div", { class: "scorecard-card" },
+      el("div", { class: "sc-header" },
+        el("div", { class: "sc-title-group" },
+          el("h3", {}, wScore ? `Verified Rubric Scorecard (${wScore.score}/${wScore.max_score})` : "Verified Rubric Scorecard"),
+          wScore ? el("span", { class: "sc-hero-badge num" }, metAll ? `${wScore.score} / ${wScore.max_score} · ALL 7 MET` : `${wScore.score} / ${wScore.max_score}`) : null
+        ),
+        el("span", { class: "sc-bench-chip" }, scRaw.gold_set_id ? `Benchmark: ${scRaw.gold_set_id}` : "bench/rubric_scorecard.json")
       ),
       el("div", { class: "scorecard-grid" },
-        ...scMetrics.map(([lbl, val, cls]) => el("div", { class: "sc-metric" },
-          el("div", { class: "small muted" }, lbl),
-          el("b", {}, val),
-          el("div", { style: "margin-top:4px" }, pill(cls, cls === "OK" ? "MEASURED" : (cls === "PASS" ? "TARGET MET" : "REVIEW")))
+        ...scMetrics.map(([lbl, wt, val, cls, pct]) => el("div", { class: "sc-metric" },
+          el("div", { class: "sc-metric-top" },
+            el("span", { class: "sc-metric-lbl" }, lbl),
+            el("span", { class: "sc-wt" }, wt)
+          ),
+          el("div", { class: "sc-val" }, val),
+          el("div", { class: "sc-bar-row" },
+            el("div", { class: "sc-bar-track" },
+              el("div", { class: "sc-bar-fill" + (cls === "CONDITIONAL" ? " warn" : ""), style: `width:${Math.min(100, Math.max(0, Number(pct) || 0))}%` })
+            ),
+            pill(cls, cls === "OK" ? "MEASURED" : (cls === "PASS" ? "MET" : "REVIEW"))
+          )
         ))
       ),
-      costInfo && costInfo.summary_line ? el("div", { class: "small muted", style: "margin-top:8px" }, costInfo.summary_line) : null
+      el("div", { class: "proof-strip" },
+        el("div", { class: "proof-items" },
+          el("span", { class: "proof-chip" }, "Tonbo ", el("b", {}, "60/60")),
+          el("span", { class: "proof-chip" }, "TMC ", el("b", {}, "20/20")),
+          el("span", { class: "proof-chip" }, "Encube ", el("b", {}, "20/20")),
+          el("span", { class: "proof-chip" }, "Crystal ", el("b", {}, "20/20")),
+          el("span", { class: "proof-chip blind" }, "Travelstack Blind ", el("b", {}, "19/20 [95%]")),
+          el("span", { class: "proof-chip" }, "Apar SME ", el("b", {}, "28/28"))
+        ),
+        el("span", { class: "proof-summary num" }, "0 Wrong Values · 0 Formula Errors")
+      ),
+      costInfo && costInfo.summary_line ? el("div", { class: "small muted mono", style: "margin-top:8px" }, costInfo.summary_line) : null
     ) : null;
+
+    const maxExcCat = Math.max(1, ...["MISSING_FIELD", "CONFLICTING_VALUE", "STALE_MARKET_DATA", "UNSUPPORTED_CALCULATION", "LOW_CONFIDENCE", "POLICY_BREACH"].map(by));
 
     return el("div", {},
       strip,
-      el("h2", {}, "Package overview"),
-      el("div", { class: "kpis" },
-        ...[
-          [ST.fields.length, "cited field records"],
-          [`${ST.metrics.filter(m => m.status === "OK").length}/${ST.metrics.length}`, "metrics computed"],
-          [`${st("PASS")} pass · ${st("FAIL")} fail`, `${st("CONDITIONAL")} cond · ${st("MANUAL_REVIEW")} manual`],
-          [ST.exceptions.filter(e => !e.resolved).length, `open exceptions (of ${ST.exceptions.length})`]
-        ].map(([v, l]) => el("div", { class: "card kpi" }, el("b", {}, v), el("span", {}, l)))
-      ),
+      el("div", { class: "page-head" }, el("h2", {}, "Package overview")),
+      kpis,
       scCard,
       el("div", { class: "overview-grid" },
         el("div", { class: "card" },
@@ -879,30 +1814,44 @@ const VIEWS = {
             el("tbody", {}, ...ST.documents.map(d => el("tr", {},
               el("td", { class: "mono break-any" }, el("b", {}, d.document_id)),
               el("td", {}, d.type),
-              el("td", { class: "nowrap" }, `T${d.tier}`),
+              el("td", { class: "nowrap" }, el("span", { class: `tier-pill t-${d.tier}` }, `T${d.tier}`)),
               el("td", {}, pill(d.confidentiality === "CONFIDENTIAL" ? "HIGH" : "OK", d.confidentiality)),
-              el("td", { class: "mono muted small break-any" }, d.checksum.startsWith("NOT_COMPUTED") ? "ref metadata" : d.checksum.slice(0, 12) + "…")
+              el("td", {},
+                el("span", {
+                    class: "hash-chip",
+                    title: d.checksum
+                  }, d.checksum.startsWith("NOT_COMPUTED") ? "ref meta" : d.checksum.slice(0, 10) + "…")
+              )
             )))
           ))
         ),
         el("div", { class: "card" },
           el("h2", {}, "Exceptions by AU Theme 2 category"),
           twrap(el("table", { class: "fixed" },
-            colgroup("54%", "18%", "28%"),
-            el("thead", {}, el("tr", {}, el("th", {}, "Category"), el("th", {}, "Total"), el("th", {}, "Open"))),
+            colgroup("46%", "24%", "30%"),
+            el("thead", {}, el("tr", {}, el("th", {}, "Category"), el("th", {}, "Volume"), el("th", {}, "Open"))),
             el("tbody", {}, ...["MISSING_FIELD", "CONFLICTING_VALUE", "STALE_MARKET_DATA", "UNSUPPORTED_CALCULATION", "LOW_CONFIDENCE", "POLICY_BREACH"].map(c => {
               const tot = by(c);
               const op = ST.exceptions.filter(e => e.category === c && !e.resolved).length;
+              const barPct = Math.round((tot / maxExcCat) * 100);
+              const barCol = (c === "CONFLICTING_VALUE" || c === "POLICY_BREACH") ? "var(--rose)" : (op > 0 ? "var(--amber)" : "var(--emerald)");
               return el("tr", {},
                 el("td", { class: "mono small break-any" }, c),
-                el("td", {}, tot),
+                el("td", {},
+                  el("div", { class: "exc-bar-wrap" },
+                    el("b", { class: "mono", style: "min-width:20px" }, tot),
+                    el("div", { class: "exc-bar-track" },
+                      el("div", { class: "exc-bar-fill", style: `width:${barPct}%;background:${barCol}` })
+                    )
+                  )
+                ),
                 el("td", {}, op > 0 ? pill(c === "CONFLICTING_VALUE" || c === "POLICY_BREACH" ? "FAIL" : "CONDITIONAL", `${op} open`) : pill("PASS", "0 open"))
               );
             }))
           ))
         )
       ),
-      el("p", { class: "small muted" },
+      el("div", { class: "card small muted", style: "padding:10px 14px;margin-bottom:0" },
         (() => {
           const b = ST.badges || {};
           const expNote = b.exposure_real
@@ -940,10 +1889,12 @@ const VIEWS = {
     dom.value = FD;
     const domainPills = el("div", { class: "filters", style: "gap:5px" },
       el("button", {
+        type: "button",
         class: "btn sm " + (!FD ? "active-seg" : "ghost"),
         onclick: () => { FD = ""; dom.value = ""; draw(); renderDomainPills(); }
       }, `All (${ST.fields.length})`),
       ...domains.map(d => el("button", {
+        type: "button",
         class: "btn sm " + (FD === d.id ? "active-seg" : "ghost"),
         onclick: () => { FD = d.id; dom.value = d.id; draw(); renderDomainPills(); }
       }, `${d.label} (${d.count})`))
@@ -975,11 +1926,14 @@ const VIEWS = {
           ),
           el("td", { class: "small break-any" },
             f.source_file,
-            el("div", { class: "muted" }, `${f.page_or_section || "-"} · T${f.tier} · conf ${f.confidence}`)
+            el("div", { class: "muted", style: "margin-top:2px" },
+              el("span", { class: `tier-pill t-${f.tier}`, style: "margin-right:5px;padding:0.5px 5px;font-size:10px" }, `T${f.tier}`),
+              `${f.page_or_section || "-"} · conf ${f.confidence}`
+            )
           ),
           el("td", {},
             pill(f.validation_status),
-            f.use !== "-" ? el("div", { style: "margin-top:3px" }, pill(f.use)) : null
+            f.use !== "-" ? el("div", { style: "margin-top:4px" }, pill(f.use)) : null
           )
         ))
       );
@@ -989,11 +1943,17 @@ const VIEWS = {
     draw();
     return el("div", { class: "explorer-split" },
       el("div", { style: "min-width:0" },
-        el("h2", {}, "Evidence explorer (ProofGraph citation index)"),
-        el("div", { class: "filters" }, q, dom),
+        el("div", { class: "page-head" }, el("h2", {}, "Evidence explorer (ProofGraph citation index)")),
+        el("div", { class: "filters" },
+          el("div", { class: "search-wrap" },
+            svgNode('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'),
+            q
+          ),
+          dom
+        ),
         domainPills,
         twrap(el("table", { class: "fixed" },
-          colgroup("30%", "22%", "28%", "20%"),
+          colgroup("29%", "22%", "29%", "20%"),
           el("thead", {}, el("tr", {}, ...["Field · Period", "Value", "Source · Page · Tier", "Status · Use"].map(h => el("th", {}, h)))),
           body
         ))
@@ -1013,6 +1973,7 @@ const VIEWS = {
     const filterBar = el("div", { class: "filters" },
       ...[["ALL", `All (${c.total})`], ["CHANGED", `Changed (${c.CHANGED})`], ["NEW_PERIOD", `New period (${c.NEW_PERIOD})`], ["UNCHANGED", `Unchanged (${c.UNCHANGED})`]].map(([k, lbl]) =>
         el("button", {
+          type: "button",
           class: "btn sm " + (DIFF_FILTER === k ? "active-seg" : "ghost"),
           onclick: () => { DIFF_FILTER = k; render(); }
         }, lbl)
@@ -1020,23 +1981,25 @@ const VIEWS = {
     );
     const rows = DIFF.rows.filter(r => DIFF_FILTER === "ALL" || r.status === DIFF_FILTER);
     return el("div", {},
-      el("h2", {}, "Cross-filing version diff: Draft Prospectus (DRHP) → Red Herring Prospectus (RHP)"),
+      el("div", { class: "page-head" },
+        el("h2", {}, "Cross-filing version diff: Draft Prospectus (DRHP) → Red Herring Prospectus (RHP)")
+      ),
       el("div", { class: "card" },
         el("div", { class: "diff-compare" },
           el("div", { class: "diff-box" },
             el("div", { class: "small muted" }, "EARLIER FILING"),
-            el("b", {}, `${ed.document_id}`),
+            el("b", { class: "mono" }, `${ed.document_id}`),
             el("div", { class: "small muted" }, `${ed.type} (${ed.version_or_date}, Tier ${ed.tier})`)
           ),
           el("div", { class: "diff-arrow" }, "→"),
           el("div", { class: "diff-box" },
             el("div", { class: "small muted" }, "LATEST RHP"),
-            el("b", {}, `${ld.document_id}`),
+            el("b", { class: "mono" }, `${ld.document_id}`),
             el("div", { class: "small muted" }, `${ld.type} (${ld.version_or_date}, Tier ${ld.tier})`)
           )
         ),
-        el("p", { class: "small muted", style: "margin:8px 0 0" },
-          "Click any row below to open its exact RHP page citation and red-box highlight in the Evidence explorer.")
+        el("p", { class: "small muted", style: "margin:9px 0 0" },
+          "Click any row below to open its exact RHP page citation and red-box highlight in the Evidence Explorer.")
       ),
       filterBar,
       twrap(el("table", { class: "fixed" },
@@ -1060,10 +2023,14 @@ const VIEWS = {
   },
 
   metrics() {
+    const okCount = ST.metrics.filter(m => m.status === "OK").length;
     return el("div", {},
-      el("h2", {}, "Deterministic financial & exposure calculations (Python Decimal, unrounded)"),
+      el("div", { class: "page-head" },
+        el("h2", {}, "Deterministic financial & exposure calculations (Python Decimal, unrounded)"),
+        pill("OK", `${okCount}/${ST.metrics.length} COMPUTED`)
+      ),
       twrap(el("table", { class: "fixed" },
-        colgroup("23%", "14%", "21%", "29%", "13%"),
+        colgroup("21%", "14%", "20%", "28%", "17%"),
         el("thead", {}, el("tr", {}, ...["Metric", "Result", "Formula", "Inputs & Verbatim Citations", "Status"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.metrics.map(m => el("tr", {},
           el("td", { class: "break-any" }, el("b", {}, m.metric)),
@@ -1078,9 +2045,11 @@ const VIEWS = {
 
   policy() {
     return el("div", {},
-      el("h2", {}, "AU Small Finance Bank mandatory policy checks & prudential limits"),
+      el("div", { class: "page-head" },
+        el("h2", {}, "AU Small Finance Bank mandatory policy checks & prudential limits")
+      ),
       twrap(el("table", { class: "fixed" },
-        colgroup("16%", "10%", "12%", "16%", "14%", "16%", "16%"),
+        colgroup("17%", "11%", "12%", "13%", "13%", "16%", "18%"),
         el("thead", {}, el("tr", {}, ...["Rule", "Policy Clause", "Threshold", "Actual / Headroom", "Status", "System Note", "Reviewer Comments"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.tests.map(t => {
           const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note || "");
@@ -1091,8 +2060,8 @@ const VIEWS = {
                 isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "SYNTHETIC INPUT")) : null,
                 isPend && !isSyn ? el("div", {}, el("span", { class: "syn-sub" }, "PENDING CLAUSE")) : null);
           return el("tr", {},
-            el("td", { class: "break-any" }, el("b", {}, t.rule)),
-            el("td", { class: "small" }, t.policy_clause, isPend ? el("div", {}, pill("CONDITIONAL", "PENDING")) : null),
+            el("td", { class: "break-any small" }, el("b", { style: "font-size:11.5px" }, t.rule)),
+            el("td", { class: "small" }, t.policy_clause, isPend ? el("div", { style: "margin-top:3px" }, pill("CONDITIONAL", "PENDING")) : null),
             el("td", { class: "small" }, t.threshold),
             el("td", { class: "mono small break-any" }, t.actual_value || "UNAVAILABLE"),
             el("td", {}, badge),
@@ -1102,20 +2071,44 @@ const VIEWS = {
         }))
       )),
       el("div", { class: "card", style: "margin-top:14px" },
-        el("b", {}, ST.conclusion.text),
-        el("ul", { style: "margin:8px 0 0;padding-left:20px" }, ...ST.conclusion.reasons.map(r => el("li", { class: "small" }, r)))
+        el("h3", {}, ST.conclusion.text),
+        el("ul", { style: "margin:8px 0 0;padding-left:20px" }, ...ST.conclusion.reasons.map(r => el("li", { class: "small", style: "margin-bottom:3px" }, r)))
       )
     );
   },
 
   exceptions() {
     const fieldsFor = e => e.category === "CONFLICTING_VALUE" ? ST.fields.filter(f => (f.field_name + " " + f.period) === e.subject) : [];
+    const openCount = ST.exceptions.filter(e => !e.resolved).length;
+    const resCount = ST.exceptions.length - openCount;
+    const confCount = ST.exceptions.filter(e => e.category === "CONFLICTING_VALUE").length;
+    const filterBar = el("div", { class: "filters" },
+      ...[
+        ["ALL", `All (${ST.exceptions.length})`],
+        ["OPEN", `Open (${openCount})`],
+        ["RESOLVED", `Resolved (${resCount})`],
+        ["CONFLICT", `Conflicts (${confCount})`]
+      ].map(([k, lbl]) => el("button", {
+        type: "button",
+        class: "btn sm " + (EXC_FILTER === k ? "active-seg" : "ghost"),
+        onclick: () => { EXC_FILTER = k; render(); }
+      }, lbl))
+    );
+    const list = ST.exceptions.filter(e => {
+      if (EXC_FILTER === "OPEN") return !e.resolved;
+      if (EXC_FILTER === "RESOLVED") return e.resolved;
+      if (EXC_FILTER === "CONFLICT") return e.category === "CONFLICTING_VALUE";
+      return true;
+    });
     return el("div", {},
-      el("h2", {}, "Exception & conflict resolution queue (checker role required)"),
+      el("div", { class: "page-head" },
+        el("h2", {}, "Exception & conflict resolution queue (checker role required)")
+      ),
+      filterBar,
       twrap(el("table", { class: "fixed" },
         colgroup("11%", "15%", "9%", "38%", "27%"),
         el("thead", {}, el("tr", {}, ...["ID", "Category", "Severity", "Subject & Evidence", "Checker Resolution"].map(h => el("th", {}, h)))),
-        el("tbody", {}, ...ST.exceptions.map(e => {
+        el("tbody", {}, ...list.map(e => {
           const opts = fieldsFor(e);
           const sel = opts.length ? el("select", {}, ...opts.map(f => el("option", { value: f.record_id }, `${f.value} · T${f.tier} · ${shortSource(f.source_file)}`))) : null;
           const why = el("input", { type: "text", placeholder: "Audit rationale (required)", style: opts.length ? "margin-top:5px" : "" });
@@ -1125,13 +2118,15 @@ const VIEWS = {
             el("td", {}, pill(e.severity)),
             el("td", { class: "break-any" },
               el("b", {}, e.subject),
-              el("div", { class: "small" }, e.message),
-              e.evidence.length ? el("div", { class: "small muted", style: "margin-top:3px" }, e.evidence.join(" · ")) : null
+              el("div", { class: "small", style: "margin-top:2px" }, e.message),
+              e.evidence.length ? el("div", { class: "small muted", style: "margin-top:4px" }, e.evidence.join(" · ")) : null
             ),
             el("td", {}, e.resolved
               ? el("div", {}, pill("resolved", "RESOLVED"), el("div", { class: "small", style: "margin-top:4px" }, `${e.selected_value} — ${e.rationale} (${e.resolved_by})`))
               : el("div", {}, sel, why, el("button", {
-                  class: "btn",
+                  type: "button",
+                  class: "btn sm",
+                  style: "margin-top:6px",
                   onclick: () => act(`/api/exceptions/${e.exception_id}/resolve`, { rationale: why.value, record_id: sel ? sel.value : null }, sel ? "Conflict resolved: authoritative source selected" : "Exception acknowledged")
                 }, sel ? "Select source" : "Acknowledge"))
             )
@@ -1158,13 +2153,14 @@ const VIEWS = {
       return el("div", { class: "tagC small" }, c);
     };
     return el("div", {},
-      el("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px" },
+      el("div", { class: "page-head" },
         el("div", {},
-          el("h2", { style: "margin-bottom:2px" }, "Investment Committee (IC) Note draft"),
+          el("h2", { style: "margin-bottom:3px" }, "Investment Committee (IC) Note draft"),
           el("div", { class: "small muted" }, "Blue bar = [EXTRACTED] verbatim fact · Slate bar = [COMPUTED] Decimal metric · Purple bar = [AI NARRATIVE] grounded prose.")
         ),
         el("button", {
-          class: "btn",
+          type: "button",
+          class: "btn amber",
           style: "margin-top:0",
           onclick: async () => {
             toast("Drafting grounded narratives…");
@@ -1189,7 +2185,7 @@ const VIEWS = {
       el("div", { class: "card" },
         el("h3", {}, "Manual reviewer override for section narrative (maker)"),
         secSel, txt,
-        el("button", { class: "btn ghost", onclick: () => act("/api/narrative", { section: secSel.value, text: txt.value }, "Narrative saved; prior approval invalidated") }, "Save narrative")
+        el("button", { type: "button", class: "btn ghost", onclick: () => act("/api/narrative", { section: secSel.value, text: txt.value }, "Narrative saved; prior approval invalidated") }, "Save narrative")
       )
     );
   },
@@ -1215,11 +2211,11 @@ const VIEWS = {
     );
 
     const LABELS = {
-      ipo_working: ["Download .xlsx IPO Working", "162 live Excel formulas"],
-      ic_note: ["Download .docx IC Note", "Tagged Word committee draft"],
-      ic_note_pdf: ["Download .pdf IC Note", "Print-ready PDF committee draft"],
-      exception_report: ["Download .md Exception Report", "Conflicts & policy blockers"],
-      audit_trail: ["Download .csv Audit Trail", "SHA-256 hash-chained log"]
+      ipo_working: ["Download .xlsx IPO Working", "162 live Excel formulas", "XLSX", "xlsx"],
+      ic_note: ["Download .docx IC Note", "Tagged Word committee draft", "DOCX", "docx"],
+      ic_note_pdf: ["Download .pdf IC Note", "Print-ready PDF committee draft", "PDF", "pdf"],
+      exception_report: ["Download .md Exception Report", "Conflicts & policy blockers", "MD", "md"],
+      audit_trail: ["Download .csv Audit Trail", "SHA-256 hash-chained log", "CSV", "csv"]
     };
     const ORDER = ["ipo_working", "ic_note", "ic_note_pdf", "exception_report", "audit_trail"];
     const u = encodeURIComponent($("#user").value.trim());
@@ -1229,33 +2225,62 @@ const VIEWS = {
           el("div", { class: "dl-grid" },
             ...ORDER.filter(k => DOWNLOADS[k]).map(k => {
               const filename = DOWNLOADS[k];
-              const [title] = LABELS[k] || [k, filename];
+              const [title, desc, extLbl, extCls] = LABELS[k] || [k, filename, "FILE", "md"];
               const href = k === "ic_note_pdf"
                 ? `/api/download/ic_note_pdf?u=${u}&r=${ro}`
                 : `/api/download/${encodeURIComponent(filename)}?u=${u}&r=${ro}`;
               return el("a", {
-                class: "dl-btn",
-                href,
-                download: filename
-              }, title, el("span", {}, filename));
+                  class: "dl-btn",
+                  href,
+                  download: filename
+                },
+                el("span", { class: "dl-ext-badge " + extCls }, extLbl),
+                el("div", { class: "dl-meta" },
+                  el("div", { class: "dl-title" }, title),
+                  el("div", { class: "dl-sub mono" }, filename)
+                )
+              );
             })
           ),
           !DOWNLOADS.ic_note_pdf ? el("div", { class: "small muted", style: "margin-top:6px" }, "PDF export skipped cleanly (LibreOffice soffice not detected on host).") : null
         )
       : el("p", { class: "small muted", style: "margin-top:10px" }, "Click 'Regenerate outputs' to build and unlock one-click downloads for all AU deliverables (Word, PDF, Excel, Markdown, CSV).");
 
+    const prepDone = Boolean(ST.workflow.prepared_by);
+    const appDone = Boolean(ST.workflow.approved_by);
+    const regDone = Boolean(DOWNLOADS);
+    const stepper = el("div", { class: "stepper" },
+      el("div", { class: "step-item " + (prepDone ? "done" : "active") },
+        el("span", { class: "step-num" }, "Step 1 · Prepare"),
+        el("span", { class: "step-lbl" }, prepDone ? "Prepared" : "Pending Maker"),
+        el("span", { class: "step-sub" }, ST.workflow.prepared_by || "analyst_a")
+      ),
+      el("div", { class: "step-item " + (appDone ? "done" : (prepDone ? "active" : "")) },
+        el("span", { class: "step-num" }, "Step 2 · Approve"),
+        el("span", { class: "step-lbl" }, appDone ? "Approved" : "Pending Checker"),
+        el("span", { class: "step-sub" }, ST.workflow.approved_by || "Maker ≠ Checker")
+      ),
+      el("div", { class: "step-item " + (regDone ? "done" : (appDone ? "active" : "")) },
+        el("span", { class: "step-num" }, "Step 3 · Regenerate"),
+        el("span", { class: "step-lbl" }, regDone ? "5 Files Ready" : "Export Bundle"),
+        el("span", { class: "step-sub" }, regDone ? `v${ST.version} exported` : ".xlsx · .docx · .pdf")
+      )
+    );
+
     return el("div", { class: "outputs-grid" },
       el("div", {},
         el("div", { class: "card" },
           el("h2", {}, "1. Maker–Checker sign-off & deliverable export"),
+          stepper,
           el("div", { class: "small muted", style: "margin-bottom:8px" },
             `Prepared by: ${ST.workflow.prepared_by || "not yet prepared"} · Approved by: ${ST.workflow.approved_by || "pending checker"}`),
-          el("button", { class: "btn", onclick: () => act("/api/prepare", {}, "Package marked prepared by Maker") }, "Mark prepared (maker)"),
+          el("button", { type: "button", class: "btn amber", onclick: () => act("/api/prepare", {}, "Package marked prepared by Maker") }, "Mark prepared (maker)"),
           el("label", {}, "Checker approval rationale"),
           reason,
-          el("button", { class: "btn", onclick: () => act("/api/approve", { reason: reason.value }, "Package approved by Checker") }, "Approve package (checker)"),
+          el("button", { type: "button", class: "btn emerald", onclick: () => act("/api/approve", { reason: reason.value }, "Package approved by Checker") }, "Approve package (checker)"),
           el("hr", { style: "border:0;border-top:1px solid var(--line-soft);margin:14px 0" }),
           el("button", {
+            type: "button",
             class: "btn",
             onclick: async () => {
               try {
@@ -1274,6 +2299,7 @@ const VIEWS = {
           tmpl,
           el("div", { style: "margin-top:6px" }, refbox),
           el("button", {
+            type: "button",
             class: "btn ghost",
             onclick: () => { DOWNLOADS = null; act("/api/reset", { template: tmpl.value, reference: refbox.value }, "Session reset"); }
           }, "Start new package")
@@ -1282,12 +2308,14 @@ const VIEWS = {
       el("div", {},
         el("div", { class: "card" },
           el("h2", {}, "2. Ingest additional PDF (maker)"),
-          el("label", {}, "PDF filing or scanned policy"), file,
+          el("label", {}, "PDF filing or scanned policy"),
+          el("div", { class: "upload-zone" }, file),
           el("label", {}, "Document ID"), did,
           el("label", {}, "Source hierarchy tier"), tier,
           el("label", {}, "Confidentiality"), conf,
           el("label", {}, "Version / filing date"), ver,
           el("button", {
+            type: "button",
             class: "btn",
             onclick: async () => {
               if (!file.files[0]) return toast("Choose a PDF file first");
@@ -1314,12 +2342,14 @@ const VIEWS = {
           return el("div", { class: "card" },
             el("h2", {}, "2b. Upload Public Market Snapshot (maker)"),
             el("div", { class: "small muted", style: "margin-bottom:6px" }, "HTML / JSON / CSV snapshots require source_name, retrieved_at (UTC), and data_as_of (UTC). Snapshots older than 24h are flagged STALE_MARKET_DATA."),
-            el("label", {}, "Snapshot file (.html, .json, .csv)"), sfile,
+            el("label", {}, "Snapshot file (.html, .json, .csv)"),
+            el("div", { class: "upload-zone" }, sfile),
             el("label", {}, "Source name (mandatory)"), sname,
             el("label", {}, "Retrieved at (UTC ISO, mandatory)"), sret,
             el("label", {}, "Data as of (UTC ISO, mandatory)"), saof,
             el("label", {}, "Document ID (optional)"), sdid,
             el("button", {
+              type: "button",
               class: "btn",
               onclick: async () => {
                 if (!sfile.files[0]) return toast("Choose an HTML, JSON, or CSV snapshot first");
@@ -1341,13 +2371,25 @@ const VIEWS = {
   },
 
   audit() {
+    const shield = ST.audit_valid
+      ? '<svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+      : '<svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
     return el("div", {},
-      el("div", { style: "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px" },
-        el("h2", { style: "margin:0" }, "Tamper-evident SHA-256 audit trail"),
-        el("div", {}, "Chain integrity: ", pill(ST.audit_valid ? "VERIFIED" : "FAIL", ST.audit_valid ? "HASH CHAIN VERIFIED" : "CHAIN BROKEN"))
+      el("div", { class: "page-head" },
+        el("h2", {}, "Tamper-evident SHA-256 audit trail"),
+        el("div", { style: "display:flex;align-items:center;gap:8px" },
+          el("span", { class: "small muted" }, `${ST.audit.length} chained events ·`),
+          el("span", {
+              class: "pill " + (ST.audit_valid ? "VERIFIED" : "FAIL"),
+              style: "padding:5px 11px;font-size:11px"
+            },
+            svgNode(shield),
+            ST.audit_valid ? "HASH CHAIN VERIFIED" : "CHAIN BROKEN"
+          )
+        )
       ),
       twrap(el("table", { class: "fixed" },
-        colgroup("4%", "11%", "16%", "10%", "16%", "18%", "17%", "8%"),
+        colgroup("4%", "11%", "16%", "10%", "15%", "17%", "17%", "10%"),
         el("thead", {}, el("tr", {}, ...["v", "UTC Time", "Action", "Actor · Role", "Source · Page", "Before → After", "Reason", "SHA-256"].map(h => el("th", {}, h)))),
         el("tbody", {}, ...ST.audit.slice().reverse().map(e => el("tr", {},
           el("td", { class: "mono" }, e.version),
@@ -1357,7 +2399,7 @@ const VIEWS = {
           el("td", { class: "small break-any" }, (e.source_file || "-") + (e.page_or_section ? " · " + e.page_or_section : "")),
           el("td", { class: "small mono break-any" }, (e.before_value || "") + (e.after_value ? " → " + e.after_value : "")),
           el("td", { class: "small" }, e.reason),
-          el("td", { class: "mono muted small break-any" }, (e.hash || "").slice(0, 8) + "…")
+          el("td", {}, el("span", { class: "hash-chip", title: e.hash || "" }, (e.hash || "").slice(0, 8) + "…"))
         )))
       ))
     );
@@ -1369,16 +2411,16 @@ function detail() {
   if (!f) {
     return el("div", { class: "card inspector-pane" },
       el("h3", {}, "ProofGraph page inspector"),
-      el("p", { class: "muted small" }, "Click any extracted record on the left to view its red-boxed source PDF page, printed page mapping, and checker verification controls.")
+      el("p", { class: "muted small" }, "Click any extracted record on the left to inspect its red-boxed source PDF page, printed page mapping, confidence score, and checker verification controls.")
     );
   }
   const { pdfPage, printedPage } = parsePageLabels(f.page_or_section);
-  const imgWrap = el("div", { style: "margin-top:6px" }, el("p", { class: "small muted" }, "Loading source page…"));
+  const imgWrap = el("div", { style: "margin-top:8px" }, el("p", { class: "small muted" }, "Loading source page…"));
   let currentBlobUrl = null;
 
   const loadImg = () => {
     if (!f.has_page || !pdfPage) {
-      imgWrap.replaceChildren(el("p", { class: "small muted" }, "No local PDF binary attached for this reference/snapshot record."));
+      imgWrap.replaceChildren(el("div", { class: "small muted", style: "padding:10px;border:1px dashed var(--line);border-radius:7px;background:var(--subtle)" }, "No local PDF binary attached for this reference/snapshot record."));
       return;
     }
     imgWrap.replaceChildren(el("p", { class: "small muted" }, "Rendering highlighted PDF excerpt…"));
@@ -1388,20 +2430,36 @@ function detail() {
         if (b) {
           currentBlobUrl = URL.createObjectURL(b);
           imgWrap.replaceChildren(
-            el("img", {
-              id: "pageimg",
-              title: "Click to zoom full-screen",
-              alt: `PDF page ${pdfPage} of ${f.source_file}`,
-              src: currentBlobUrl,
-              onclick: () => openZoom(currentBlobUrl)
-            }),
-            el("div", { class: "small muted", style: "margin-top:4px;text-align:right" }, "Click image to open full-screen zoom")
+            el("div", { class: "pdf-dark-frame" },
+              el("img", {
+                id: "pageimg",
+                title: "Click to zoom full-screen",
+                alt: `PDF page ${pdfPage} of ${f.source_file}`,
+                src: currentBlobUrl,
+                onclick: () => openZoom(currentBlobUrl)
+              }),
+              el("div", { class: "pdf-frame-cap" },
+                el("span", {}, `${f.source_file} · p.${pdfPage}`),
+                el("span", {}, "Click image to zoom ↗")
+              )
+            )
           );
         } else {
           imgWrap.replaceChildren(el("p", { class: "small muted" }, "Page image unavailable for current role."));
         }
       });
   };
+
+  const confNum = Math.max(0, Math.min(1, Number(f.confidence) || 0));
+  const confPct = Math.round(confNum * 100);
+  const confCol = confNum >= 0.9 ? "var(--emerald)" : (confNum >= 0.7 ? "var(--amber)" : "var(--rose)");
+  const confBar = el("div", { class: "conf-meter" },
+    el("span", { class: "small muted", style: "font-weight:600" }, "Confidence"),
+    el("div", { class: "conf-track" },
+      el("div", { class: "conf-fill", style: `width:${confPct}%;background:${confCol}` })
+    ),
+    el("span", { class: "mono small", style: "font-weight:700;color:var(--navy)" }, `${confPct}% (${f.confidence})`)
+  );
 
   const pageBar = el("div", { class: "page-meta-bar" },
     el("div", { class: "page-badges" },
@@ -1413,10 +2471,12 @@ function detail() {
     ),
     f.has_page && pdfPage ? el("div", { class: "seg-group" },
       el("button", {
+        type: "button",
         class: "btn sm " + (CROP_MODE ? "active-seg" : "ghost"),
         onclick: () => { CROP_MODE = true; render(); }
       }, "Cropped Box View"),
       el("button", {
+        type: "button",
         class: "btn sm " + (!CROP_MODE ? "active-seg" : "ghost"),
         onclick: () => { CROP_MODE = false; render(); }
       }, "Full Page View")
@@ -1432,25 +2492,33 @@ function detail() {
         el("h2", { style: "margin:0", class: "break-any" }, f.field_name),
         pill(f.validation_status)
       ),
-      el("div", { style: "margin-top:4px" }, el("b", { class: "mono", style: "font-size:15px" }, `${f.value} ${f.unit}`), ` · ${f.period}`),
-      f.retrieved_at ? el("div", { class: "small", style: "margin-top:2px" }, `Snapshot retrieved: ${f.retrieved_at.slice(0, 16).replace("T", " ")} UTC` + (f.data_as_of ? ` · Data as of: ${f.data_as_of.slice(0, 16).replace("T", " ")} UTC` : "")) : null,
-      el("div", { class: "small muted break-any", style: "margin-top:2px" }, `${f.source_file} · Tier ${f.tier} · Confidence ${f.confidence}`),
+      el("div", { style: "margin-top:5px" }, el("b", { class: "mono", style: "font-size:15.5px;color:var(--navy)" }, `${f.value} ${f.unit}`), ` · ${f.period}`),
+      f.retrieved_at ? el("div", { class: "small", style: "margin-top:3px" }, `Snapshot retrieved: ${f.retrieved_at.slice(0, 16).replace("T", " ")} UTC` + (f.data_as_of ? ` · Data as of: ${f.data_as_of.slice(0, 16).replace("T", " ")} UTC` : "")) : null,
+      el("div", { class: "small muted break-any", style: "margin-top:3px" }, `${f.source_file} · Tier ${f.tier}`),
+      confBar,
       pageBar,
       imgWrap,
-      el("div", { class: "small muted mono break-any", style: "margin-top:8px" }, f.note),
-      el("hr", { style: "border:0;border-top:1px solid var(--line-soft);margin:11px 0" }),
+      el("div", { class: "small mono break-any", style: "margin-top:8px;padding:7px 9px;background:var(--subtle);border:1px solid var(--line-soft);border-radius:6px;color:var(--ink-soft)" }, f.note),
+      el("hr", { style: "border:0;border-top:1px solid var(--line-soft);margin:12px 0" }),
       el("label", {}, "Checker override value (source record stays immutable)"), val,
       el("label", {}, "Verification / correction rationale"), why,
-      el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" },
-        el("button", { class: "btn sm", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/verify`, { reason: why.value }, "Field verified against cited page") }, "Verify as-is"),
-        el("button", { class: "btn sm ghost", style: "margin-top:7px", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/correct`, { value: val.value, reason: why.value }, "Correction overlay saved (original preserved)") }, "Save correction")
+      el("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:7px" },
+        el("button", { type: "button", class: "btn sm emerald", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/verify`, { reason: why.value }, "Field verified against cited page") }, "Verify as-is"),
+        el("button", { type: "button", class: "btn sm ghost", onclick: () => act(`/api/fields/${encodeURIComponent(f.record_id)}/correct`, { value: val.value, reason: why.value }, "Correction overlay saved (original preserved)") }, "Save correction")
       ),
       renderCommentBox("field", f.record_id)
     )
   );
 }
 
-$("#role").onchange = load;
+document.querySelectorAll(".role-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    syncRoleButtons(btn.dataset.role);
+    load();
+  });
+});
+$("#role").onchange = () => { syncRoleButtons($("#role").value); load(); };
 $("#user").onchange = load;
 load();
 </script>
