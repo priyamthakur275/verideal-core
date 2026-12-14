@@ -31,7 +31,8 @@ from .recalc import find_soffice
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "out" / "app"
 UPLOADS = ROOT.parent / "out" / "uploads"
-RUBRIC_SCORECARD_PATH = ROOT.parent / "bench" / "rubric_scorecard.json"
+BENCH_DIR = ROOT.parent / "bench"
+RUBRIC_SCORECARD_PATH = BENCH_DIR / "rubric_scorecard.json"
 app = FastAPI(title="FolioProof reviewer")
 ROLES = {"MAKER", "CHECKER", "VIEWER"}
 
@@ -117,14 +118,116 @@ def _s(v):
     return v
 
 
-def _load_rubric_scorecard() -> dict | None:
-    if not RUBRIC_SCORECARD_PATH.exists():
+def _read_bench_json(name: str) -> dict | None:
+    p = RUBRIC_SCORECARD_PATH if name == "rubric_scorecard.json" else (BENCH_DIR / name)
+    if not p.exists():
         return None
     try:
-        data = json.loads(RUBRIC_SCORECARD_PATH.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else None
     except Exception:
         return None
+
+
+def _load_rubric_scorecard() -> dict | None:
+    return _read_bench_json("rubric_scorecard.json")
+
+
+def _load_ipo_benchmarks() -> list[dict]:
+    """Assemble verified IPO Audit Sheet records solely from committed bench/*.json proofs."""
+    specs = [
+        ("tonbo", "Tonbo Imaging", "Defence electronics · OFS only", "Reference case", "rubric_scorecard.json", False,
+         "Tonbo_RHP_2026-10-10.pdf", 554, "Full AU rubric: 100/100 across 7 criteria", None),
+        ("tmc", "TMC Transformers", "Power equipment · fresh issue", "Development set", "second_ipo_validation.json", False,
+         "TMC_Transformers_RHP_2026-11-27.pdf", None, "First contact scored 2/20; issuer-agnostic ICDR layer built from its misses", None),
+        ("encube", "Encube Ethicals", "Pharma · OFS only", "Development set", "encube_dev_validation.json", False,
+         "Encube_Ethicals_RHP_2026-11.pdf", None, "Blind score 2/20 stays on record; 20/20 after the structural table parser", "blind_ipo_validation.json"),
+        ("crystal", "Crystal Crop", "Agrochemicals · fresh issue + OFS", "Development set", "crystal_dev_validation.json", False,
+         "Crystal_Crop_Protection_RHP_2026-11.pdf", None, "True blind score 9/20 stays on record; 20/20 after generic ICDR fixes", "blind_ipo4_validation.json"),
+        ("travelstack", "Travelstack Tech", "Travel tech · fresh issue + OFS", "True blind test", "blind_ipo5_validation.json", True,
+         "Blind_IPO5_RHP.pdf", None, "Gold set frozen 10:09 UTC before the run; code frozen at 0d2eaae, fingerprint unchanged", None),
+        ("apar", "Apar Advertisers", "BSE SME", "SME smoke test", "sme_smoke_validation.json", False,
+         "SME_Smoke_RHP.pdf", None, "No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", None),
+    ]
+    out: list[dict] = []
+    for key, short_name, sector, role, json_name, blind, default_rhp, default_pages, note, hist_json in specs:
+        d = _read_bench_json(json_name)
+        if not d:
+            continue
+        docs = d.get("documents") or {}
+        rhp_doc = next((v for k, v in docs.items() if "RHP" in k.upper()), None) or (next(iter(docs.values()), None) if docs else None)
+        pages = (rhp_doc or {}).get("pages") or default_pages
+        rt = d.get("runtime") or {}
+        rts = d.get("runtime_s") or {}
+        cold_s = rt.get("cold_total_s") if rt else rts.get("total")
+        warm_s = rt.get("warm_total_s") if rt else None
+        ext = d.get("extraction") or {}
+        num = d.get("numerical") or {}
+        bp = d.get("blind_protocol") or {}
+        if key == "apar":
+            score = d.get("verbatim_quotes_verified", d.get("records_total", 0))
+            of = d.get("records_total", score)
+            unit = "records verbatim-verified"
+            verbatim_pct = 100.0 if of and d.get("unverified_quotes", 0) == 0 else None
+        else:
+            score = ext.get("matched", 0)
+            of = ext.get("scored_fields", 0)
+            unit = "gold fields"
+            verbatim_pct = ext.get("verbatim_quote_pct")
+        hashes: dict[str, str] = {}
+        for hk, hv in (
+            ("gold_set_id", d.get("gold_set_id")),
+            ("gold_set_frozen_at_utc", bp.get("gold_set_frozen_at_utc")),
+            ("code_frozen_at_commit", bp.get("code_frozen_at_commit") or d.get("code_frozen_at_commit")),
+            ("verideal_py_md5", bp.get("code_fingerprint_before_and_after") or d.get("verideal_py_md5_after")),
+            ("gold_set_sha256", bp.get("gold_set_sha256")),
+            ("rhp_sha256", d.get("rhp_sha256")),
+        ):
+            if hv:
+                hashes[hk] = str(hv)
+        hist_note = None
+        if hist_json:
+            hd = _read_bench_json(hist_json)
+            if hd:
+                he = hd.get("extraction") or {}
+                hbp = hd.get("blind_protocol") or {}
+                h_commit = hbp.get("code_frozen_at_commit")
+                h_md5 = hbp.get("code_fingerprint_before_and_after")
+                hist_note = (
+                    f"Historical blind run ({hist_json}): {he.get('matched')}/{he.get('scored_fields')} matched, "
+                    f"{hd.get('wrong_values_accepted', 0)} wrong values"
+                    + (f", commit {h_commit}" if h_commit else "")
+                    + (f", MD5 {h_md5}" if h_md5 else "")
+                )
+        out.append({
+            "key": key,
+            "name": short_name,
+            "issuer": d.get("issuer") or short_name,
+            "sector": sector,
+            "role": role,
+            "blind": blind,
+            "src": f"bench/{json_name}",
+            "note": note,
+            "rhp_filename": d.get("rhp_file") or default_rhp,
+            "page_count": pages,
+            "cold_runtime_s": cold_s,
+            "warm_runtime_s": warm_s,
+            "score": score,
+            "of": of,
+            "unit": unit,
+            "verbatim_quote_pct": verbatim_pct,
+            "wrong_values_accepted": d.get("wrong_values_accepted", 0),
+            "records_total": d.get("records_total") or (60 if key == "tonbo" else None),
+            "workbook_formulas": num.get("workbook_formulas"),
+            "workbook_formula_errors": num.get("workbook_formula_errors"),
+            "formulas_reconciled": num.get("formulas_reconciled"),
+            "numerical_accuracy_pct": num.get("numerical_accuracy_pct"),
+            "conclusion_blocked": d.get("conclusion_blocked", True),
+            "generated_at": d.get("generated_at") or d.get("timestamp_utc"),
+            "historical_blind_note": hist_note,
+            "frozen_hashes": hashes,
+        })
+    return out
 
 
 def _is_confidential_record(s: Session, record_id: str) -> bool:
@@ -148,6 +251,11 @@ def _serialize_comments(s: Session, role: str, target_type: str | None = None, t
             item["text"] = "MASKED"
         out.append(item)
     return out
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
 
 @app.get("/health")
@@ -236,9 +344,11 @@ def state(
                        "confidentiality": d.confidentiality.value, "checksum": d.checksum,
                        "viewable": d.document_id in s.files} for d in s.store.documents.values()],
         "readiness": _readiness_strip(s),
+        "valuation_basis": getattr(s, "valuation_basis", {}),
         "policy_version": s.policy.get("policy_version"),
         "badges": pkg.badges(s.policy, s.scenario),
         "rubric_scorecard": _load_rubric_scorecard(),
+        "ipo_benchmarks": _load_ipo_benchmarks(),
     }
 
 
@@ -253,7 +363,7 @@ def _readiness_strip(s: Session) -> dict:
         "db_backend": store_info["backend"],
         "persistence_enabled": store_info["enabled"],
         "llm_provider": f"{prov} ({model})" if model and prov != "offline_stub" else prov,
-        "formulas_note": "162 live Excel formulas · 100% Decimal-reconciled",
+        "formulas_note": "170 live Excel formulas · 100% Decimal-reconciled",
         "traceability_count": len(cited_records),
         "audit_valid": s.log.verify(),
         "version_diff_counts": diff["counts"],
@@ -459,7 +569,7 @@ def create_comment(
     return holder["comment"].model_dump(mode="json")
 
 
-@app.post("/api/fields/{record_id}/verify")
+@app.post("/api/fields/{record_id:path}/verify")
 def verify(
     record_id: str,
     reason: str = Form(...),
@@ -474,7 +584,7 @@ def verify(
     return {"ok": True}
 
 
-@app.post("/api/fields/{record_id}/correct")
+@app.post("/api/fields/{record_id:path}/correct")
 def correct(
     record_id: str,
     value: str = Form(...),

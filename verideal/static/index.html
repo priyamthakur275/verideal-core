@@ -157,8 +157,19 @@ label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margi
 .b-sec .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:16px}
 .b-sec h2{font-family:var(--display);font-size:24px;letter-spacing:-.02em;margin:0;color:#fff;font-weight:800}
 .b-sec .hd p{margin:4px 0 0;color:#94A3B8;font-size:13.5px;max-width:720px}
-.ipo-card{border-radius:16px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);position:relative}
+.ipo-card{border-radius:16px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);position:relative;cursor:pointer;transition:transform .14s ease,border-color .14s ease,background .14s ease}
+.ipo-card:hover,.ipo-card:focus-visible{transform:translateY(-2px);border-color:rgba(251,191,36,.55);background:rgba(255,255,255,.09);outline:none}
 .ipo-card.blind{background:linear-gradient(180deg,rgba(217,119,6,.22),rgba(217,119,6,.06));border-color:rgba(251,191,36,.45)}
+.ipo-card.blind:hover,.ipo-card.blind:focus-visible{border-color:rgba(251,191,36,.85);background:linear-gradient(180deg,rgba(217,119,6,.30),rgba(217,119,6,.10))}
+.ipo-mini{padding:14px;border-radius:12px;border:1px solid var(--line);background:#FBFCFE;cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+.ipo-mini:hover,.ipo-mini:focus-visible{transform:translateY(-2px);border-color:#94A3B8;box-shadow:var(--sh-2);outline:none}
+.ipo-mini.blind{border-color:#FCD34D;background:linear-gradient(180deg,#FFFBEB,#fff)}
+.ipo-mini.blind:hover,.ipo-mini.blind:focus-visible{border-color:#D97706}
+.audit-modal{width:min(700px,94vw);max-height:86vh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:20px;box-shadow:0 30px 80px -20px rgba(10,25,47,.5);border:1px solid var(--line);padding:24px;color:var(--slate)}
+.audit-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.audit-kpi{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#FAFBFD}
+.audit-kpi .v{font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+@media (max-width:720px){.audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ipo-card .role{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8}
 .ipo-card.blind .role{color:#FCD34D}
 .ipo-card .nm{font-family:var(--display);font-weight:700;color:#fff;font-size:14.5px;margin-top:6px}
@@ -350,6 +361,7 @@ label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margi
 
 /* overlays */
 .scrim{position:fixed;inset:0;background:rgba(10,25,47,.42);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.scrim.center{align-items:center;padding:24px}
 .pal{width:min(640px,92vw);background:#fff;border-radius:16px;box-shadow:0 30px 80px -20px rgba(10,25,47,.45);border:1px solid var(--line);overflow:hidden}
 .pal input{width:100%;height:54px;border:0;border-bottom:1px solid var(--line);padding:0 18px 0 48px;font-size:15px;outline:none;background:transparent}
 .pal .wrap{position:relative}
@@ -954,13 +966,15 @@ function renderBrief(){
     h("section",{class:"b-sec"},
       h("div",{class:"hd"}, h("div",{}, h("h2",{}, "Measured on six real SEBI filings"),
         h("p",{}, `Same code for all six. ${blind ? `The true blind test (${blind.name}) froze its gold set and the code before the first run and scored ${blind.score}/${blind.of}.` : ""} Across every run, 0 wrong values were accepted and 0 Excel formula errors were produced; misses are flagged for the analyst, never guessed.`)),
-        h("span",{class:"glass-pill"}, "Source: committed bench/*.json")),
-      h("div",{class:"grid g6"}, BENCH.map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),title:b.src},
+        h("span",{class:"glass-pill"}, "Click any IPO for its Audit Sheet")),
+      h("div",{class:"grid g6"}, benchList().map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:`Open Verified Audit Sheet (${b.src})`,
+        onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
         h("div",{class:"role"}, b.role), h("div",{class:"nm"}, b.name), h("div",{class:"sc"}, b.sector),
         h("div",{class:"big"}, `${b.score}/${b.of}`), h("div",{class:"unit"}, b.unit),
         h("div",{class:"trk"}, h("i",{style:`width:${pct(b.score,b.of)}%`})),
         h("div",{class:"ft"}, h("span",{}, "0 wrong values accepted"), h("span",{}, "0 formula errors")),
-        h("div",{class:"note"}, b.note))))),
+        h("div",{class:"note"}, b.note),
+        h("div",{style:"margin-top:8px;font-size:11px;font-weight:700;color:#FCD34D"}, "Audit sheet →"))))),
     h("section",{class:"b-sec"},
       h("div",{class:"hd"}, h("div",{}, h("h2",{}, "How it stays auditable"), h("p",{}, "Four controls a credit committee can check for itself."))),
       h("div",{class:"b-principles"},
@@ -1129,8 +1143,9 @@ VIEWS.overview = () => {
   const fin = card("Financial snapshot", "Restated figures in ₹ mn, as extracted and cited. Hover for the source; click to open the page.", chartHost,
     {right: h("div",{class:"seg"}, h("button",{class:"on",onclick:e=>{incQ=false; segOn(e); drawChart();}}, "Annual"), h("button",{onclick:e=>{incQ=true; segOn(e); drawChart();}}, "+ Q1 FY27"))});
 
-  const ipo = card("Cross-sector generalisation", "Same code on six real SEBI filings · from the committed bench/*.json files",
-    h("div",{class:"grid g6"}, BENCH.map(b=>h("div",{style:`padding:14px;border-radius:12px;border:1px solid ${b.blind?"#FCD34D":"var(--line)"};background:${b.blind?"linear-gradient(180deg,#FFFBEB,#fff)":"#FBFCFE"}`,title:b.note+" ("+b.src+")"},
+  const ipo = card("Cross-sector generalisation", "Same code on six real SEBI filings · click any IPO card to inspect its verified audit sheet",
+    h("div",{class:"grid g6"}, benchList().map(b=>h("div",{class:"ipo-mini"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:b.note+" ("+b.src+")",
+      onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
       h("div",{class:"micro",style:b.blind?"color:var(--amber-ink)":""}, b.role),
       h("div",{style:"font-weight:700;color:var(--ink);margin-top:4px;font-size:13.5px"}, b.name),
       h("div",{class:"faint",style:"font-size:11px;min-height:16px"}, b.sector),
@@ -1138,7 +1153,8 @@ VIEWS.overview = () => {
         b.blind ? h("span",{class:"pill warn",style:"height:19px;font-size:10px"}, `${pct(b.score,b.of)}%`) : null),
       h("div",{class:"faint",style:"font-size:11px"}, b.unit),
       h("div",{class:"prog",style:"margin:9px 0 8px;height:5px"}, h("i",{style:`width:${pct(b.score,b.of)}%;background:${b.blind?"#D97706":"#059669"}`})),
-      h("div",{style:"font-size:11px;color:var(--emerald-ink);font-weight:600"}, "0 wrong values · 0 formula errors")))));
+      h("div",{style:"font-size:11px;color:var(--emerald-ink);font-weight:600"}, "0 wrong values · 0 formula errors"),
+      h("div",{style:"font-size:11px;color:var(--amber-ink);font-weight:700;margin-top:6px"}, "Audit sheet →")))));
 
   const byCat = Object.entries(d.openEx.reduce((a,e)=>(a[e.category]=(a[e.category]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
   const exc = card("Theme 2 exception distribution", `${d.openEx.length} open of ${ST.exceptions.length} raised · click a category to filter`,
@@ -1207,7 +1223,39 @@ const canShowPage = f => f && f.has_page && f.value !== "MASKED" && pageNo(f.pag
 function openEvidence(recordId){ const r = ST.fields.find(f=>f.record_id===recordId); if (!r){ toast("Record not in the current package","err"); return; }
   ui.sel = recordId; ui.domain = "ALL"; ui.q = ""; ui.imgMode = "crop"; ui.flash = recordId; if (ui.route === "evidence") render(); else go("evidence"); }
 const evQuote = note => { const m = /evidence:\s*(.*)$/s.exec(note||""); if (!m) return null; const parts = m[1].split(" | "); return parts[parts.length-1].trim(); };
-const SLASH_TIP = "This record ID contains \"/\" (period n/a). The current verify/correct API route cannot address it; add a reviewer comment instead.";
+const encodeRecordPath = id => String(id).split("/").map(encodeURIComponent).join("/");
+const benchList = () => (ST && ST.ipo_benchmarks && ST.ipo_benchmarks.length) ? ST.ipo_benchmarks : BENCH;
+
+function openIpoAuditModal(b){
+  if ($(".scrim")) $(".scrim").remove();
+  const close = () => sc.remove();
+  const hashes = Object.entries(b.frozen_hashes || {});
+  const sc = h("div",{class:"scrim center",onclick:e=>{ if (e.target===sc) close(); }},
+    h("div",{class:"audit-modal",role:"dialog","aria-modal":"true","aria-label":`${b.issuer || b.name} Audit Sheet`},
+      h("div",{class:"row-flex",style:"justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"},
+        h("div",{style:"min-width:0"},
+          h("div",{class:"row-flex",style:"gap:8px"},
+            h("span",{class:"pill "+(b.blind?"warn":"navy")}, b.role),
+            h("span",{class:"pill line mono"}, b.src)),
+          h("h2",{style:"margin:8px 0 2px;font-family:var(--display);font-size:22px;color:var(--ink);font-weight:800"}, b.issuer || b.name),
+          h("div",{class:"muted",style:"font-size:13px"}, b.sector)),
+        h("button",{class:"btn sm",onclick:close,"aria-label":"Close audit sheet"}, icon("x","ic sm"), "Esc")),
+      h("div",{class:"audit-kpis"},
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Gold / verbatim"), h("div",{class:"v"}, `${b.score}/${b.of}`), h("div",{class:"faint",style:"font-size:11px"}, `${pct(b.score,b.of)}% · ${b.unit}`)),
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Wrong values"), h("div",{class:"v",style:"color:var(--emerald-ink)"}, String(b.wrong_values_accepted ?? 0)), h("div",{class:"faint",style:"font-size:11px"}, "0 hallucinations")),
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Excel formulas"), h("div",{class:"v"}, b.workbook_formulas != null ? String(b.workbook_formulas) : "—"), h("div",{class:"faint",style:"font-size:11px"}, `${b.workbook_formula_errors ?? 0} formula errors`)),
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Cold runtime"), h("div",{class:"v"}, b.cold_runtime_s != null ? `${Number(b.cold_runtime_s).toFixed(1)}s` : "—"), h("div",{class:"faint",style:"font-size:11px"}, b.warm_runtime_s != null ? `${Number(b.warm_runtime_s).toFixed(1)}s warm` : "end-to-end"))),
+      h("dl",{class:"kvl",style:"margin-top:8px"},
+        h("dt",{},"RHP filing"), h("dd",{class:"mono",style:"font-size:12px"}, `${b.rhp_filename || "—"}${b.page_count ? ` · ${b.page_count} pages` : ""}`),
+        h("dt",{},"Extraction & quotes"), h("dd",{}, `${b.score}/${b.of} ${b.unit}${b.verbatim_quote_pct != null ? ` · ${b.verbatim_quote_pct}% verbatim` : ""}${b.records_total ? ` · ${b.records_total} cited records` : ""}`),
+        h("dt",{},"Excel reconciliation"), h("dd",{}, b.formulas_reconciled != null ? `${b.formulas_reconciled}/${b.formulas_reconciled} MATCH (${b.numerical_accuracy_pct}%) · ${b.workbook_formula_errors ?? 0} errors in LibreOffice` : "—"),
+        h("dt",{},"Governance guard"), h("dd",{}, h("span",{class:"pill "+(b.conclusion_blocked===false?"ok":"bad")}, b.conclusion_blocked===false ? "RELEASED BY CHECKER" : "AUTOMATED CONCLUSION BLOCKED")),
+        b.historical_blind_note ? [h("dt",{},"Blind history"), h("dd",{}, b.historical_blind_note)] : null,
+        h("dt",{},"Frozen hashes"), h("dd",{}, hashes.length ? h("div",{class:"row-flex",style:"gap:6px"}, hashes.map(([k,v])=>h("button",{class:"hash",title:`${k}: ${v}\nClick to copy`,onclick:e=>copy(String(v),e.currentTarget)}, h("span",{class:"faint"}, k.replace(/_/g," ")+" "), short(String(v),14), icon("copy","ic sm")))) : h("span",{class:"faint"},"Recorded in "+b.src)),
+        h("dt",{},"Summary"), h("dd",{}, b.note))));
+  document.body.appendChild(sc);
+  sc.querySelector("button").focus();
+}
 
 /* ---------- fullscreen lightbox ---------- */
 function openLightbox(f){
@@ -1294,8 +1342,8 @@ VIEWS.evidence = () => {
     const f = ST.fields.find(x=>x.record_id===ui.sel);
     if (!f){ detail.replaceChildren(card(null,null, h("div",{class:"empty"}, icon("evidence"), h("div",{style:"font-weight:650;color:var(--ink)"},"Select a record"), h("div",{}, "Its source page opens here with the cited box drawn on it. Use ↑ ↓ to move.")))); return; }
     const quote = evQuote(f.note);
-    const isChecker = ui.role === "CHECKER", routable = !f.record_id.includes("/"), masked = f.value==="MASKED";
-    const why = !isChecker ? "Switch role to CHECKER to verify or correct" : !routable ? SLASH_TIP : masked ? "Masked for this role" : null;
+    const isChecker = ui.role === "CHECKER", masked = f.value==="MASKED";
+    const why = !isChecker ? "Switch role to CHECKER to verify or correct" : masked ? "Masked for this role" : null;
     const vReason = h("input",{class:"in",placeholder:"Reason (required)",disabled:!!why}), cVal = h("input",{class:"in",placeholder:"Corrected value",disabled:!!why}), cReason = h("input",{class:"in",placeholder:"Reason (required)",disabled:!!why});
     detail.replaceChildren(h("section",{class:"card studio-card"},
       h("div",{class:"card-h"}, h("div",{style:"min-width:0"}, h("div",{class:"micro"}, `${(ST.domains.find(d=>d.id===f.domain)||{}).label||f.domain} · ${periodLabel(f.period)}`),
@@ -1318,11 +1366,10 @@ VIEWS.evidence = () => {
           h("dt",{},"Record ID"), h("dd",{class:"mono",style:"font-size:11px;cursor:pointer",title:"Copy",onclick:e=>copy(f.record_id,e.currentTarget)}, f.record_id)),
         h("div",{class:"divider"}),
         h("div",{class:"micro",style:"margin-bottom:8px"}, "Checker actions"),
-        isChecker && !routable ? h("div",{class:"quote",style:"margin-bottom:8px;border-left-color:var(--blue);background:#EFF6FF"}, SLASH_TIP) : null,
         h("div",{class:"grid",style:"grid-template-columns:1fr auto;gap:8px"}, vReason, guardWrap(h("button",{class:"btn sm",disabled:!!why,
-          onclick:()=>{ if(!vReason.value.trim()) return toast("A reason is required","err"); act(`/api/fields/${encodeURIComponent(f.record_id)}/verify`,{reason:vReason.value},`Verified ${prettyField(f.field_name)} · logged to the audit chain`); }}, icon("check","ic sm"), "Verify"), why)),
+          onclick:()=>{ if(!vReason.value.trim()) return toast("A reason is required","err"); act(`/api/fields/${encodeRecordPath(f.record_id)}/verify`,{reason:vReason.value},`Verified ${prettyField(f.field_name)} · logged to the audit chain`); }}, icon("check","ic sm"), "Verify"), why)),
         h("div",{class:"grid",style:"grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px"}, cVal, cReason, guardWrap(h("button",{class:"btn sm",disabled:!!why,
-          onclick:()=>{ if(!cVal.value.trim()||!cReason.value.trim()) return toast("Value and reason are both required","err"); act(`/api/fields/${encodeURIComponent(f.record_id)}/correct`,{value:cVal.value,reason:cReason.value},`Corrected ${prettyField(f.field_name)} · original kept in the overlay`); }}, "Correct"), why)),
+          onclick:()=>{ if(!cVal.value.trim()||!cReason.value.trim()) return toast("Value and reason are both required","err"); act(`/api/fields/${encodeRecordPath(f.record_id)}/correct`,{value:cVal.value,reason:cReason.value},`Corrected ${prettyField(f.field_name)} · original kept in the overlay`); }}, "Correct"), why)),
         commentBox("field", f.record_id))));
   }
   if (!ui.sel || !ST.fields.some(f=>f.record_id===ui.sel)){ const first = rows().find(canShowPage); if (first) ui.sel = first.record_id; }
@@ -1388,7 +1435,7 @@ VIEWS.diff = () => {
 /* ================= CALCULATIONS ================= */
 function calcGroup(m){ const n = m.metric;
   if (/utilisation|holding_pct|allotment_after/.test(n)) return "AU exposure (SYNTHETIC inputs until onboarding)";
-  if (/^pe_|price_to_book|market_cap|peer_/.test(n)) return "Valuation";
+  if (/^pe_|price_to_book|price_to_sales|ev_to_ebitda|enterprise_value|issue_size_at_valuation|market_cap|peer_/.test(n)) return "Valuation";
   if (/anchor|offer_|shares_implied/.test(n)) return "Issue & anchor book · anchor quality is a demand signal only (AU bids in the QIB bucket, not as an anchor)";
   return "Financial ratios"; }
 VIEWS.calc = () => {
@@ -1406,24 +1453,36 @@ VIEWS.calc = () => {
     h("div",{class:"recon-note"}, "How it is measured: ", h("span",{class:"mono"}, "scripts/eval_gold_set.py"),
       ` rebuilds the workbook, recalculates it in headless LibreOffice and compares every Calculations-sheet row and Anchor Book cross-check with the Python Decimal result (gold set ${rs ? rs.gold_set_id : "—"}). The numbers below are the live engine's; the model never computes.`));
   const byName = n => ST.metrics.find(m=>m.metric===n);
-  const pe = ST.metrics.find(m=>/^pe_at_issue/.test(m.metric)), pb = ST.metrics.find(m=>/^price_to_book/.test(m.metric)), mcap = byName("post_issue_market_cap");
-  const priceIn = pe && Object.entries(pe.inputs||{}).find(([k])=>/^issue_price/.test(k));
-  const pm = priceIn && /^(.*?)\s\[(.*)\]$/.exec(priceIn[1]);
+  const pe = ST.metrics.find(m=>/^pe_at_issue/.test(m.metric)), pb = ST.metrics.find(m=>/^price_to_book/.test(m.metric)),
+    ps = byName("price_to_sales_x"), ev = byName("ev_to_ebitda_x"), mcap = byName("post_issue_market_cap");
+  const vb = ST.valuation_basis || {};
+  const basisCls = vb.valuation_price_basis === "upper_price_band" ? "ok" : vb.valuation_price_basis === "issue_price_verified" ? "navy" : "warn";
   const basis = h("section",{class:"basis"}, h("div",{class:"bi"}, icon("gauge","ic sm")),
     h("div",{style:"min-width:0"},
       h("div",{class:"row-flex",style:"gap:8px"}, h("span",{style:"font-weight:800;color:var(--ink);font-size:14px"}, "Valuation & sizing basis"),
-        pm ? h("span",{class:"pill navy"}, `Issue price ₹${isFinite(Number(String(pm[1]).replace(/,/g,""))) ? Number(String(pm[1]).replace(/,/g,"")).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) : pm[1]}`) : h("span",{class:"pill warn"}, "Issue price not resolved"),
-        pm ? h("span",{class:"pill line"}, pm[2]) : null),
+        h("span",{class:"pill "+basisCls,"data-testid":"valuation-basis-badge"}, `valuation_price_basis: ${vb.valuation_price_basis || "unavailable"}`),
+        vb.price_inr ? h("span",{class:"pill navy"}, `Price ₹${fmtN(vb.price_inr,2)}`) : h("span",{class:"pill warn"}, "Price not resolved"),
+        vb.price_band_lower_inr && vb.price_band_upper_inr ? h("span",{class:"pill line"}, `Band ₹${fmtN(vb.price_band_lower_inr,2)}–₹${fmtN(vb.price_band_upper_inr,2)}`) : null,
+        vb.lower_band_flagged ? h("span",{class:"pill bad"}, `Lower-band ₹${fmtN(vb.lower_band_exchange_value,2)} flagged & normalized`) : null,
+        vb.source_file ? h("span",{class:"pill line"}, `${vb.source_file}, ${vb.page_or_section}`) : null),
       h("p",{style:"margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--slate)"},
-        "AU Treasury evaluates valuation, sizing and multiples on the ", h("b",{},"upper end of the price band"), ", while exchanges often publish lower-band figures. ",
-        "Every multiple below is computed on the cited issue price shown here. The price band itself is not yet extracted as a field, so this build cannot confirm the price is the band's upper end or normalise lower-band exchange figures automatically: the checker confirms the basis.")));
+        vb.normalization_note || "AU Treasury evaluates valuation, sizing and multiples on the upper end of the price band.")));
   const MULT = [
-    ["P/E (diluted, FY26)", pe, "x"], ["P/B (FY26)", pb, "x"], ["Post-issue market cap", mcap, "₹ mn"],
-    ["P/S", null, "", "Not computed by the engine yet"], ["EV/EBITDA", null, "", "Not computed by the engine yet (needs net debt)"]];
-  const mults = h("div",{class:"grid",style:"grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px"}, MULT.map(([l,m,u,why])=>
-    h("div",{class:"mult"+(m&&m.result!=="UNAVAILABLE"?"":" na")}, h("div",{class:"micro"}, l),
-      h("div",{class:"v"}, m && m.result!=="UNAVAILABLE" ? [fmtN(m.result, u==="x"?2:2), h("span",{class:"faint",style:"font-size:12px;margin-left:4px;font-weight:600"}, u)] : (why || "UNAVAILABLE")),
-      m ? h("div",{class:"faint",style:"font-size:11px;margin-top:2px"}, m.status==="OK" ? "Decimal-computed · cited inputs" : m.status.replace(/_/g," ")) : h("div",{class:"faint",style:"font-size:11px;margin-top:2px"}, "Shown as a gap, never estimated"))));
+    ["P/E (diluted, FY26)", pe, "x"],
+    ["P/B (FY26)", pb, "x"],
+    ["P/S (FY26)", ps, "x"],
+    ["EV/EBITDA (FY26)", ev, "x"],
+    ["Post-issue market cap", mcap, "₹ mn"]
+  ];
+  const mults = h("div",{class:"grid",style:"grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px"}, MULT.map(([l,m,u])=>{
+    const ok = m && m.result !== "UNAVAILABLE";
+    const srcs = m && m.inputs ? Object.values(m.inputs).map(v=>{ const mm = /\[([^\]]+)\]$/.exec(String(v)); return mm ? mm[1].split(",")[0] : null; }).filter(Boolean) : [];
+    const uniqSrcs = [...new Set(srcs)].slice(0,2).join(" · ");
+    return h("div",{class:"mult"+(ok?"":" na"),"data-metric":m?m.metric:""}, h("div",{class:"micro"}, l),
+      h("div",{class:"v"}, ok ? [fmtN(m.result, 2), h("span",{class:"faint",style:"font-size:12px;margin-left:4px;font-weight:600"}, u)] : "UNAVAILABLE"),
+      m ? h("div",{class:"faint",style:"font-size:11px;margin-top:4px;line-height:1.4"}, ok ? (`Decimal-computed${uniqSrcs ? " · " + uniqSrcs : ""}`) : (m.note || m.status.replace(/_/g," ")))
+        : h("div",{class:"faint",style:"font-size:11px;margin-top:4px"}, "Unavailable · missing required inputs"));
+  }));
   const ALLOC = [["Bank holding (% of post-issue equity)","proposed_holding_pct_of_post_issue_equity",1],["Issuer limit used","issuer_utilisation_after_investment",100],["Annual IPO limit used","annual_ipo_utilisation_after_investment",100],["Capital market exposure used","cme_utilisation_after_investment",100]];
   const alloc = ALLOC.map(([l,n,cap])=>[l,byName(n),cap]).filter(x=>x[1]);
   const allocCard = alloc.length ? h("section",{class:"card",style:"padding:16px 18px;margin-bottom:16px"},

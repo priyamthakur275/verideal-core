@@ -18,7 +18,7 @@ from . import rating as rating_mod
 from .audit import AuditLog, Workflow
 from decimal import Decimal
 
-from .calc import fmt, run_metrics
+from .calc import fmt, public_valuation_basis, resolve_valuation_price, run_metrics
 from .exceptions import detect
 from .extraction import LLMExtractor, RuleExtractor, cross_check, to_records
 from .models import (CommentTargetType, Confidentiality, ExceptionCategory, ICNoteSection, ReviewerComment,
@@ -79,6 +79,7 @@ SECTION_CONTENT = {
               ["pat_margin_Q1FY2027", "gross_debt_to_net_worth_Q1FY2027", "eps_basic_to_diluted_FY2024"]),
     "Valuation": ([("issue_price", "offer"), ("eps_diluted", "FY2026"), ("nav_per_share", "FY2026"), ("ronw_reported", "FY2026")],
                   ["pe_at_issue_price_FY2026_diluted", "peer_median_pe_FY2026", "price_to_book_at_issue_FY2026",
+                   "price_to_sales_x", "enterprise_value_inr_mn", "ev_to_ebitda_x",
                    "return_on_net_worth_FY2026", "ronw_on_average_net_worth_FY2026"]),
     "Anchor assessment": ([("anchor_shares_allotted", "2026-10-14"), ("anchor_allocation_price", "2026-10-14"),
                            ("anchor_total_amount_inr", "2026-10-14"), ("anchor_dmf_shares", "2026-10-14"),
@@ -141,6 +142,7 @@ class Session:
         self.wf = Workflow(self.log)
         self.anchor = None
         self.anchor_metrics = []
+        self.valuation_basis: dict = {}
         for d in self.store.documents.values():
             self.log.record("INGEST_DOCUMENT", "system", "SYSTEM", f"{d.type}; tier {int(d.source_tier)}",
                             after=d.document_id, source_file=d.file_name)
@@ -281,6 +283,7 @@ class Session:
 
     # ---------------- stages 4-6 ----------------
     def recompute(self):
+        self.valuation_basis = public_valuation_basis(resolve_valuation_price(self.store))
         self.metrics = run_metrics(self.store)
         if self.anchor and self.anchor.get("allocations"):
             ofs, _ = self.store.resolve("offer_for_sale_shares", "offer")
@@ -369,7 +372,13 @@ class Session:
         md = {m.metric: m for m in self.metrics}
         pe, med = md.get("pe_at_issue_price_FY2026_diluted"), md.get("peer_median_pe_FY2026")
         if pe is not None and med is not None and pe.result is not None and med.result is not None:
-            out.append(f"[COMPUTED] Valuation context: {fmt(pe.result)}x FY26 diluted P/E at Rs700 vs listed-peer median "
+            px_raw = (getattr(self, "valuation_basis", None) or {}).get("price_inr")
+            if px_raw is not None:
+                px_d = Decimal(str(px_raw))
+                px_txt = f"Rs{int(px_d)}" if px_d == int(px_d) else f"Rs{fmt(px_d)}"
+            else:
+                px_txt = "issue price"
+            out.append(f"[COMPUTED] Valuation context: {fmt(pe.result)}x FY26 diluted P/E at {px_txt} vs listed-peer median "
                        f"{fmt(med.result)}x (RHP peer table); FY26 revenue fell {fmt(-md['revenue_growth_FY2026'].result)}% YoY.")
         return out
 
@@ -535,7 +544,8 @@ class Session:
                     anchor_metrics=self.anchor_metrics, risk_insights=self.risk_insights(), tests=self.tests,
                     conclusion=self.conclusion, exceptions=self.exceptions, sections=self.sections, log=self.log,
                     workflow=self.wf, policy=self.policy, scenario=self.scenario, template=self.template,
-                    badges=pkg.badges(self.policy, self.scenario), comments=list(self.comments))
+                    badges=pkg.badges(self.policy, self.scenario), comments=list(self.comments),
+                    valuation_basis=getattr(self, "valuation_basis", {}))
 
 
 DEMO_RESOLUTIONS = [  # (conflict subject, preferred document_id, rationale)

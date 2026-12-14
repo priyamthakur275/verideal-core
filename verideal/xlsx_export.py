@@ -45,9 +45,15 @@ def build(res: dict, path: str) -> dict:
     ws = wb.active
     ws.title = "README"
     syn_leg = "yellow fill = SYNTHETIC demo input; " if b["synthetic_inputs"] else ""
+    vb = res.get("valuation_basis") or {}
+    vb_line = (
+        f"Valuation basis: {vb.get('valuation_price_basis', 'unavailable')} — {vb.get('normalization_note', '')}"
+        if vb else "Valuation basis: see Calculations sheet."
+    )
     lines = [
         ("FolioProof - IPO Working (machine draft)", BOLD),
         ("Template: " + res["template"]["label"] + "    As-of: " + store.as_of.isoformat() + "    Version: " + str(res["log"].version), BLACK),
+        (vb_line, BLACK),
         ("Legend: blue = [EXTRACTED] source fact (input); black = [COMPUTED] live Excel formula; green = cross-sheet link; "
          + syn_leg + "[AI NARRATIVE] appears only in the IC note.", BLACK),
         ("Every fact carries source file, page/section, tier, confidence and validation status (sheet Extracted).", BLACK),

@@ -16,6 +16,7 @@ cited page and must contain the value.
 from __future__ import annotations
 
 import re
+from decimal import Decimal, InvalidOperation
 
 from .parsing import ParsedDocument
 
@@ -55,6 +56,9 @@ ROWS = [
     (r"(?:[-–—]\s*)?Diluted\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)", "eps_diluted", "financial", "INR"),
     (r"Net\s+cash\s+(?:flows?\s+)?[a-z/(), -]{0,55}?operating\s+activities(?:\s*[-–—]?\s*\(\s*[AI1]\s*\))?",
      "operating_cash_flow", "risk", None),
+    (r"Cash\s+(?:and|&)\s+cash\s+equivalents\s+at\s+(?:the\s+)?end\s+of\s+(?:the\s+)?(?:year|period)"
+     r"(?:\s*/\s*(?:year|period))?(?:\s*\(\s*refer\s+note\s+\d+\s*\))?",
+     "cash_and_cash_equivalents", "financial", None),
 ]
 
 _TOK = re.compile(
@@ -160,10 +164,42 @@ def page_priority(flat: str, field: str) -> int:
     if field in {"net_worth", "ronw_reported", "ebitda", "eps_diluted", "restated_profit"} and \
             "accounting ratios" in low and ("restated" in low or "sebi icdr" in low or "other financial information" in low):
         return 3
-    if field == "operating_cash_flow" and ("statement of cash flows" in low or "cash flow statement" in low
-                                           or "negative cash flow" in low or "negative net cash flow" in low):
+    if field in {"operating_cash_flow", "cash_and_cash_equivalents"} and (
+            "statement of cash flows" in low or "cash flow statement" in low
+            or "negative cash flow" in low or "negative net cash flow" in low):
         return 2
     return 1 if "restated" in low else 0
+
+
+def _pos_dec(s: str) -> Decimal | None:
+    try:
+        v = Decimal((s or "").replace(",", "").strip())
+        return v if v > 0 else None
+    except InvalidOperation:
+        return None
+
+
+_PB_RANGE_LABELED = re.compile(
+    r"(?:Offer\s+|Issue\s+)?Price\s+Band\s*(?:of|is|has\s+been\s+fixed\s+at|:|-|–)?\s*"
+    r"(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?\s*(?:to|[-–—])\s*"
+    r"(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?(?:\s*per\s+Equity\s+Share)?",
+    re.I,
+)
+_PB_RANGE_PER_SHARE = re.compile(
+    r"(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?\s*(?:to|[-–—])\s*"
+    r"(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?\s*per\s+Equity\s+Share",
+    re.I,
+)
+_PB_FLOOR = re.compile(
+    r"(?:Floor\s+Price|Lower\s+(?:End|Limit)\s+of\s+(?:the\s+)?Price\s+Band)(?:\s*\([^)]*\))?\s*"
+    r"(?:of|is|:|-|–)?\s*(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?(?!\s*times)",
+    re.I,
+)
+_PB_CAP = re.compile(
+    r"(?:Cap\s+Price|Upper\s+(?:End|Limit)\s+of\s+(?:the\s+)?Price\s+Band)(?:\s*\([^)]*\))?\s*"
+    r"(?:of|is|:|-|–)?\s*(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(?:/-)?(?!\s*times)",
+    re.I,
+)
 
 
 class ICDRStandardExtractor:
@@ -236,6 +272,31 @@ class ICDRStandardExtractor:
                 add("fresh_issue_amount", "objects", "0", "INR_mn", "offer", pg.pdf_page, m.group(0),
                     "OFFER FOR SALE ONLY", basis="pure_ofs_no_company_proceeds")
 
+            # ---- generic SEBI price band (range / floor / cap) ----
+            pb_m = _PB_RANGE_LABELED.search(flat) or _PB_RANGE_PER_SHARE.search(flat)
+            if pb_m:
+                lo_v, hi_v = _pos_dec(pb_m.group(1)), _pos_dec(pb_m.group(2))
+                if lo_v is not None and hi_v is not None and lo_v <= hi_v:
+                    add("price_band_lower_inr", "issue", pb_m.group(1), "INR", "offer", pg.pdf_page, pb_m.group(0),
+                        "PRICE BAND", basis="sebi_price_band_range")
+                    add("price_band_upper_inr", "issue", pb_m.group(2), "INR", "offer", pg.pdf_page, pb_m.group(0),
+                        "PRICE BAND", basis="sebi_price_band_range")
+            else:
+                fm, cm = _PB_FLOOR.search(flat), _PB_CAP.search(flat)
+                fv = _pos_dec(fm.group(1)) if fm else None
+                cv = _pos_dec(cm.group(1)) if cm else None
+                if fv is not None and cv is not None and fv <= cv:
+                    add("price_band_lower_inr", "issue", fm.group(1), "INR", "offer", pg.pdf_page, fm.group(0),
+                        "PRICE BAND", basis="sebi_price_band_floor_cap")
+                    add("price_band_upper_inr", "issue", cm.group(1), "INR", "offer", pg.pdf_page, cm.group(0),
+                        "PRICE BAND", basis="sebi_price_band_floor_cap")
+                elif cv is not None and fm is None:
+                    add("price_band_upper_inr", "issue", cm.group(1), "INR", "offer", pg.pdf_page, cm.group(0),
+                        "PRICE BAND", basis="sebi_price_band_cap")
+                elif fv is not None and cm is None:
+                    add("price_band_lower_inr", "issue", fm.group(1), "INR", "offer", pg.pdf_page, fm.group(0),
+                        "PRICE BAND", basis="sebi_price_band_floor")
+
             # ---- risk factor: customer concentration, either sentence order ----
             m = re.search(r"((?:three|six|nine) months.{0,160}?)top (?:10|ten) customers contributed.{0,220}?which constituted "
                           r"((?:[\d.]+\s?%,?\s*(?:and\s+)?){2,5})respectively", flat, re.I)
@@ -289,7 +350,7 @@ class ICDRStandardExtractor:
                     ctx_ok = (stmt_ctx is not None
                               and not _STMT_BREAK.search(flat[:rm0.start()]))
                     if pr == 0 and ctx_ok:
-                        if stmt_ctx["kind"] == "cash_flow" and field == "operating_cash_flow":
+                        if stmt_ctx["kind"] == "cash_flow" and field in {"operating_cash_flow", "cash_and_cash_equivalents"}:
                             pr = 2
                         elif stmt_ctx["kind"] == "pnl" and field in {"revenue_from_operations", "total_income", "restated_profit", "eps_diluted"}:
                             pr = 3
