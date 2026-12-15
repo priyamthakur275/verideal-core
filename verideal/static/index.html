@@ -9,11 +9,11 @@
 :root{
   --canvas:#F4F5F7; --card:#FFFFFF; --line:#E2E5EA; --line-2:#EEF0F3; --hover:#F7F8FA;
   --navy:#14213D; --navy-2:#1E2E52; --navy-3:#2B3F6B;
-  --ink:#111827; --slate:#374151; --muted:#6B7280; --faint:#9CA3AF;
-  --amber:#B45309; --amber-soft:#FEF4E2; --amber-ink:#8A4B0B;
-  --emerald:#0F7A4F; --emerald-soft:#E8F4EE; --emerald-ink:#0B5E3D;
-  --crimson:#B42318; --crimson-soft:#FDEDEB; --crimson-ink:#912018;
-  --blue:#2457C5; --blue-soft:#EBF1FC; --blue-ink:#1E4199;
+  --ink:#111827; --slate:#374151; --muted:#4B5563; --faint:#596270;
+  --amber:#B45309; --amber-soft:#FEF4E2; --amber-ink:#854D0E;
+  --emerald:#047857; --emerald-soft:#E8F4EE; --emerald-ink:#065F46;
+  --crimson:#B91C1C; --crimson-soft:#FDEDEB; --crimson-ink:#991B1B;
+  --blue:#1D4ED8; --blue-soft:#EBF1FC; --blue-ink:#1E40AF;
   --grey-soft:#F1F3F5;
   --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --display:var(--sans);
@@ -363,7 +363,8 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
 .up-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
 .up-h .pill{display:none}
 .dz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:18px 14px;border:1px dashed #C9CFD8;border-radius:8px;background:#FAFBFC;cursor:pointer}
-.dz:hover,.dz:focus-visible{border-color:var(--blue);background:#F6F9FE;outline:none}
+.dz:hover{border-color:var(--blue);background:#F6F9FE}
+.dz:focus-visible{border-color:var(--blue);background:#F6F9FE;outline:2px solid var(--blue);outline-offset:2px}
 .dz.over{border-color:var(--blue);background:#EEF3FC}
 .dz.has{border-style:solid;border-color:#9FCDB5;background:#F3FAF6}
 .dz-ic{color:var(--muted)}
@@ -451,7 +452,8 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
 .policy-next{color:var(--ink);font-weight:500;font-size:12.5px;line-height:1.45}
 .policy-note{font-size:11.5px;color:var(--slate);margin-top:4px;line-height:1.45}
 .policy-cmt{margin-top:6px}
-.policy-cmt .drawer-h{height:28px;font-size:11.5px}
+.policy-cmt .drawer-h{height:auto;min-height:28px;padding:4px 9px;font-size:11.5px}
+.policy-cmt .drawer-h .faint{display:none}
 @page{size:A4;margin:11mm}
 @media print{
   html,body{height:auto;background:#fff!important;color:#111827!important;font-size:9.5pt}
@@ -480,14 +482,28 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
 .waking .spin{ width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--navy, #14213D); animation: spin 0.8s linear infinite; flex: none; }
 @keyframes spin{ to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce){ .waking .spin{ animation: none; } }
-/* phone: every two-column grid stacks; long figures wrap inside their card */
+/* phone & narrow panes: stack grids and wrap figures cleanly with 0 horizontal overflow */
 @media (max-width: 760px){
+  body, #app, .main{ overflow-x: clip; }
+  .top{ padding: 0 10px; gap: 6px; flex-wrap: nowrap; }
+  .top .search{ width: auto; flex: 0 1 auto; padding: 0 8px; }
+  .top .search .kbd{ display: none; }
+  .top .seg button{ padding: 0 7px; font-size: 11px; }
   .grid[style*="grid-template-columns"]{ grid-template-columns: minmax(0,1fr) !important; }
   .card, .card *{ min-width: 0; }
-  .kv-list .r, .kv-list b{ white-space: normal; overflow-wrap: anywhere; }
-  .card-h{ flex-wrap: wrap; gap: 8px; }
-  .seg{ flex-wrap: wrap; max-width: 100%; }
-  table.tbl{ display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kv-list .r, .kv-list b, .row-flex{ white-space: normal; overflow-wrap: anywhere; }
+  .row-flex[style*="flex-wrap:nowrap"]{ flex-wrap: wrap !important; }
+  .deal-head, .ph-h, .card-h, .up-h, .ledger-banner{ flex-wrap: wrap; gap: 8px; }
+  .dsteps, .delivs, .recon, .recon-stats, .memo-meta, .audit-kpis{ grid-template-columns: minmax(0,1fr) !important; }
+  .dstep{ border-right: 0; border-bottom: 1px solid var(--line-2); }
+  .dstep:last-child{ border-bottom: 0; }
+  .alloc{ grid-template-columns: minmax(0,1fr) minmax(80px,1fr) 52px; gap: 8px; }
+  .exc{ grid-template-columns: auto minmax(0,1fr); gap: 8px 10px; }
+  .exc > div:last-child{ grid-column: 2; flex-direction: row !important; align-items: center !important; justify-content: space-between; }
+  .fpills, .seg{ flex-wrap: wrap; max-width: 100%; }
+  .tblwrap{ max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.tbl{ min-width: 0; }
+  .memo-facts .fact{ grid-template-columns: auto minmax(0,1fr); }
 }
 </style>
 </head>
@@ -626,7 +642,7 @@ const BENCH = [
 /* ---------- session, auth headers ---------- */
 const DEFAULT_ACTOR = {MAKER:"analyst_a", CHECKER:"checker_b", VIEWER:"viewer_c"};
 const ui = { role:"MAKER", user:"analyst_a", route:"brief", domain:"ALL", q:"", sel:null, diffFilter:"ALL",
-  excFilter:"OPEN", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null };
+  excFilter:"ALL", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null };
 let ST = null, DIFF = null, loadingP = null;
 try { const c = localStorage.getItem("fp.rail"); if (c === "1") document.documentElement.dataset.rail = "c"; } catch(e){}
 
@@ -705,7 +721,7 @@ async function copy(text, el){
 }
 
 /* ---------- derived data ---------- */
-const fmtN = (v, d=2) => { const n = Number(String(v).replace(/,/g,"")); if (!isFinite(n)) return String(v); return n.toLocaleString("en-US",{minimumFractionDigits:0, maximumFractionDigits:d}); };
+const fmtN = (v, d=2) => { if (v===undefined || v===null || v==="") return "—"; const n = Number(String(v).replace(/,/g,"")); if (!isFinite(n)) return String(v); return n.toLocaleString("en-US",{minimumFractionDigits:0, maximumFractionDigits:d}); };
 const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
 const pageNo = p => { const m = /p\.\s*(\d+)/.exec(p||""); return m ? +m[1] : null; };
 const short = (x, n=10) => (x||"").slice(0,n);
@@ -820,7 +836,7 @@ function finChart(includeQ){
     s("rect",{width:"6",height:"6",fill:"#FDEDEB"}), s("line",{x1:"0",y1:"0",x2:"0",y2:"6",stroke:"#E3A39D","stroke-width":"2"}))));
   for (let v=min; v<=max+1e-9; v+=step){
     svg.appendChild(s("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v===0?"#94A3B8":"#EEF2F7","stroke-width":v===0?1:1}));
-    svg.appendChild(s("text",{x:L-8,y:y(v)+4,"text-anchor":"end","font-size":"10.5",fill:"#94A3B8","font-variant-numeric":"tabular-nums"}, fmtN(v,0)));
+    svg.appendChild(s("text",{x:L-8,y:y(v)+4,"text-anchor":"end","font-size":"10.5",fill:"#4B5563","font-variant-numeric":"tabular-nums"}, fmtN(v,0)));
   }
   periods.forEach((p,i)=>{
     const gx = L + i*gw + (gw - bw*3 - 8)/2;
@@ -1179,7 +1195,7 @@ function openIpoAuditModal(b){
         h("dt",{},"Excel reconciliation"), h("dd",{}, b.formulas_reconciled != null ? `${b.formulas_reconciled}/${b.formulas_reconciled} MATCH (${b.numerical_accuracy_pct}%) · ${b.workbook_formula_errors ?? 0} errors in LibreOffice` : "—"),
         h("dt",{},"Governance guard"), h("dd",{}, h("span",{class:"pill "+(b.conclusion_blocked===false?"ok":"bad")}, b.conclusion_blocked===false ? "RELEASED BY CHECKER" : "AUTOMATED CONCLUSION BLOCKED")),
         b.historical_blind_note ? [h("dt",{},"Blind history"), h("dd",{}, b.historical_blind_note)] : null,
-        h("dt",{},"Frozen hashes"), h("dd",{}, hashes.length ? h("div",{class:"row-flex",style:"gap:6px"}, hashes.map(([k,v])=>h("button",{class:"hash",title:`${k}: ${v}\nClick to copy`,onclick:e=>copy(String(v),e.currentTarget)}, h("span",{class:"faint"}, k.replace(/_/g," ")+" "), short(String(v),14), icon("copy","ic sm")))) : h("span",{class:"faint"},"Recorded in "+b.src)),
+        h("dt",{},"Frozen hashes"), h("dd",{}, hashes.length ? h("div",{class:"row-flex",style:"gap:6px"}, hashes.map(([k,v])=>h("button",{class:"hash","aria-label":`Copy ${k.replace(/_/g," ")} checksum`,title:`${k}: ${v}\nClick to copy`,onclick:e=>copy(String(v),e.currentTarget)}, h("span",{class:"faint"}, k.replace(/_/g," ")+" "), short(String(v),14), icon("copy","ic sm")))) : h("span",{class:"faint"},"Recorded in "+b.src)),
         h("dt",{},"Summary"), h("dd",{}, b.note))));
   document.body.appendChild(sc);
   sc.querySelector("button").focus();
@@ -1433,10 +1449,10 @@ VIEWS.calc = () => {
       h("tbody",{}, groups.flatMap(g=>[h("tr",{class:"grp"}, h("td",{colspan:5}, g)), ...ms.filter(m=>calcGroup(m)===g).map(m=>{
         const na = m.result==="UNAVAILABLE";
         return h("tr",{},
-          h("td",{style:"min-width:170px"}, h("div",{style:"font-weight:650;color:var(--ink)"}, prettyField(m.metric)), m.note ? h("div",{class:"faint",style:"font-size:11.5px;max-width:260px"}, m.note) : null),
+          h("td",{style:"min-width:170px"}, h("div",{style:"font-weight:650;color:var(--ink)"}, prettyField(m.metric)), m.note ? h("div",{class:"faint",style:"font-size:11.5px;max-width:260px"}, tidyUnits(m.note)) : null),
           h("td",{}, h("code",{class:"fx"}, m.formula)),
           h("td",{style:"min-width:220px"}, Object.entries(m.inputs||{}).map(([k,v])=>{ const mm = /^(.*?)\s\[(.*)\]$/.exec(String(v)); const val = mm ? mm[1] : String(v);
-            return h("div",{class:"inp"}, h("span",{class:"k"}, k.replace(/@/," · ")), h("span",{class:"tnum "+(/CONFLICT/.test(val)?"bad":"")}, /CONFLICT/.test(val) ? "CONFLICT" : fmtN(val,4)), mm ? h("span",{class:"src"}, mm[2]) : null); })),
+            return h("div",{class:"inp"}, h("span",{class:"k"}, k.replace(/@/," · ").replace(/_inr_mn\b/g," (₹ mn)")), h("span",{class:"tnum "+(/CONFLICT/.test(val)?"bad":"")}, /CONFLICT/.test(val) ? "CONFLICT" : tidyUnits(fmtN(val,4))), mm ? h("span",{class:"src"}, mm[2]) : null); })),
           h("td",{class:"r tnum",style:"white-space:nowrap"}, na ? h("span",{class:"faint",style:"font-weight:700"}, "UNAVAILABLE") : [h("span",{style:"font-weight:600;color:var(--ink);font-size:14px"}, fmtN(m.result,4)), h("span",{class:"faint",style:"margin-left:5px;font-size:11.5px"}, unitLbl(m.unit))]),
           h("td",{}, m.status==="OK" ? h("span",{class:"pill ok"}, icon("check","ic sm"), "COMPUTED") : m.status==="UNRESOLVED_CONFLICT" ? h("span",{class:"pill bad"}, h("span",{class:"dot"}), "BLOCKED · CONFLICT") : statusPill(m.status)));
       })])))))) ;
@@ -1588,40 +1604,48 @@ const CAT_ORDER = ["CONFLICTING_VALUE","POLICY_BREACH","MISSING_FIELD","UNSUPPOR
 const CAT_WHY = {CONFLICTING_VALUE:"Sources disagree; dependent metrics are blocked", POLICY_BREACH:"An AU rule could not pass automatically", MISSING_FIELD:"A mandatory field was not found in any source",
   UNSUPPORTED_CALCULATION:"A metric cannot be computed from current inputs", STALE_MARKET_DATA:"Market data older than 24 h at the as-of time", LOW_CONFIDENCE:"Tier-5 or low-confidence values to confirm against the RHP"};
 const SEV_ORDER = ["CRITICAL","HIGH","MEDIUM","LOW","INFO"];
-const expanded = new Set();
+const SEV_WHY = {
+  CRITICAL: "Critical: must be resolved or supplied before sign-off can proceed.",
+  HIGH: "High: sources disagree and block dependent calculations until a checker picks one.",
+  MEDIUM: "Medium: stale snapshot or uncomputable ratio requiring verification.",
+  LOW: "Low: unconfirmed Tier-5 or advisory item to cross-check against the RHP.",
+  INFO: "Info: logged note for completeness."
+};
 VIEWS.exceptions = () => {
   const all = ST.exceptions, isChecker = ui.role==="CHECKER";
-  if (!["ALL","OPEN","RESOLVED","CONFLICTS"].includes(ui.excFilter)) ui.excFilter = "OPEN";
+  if (!["ALL","OPEN","RESOLVED","CONFLICTS"].includes(ui.excFilter)) ui.excFilter = "ALL";
   const F = {ALL:()=>true, OPEN:e=>!e.resolved, RESOLVED:e=>e.resolved, CONFLICTS:e=>e.category==="CONFLICTING_VALUE"};
   const base = all.filter(F[ui.excFilter]);
   const cats = Object.entries(base.reduce((a,e)=>(a[e.category]=(a[e.category]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
   if (ui.excCat!=="ALL" && !cats.some(c=>c[0]===ui.excCat)) ui.excCat = "ALL";
-  const list = base.filter(e=>ui.excCat==="ALL"||e.category===ui.excCat).sort((a,b)=>SEV_ORDER.indexOf(a.severity)-SEV_ORDER.indexOf(b.severity));
+  const list = base.filter(e=>ui.excCat==="ALL"||e.category===ui.excCat)
+    .sort((a,b)=>(SEV_ORDER.indexOf(a.severity)-SEV_ORDER.indexOf(b.severity)) || (CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category)));
   const openN = all.filter(e=>!e.resolved).length, conflictsOpen = all.filter(e=>e.category==="CONFLICTING_VALUE" && !e.resolved).length;
-  const sevOpen = SEV_ORDER.map(s=>[s, all.filter(e=>!e.resolved && e.severity===s).length]).filter(x=>x[1]);
+  const sevCounts = SEV_ORDER.map(s=>[s, base.filter(e=>e.severity===s).length]).filter(x=>x[1]);
   return h("div",{},
-    pageHead("Exceptions", "Everything the system could not settle on its own. A disputed value blocks every metric that uses it until a checker picks a source and records why."),
+    pageHead("Exceptions", `Showing ${list.length} of ${all.length} exceptions, grouped by severity (critical first). Every exception type states why it matters before sign-off.`),
     h("section",{class:"card",style:"padding:16px 18px;margin-bottom:16px"},
       h("div",{class:"row-flex",style:"justify-content:space-between"},
         h("div",{class:"fpills",role:"tablist"}, [["ALL","All",all.length],["OPEN","Open",openN],["RESOLVED","Resolved",all.length-openN],["CONFLICTS","Conflicts",all.filter(e=>e.category==="CONFLICTING_VALUE").length]]
           .map(([id,l,n])=>h("button",{class:ui.excFilter===id?"on":"",role:"tab","aria-selected":String(ui.excFilter===id),onclick:()=>{ui.excFilter=id; ui.excCat="ALL"; render();}}, l, h("b",{}, String(n))))),
-        h("div",{class:"row-flex",style:"gap:12px"}, sevOpen.map(([s,n])=>h("span",{class:"row-flex",style:"gap:6px;font-size:12.5px"}, h("span",{class:"sev",style:`margin:0;background:${SEV_COLOR[s]}`}), h("b",{class:"tnum",style:"color:var(--ink)"}, String(n)), s.toLowerCase())),
+        h("div",{class:"row-flex",style:"gap:12px"}, sevCounts.map(([s,n])=>h("span",{class:"row-flex",style:"gap:6px;font-size:12.5px"}, h("span",{class:"sev",style:`margin:0;background:${SEV_COLOR[s]}`}), h("b",{class:"tnum",style:"color:var(--ink)"}, String(n)), s)),
           conflictsOpen ? h("span",{class:"pill bad"}, `${conflictsOpen} conflict${conflictsOpen>1?"s":""} blocking metrics`) : null)),
-      h("div",{class:"stack",style:"height:10px;margin-top:14px"}, cats.map(([c,n])=>h("i",{style:`width:${pct(n,base.length)}%;background:${CAT_COLOR[c]||"#94A3B8"}`,title:`${catLabel(c)}: ${n}`}))),
+      h("div",{class:"stack",style:"height:10px;margin-top:14px"}, cats.map(([c,n])=>h("i",{style:`width:${pct(n,base.length)}%;background:${CAT_COLOR[c]||"#94A3B8"}`,title:`${catLabel(c)}: ${n} — ${CAT_WHY[c]||""}`}))),
       h("div",{class:"chips",style:"margin-top:12px"}, h("button",{class:"chip"+(ui.excCat==="ALL"?" on":""),onclick:()=>{ui.excCat="ALL"; render();}}, "All categories", h("b",{}, String(base.length))),
-        cats.map(([c,n])=>h("button",{class:"chip"+(ui.excCat===c?" on":""),onclick:()=>{ui.excCat=c; render();}}, h("i",{style:`width:8px;height:8px;border-radius:2px;background:${CAT_COLOR[c]||"#94A3B8"}`}), catLabel(c), h("b",{}, String(n)))))),
+        cats.map(([c,n])=>h("button",{class:"chip"+(ui.excCat===c?" on":""),title:CAT_WHY[c]||"",onclick:()=>{ui.excCat=c; render();}}, h("i",{style:`width:8px;height:8px;border-radius:2px;background:${CAT_COLOR[c]||"#94A3B8"}`}), catLabel(c), h("b",{}, String(n)))))),
     !isChecker && ui.role!=="VIEWER" && openN ? h("div",{class:"quote",style:"margin-bottom:12px;border-left-color:var(--blue);background:#EFF6FF"}, "Resolving exceptions is a CHECKER action. Switch role to CHECKER in the top bar to select sources and acknowledge items.") : null,
     h("section",{class:"card"}, list.length ? excGroups(list, isChecker) : h("div",{class:"empty"}, icon("check"), h("div",{}, "Nothing in this view."))));
 };
 function excGroups(list, isChecker){
-  const groups = CAT_ORDER.concat([...new Set(list.map(e=>e.category))].filter(c=>!CAT_ORDER.includes(c))).map(c=>[c, list.filter(e=>e.category===c)]).filter(g=>g[1].length);
-  return groups.flatMap(([c, items])=>{
-    const lim = ["STALE_MARKET_DATA","LOW_CONFIDENCE"].includes(c) && !expanded.has(c) && ui.excCat!==c ? 4 : items.length;
-    return [h("div",{class:"grp-h"}, h("i",{style:`width:10px;height:10px;border-radius:3px;background:${CAT_COLOR[c]||"#94A3B8"}`}), catLabel(c), h("span",{class:"pill line",style:"height:19px;font-size:10.5px"}, String(items.length)),
-        h("span",{class:"faint",style:"font-weight:500;font-size:12px"}, CAT_WHY[c]||"")),
-      ...items.slice(0,lim).map(e=>excRow(e,isChecker)),
-      lim < items.length ? h("div",{style:"padding:10px 18px;border-bottom:1px solid var(--line-2)"}, h("button",{class:"btn ghost sm",onclick:()=>{expanded.add(c); render();}}, `Show ${items.length-lim} more ${catLabel(c).toLowerCase()} items`)) : null];
-  });
+  const sevs = SEV_ORDER.concat([...new Set(list.map(e=>e.severity))].filter(s=>!SEV_ORDER.includes(s))).map(s=>[s, list.filter(e=>e.severity===s)]).filter(g=>g[1].length);
+  return sevs.flatMap(([s, items])=>[
+    h("div",{class:"grp-h"},
+      h("span",{class:"sev",style:`margin:0;background:${SEV_COLOR[s]||"#4B5563"}`}),
+      statusPill(s),
+      h("span",{class:"pill line",style:"height:19px;font-size:10.5px"}, `${items.length} item${items.length===1?"":"s"}`),
+      h("span",{class:"muted",style:"font-weight:500;font-size:12px"}, SEV_WHY[s] || "")),
+    ...items.map(e=>excRow(e, isChecker))
+  ]);
 }
 function parseEv(s){ const m = /^([^=]+)=(.*?)\s\[(.*)\]$/.exec(s||""); return m ? {id:m[1].trim(), value:m[2], where:m[3]} : {id:null, value:"", where:s}; }
 function excRow(e, isChecker){
@@ -1634,7 +1658,7 @@ function excRow(e, isChecker){
     h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:8px"}, h("span",{class:"micro"}, conflict ? "Checker resolution · select the source to use" : "Checker resolution · acknowledge with rationale"),
       conflict ? h("span",{class:"faint",style:"font-size:11.5px"}, "Highest-tier source is pre-selected; your choice and rationale are logged") : null),
     conflict ? h("div",{class:"ev"}, evs.map(v=>h("label",{class:"evopt"}, h("input",{type:"radio",name,value:v.id||"",checked:v===best?true:null}),
-      h("div",{style:"min-width:0"}, h("b",{class:"tnum",style:"color:var(--ink)"}, fmtN(v.value,4)), h("div",{class:"faint",style:"word-break:break-word"}, v.where)),
+      h("div",{style:"min-width:0"}, h("b",{class:"tnum",style:"color:var(--ink)"}, tidyUnits(fmtN(v.value,4))), h("div",{class:"faint",style:"word-break:break-word"}, tidyUnits(v.where))),
       h("span",{class:"pill line",style:"margin-left:auto"}, "T"+(tierOf(v.where)<9?tierOf(v.where):"?")),
       v.id && ST.fields.some(f=>f.record_id===v.id) ? h("button",{class:"btn ghost sm",onclick:ev=>{ev.preventDefault(); openEvidence(v.id);}}, "Open page") : null))) : null,
     h("div",{class:"row-flex",style:"margin-top:8px;flex-wrap:nowrap"}, rat,
@@ -1650,14 +1674,15 @@ function excRow(e, isChecker){
     const open = panel.classList.toggle("hidden") === false; if (open) ui.openExc.add(e.exception_id); else ui.openExc.delete(e.exception_id);
     toggleBtn.textContent = open ? "Close" : "Resolve"; toggleBtn.classList.toggle("primary", open); }}, ui.openExc.has(e.exception_id) ? "Close" : "Resolve");
   return h("div",{class:"exc"+(e.resolved?" done":"")},
-    h("span",{class:"sev",style:`background:${SEV_COLOR[e.severity]||"#94A3B8"}`,title:e.severity}),
+    h("span",{class:"sev",style:`background:${SEV_COLOR[e.severity]||"#4B5563"}`,title:e.severity}),
     h("div",{style:"min-width:0"},
       h("div",{class:"row-flex",style:"gap:8px"}, h("span",{class:"sub"}, prettyField(e.subject)), h("span",{class:"pill line",style:"height:19px;font-size:10px"}, catLabel(e.category)), h("span",{class:"mono faint",style:"font-size:10.5px"}, e.exception_id)),
-      h("div",{class:"msg"}, e.message),
-      e.required_action && !e.resolved ? h("div",{class:"faint",style:"font-size:12px;margin-top:3px"}, "Required: " + e.required_action) : null,
-      !conflict && evs.length && !e.resolved ? h("div",{class:"faint",style:"font-size:11.5px;margin-top:4px;word-break:break-word"}, evs.slice(0,3).map(v=>v.where).join(" · ")) : null,
+      CAT_WHY[e.category] ? h("div",{class:"muted",style:"font-size:11.5px;margin-top:2px"}, h("b",{style:"color:var(--ink);font-weight:500"},"Why it matters: "), CAT_WHY[e.category]) : null,
+      h("div",{class:"msg"}, tidyUnits(e.message)),
+      e.required_action && !e.resolved ? h("div",{class:"faint",style:"font-size:12px;margin-top:3px"}, "Required: " + tidyUnits(e.required_action)) : null,
+      !conflict && evs.length && !e.resolved ? h("div",{class:"faint",style:"font-size:11.5px;margin-top:4px;word-break:break-word"}, evs.slice(0,3).map(v=>tidyUnits(v.where)).join(" · ")) : null,
       e.resolved ? h("div",{class:"quote",style:"margin-top:8px;border-left-color:var(--emerald);background:#F0FDF4"},
-        h("b",{}, e.selected_value ? `Selected ${e.selected_value}` : "Acknowledged"), ` by ${e.resolved_by} · ${(e.resolved_at||"").slice(0,16).replace("T"," ")} UTC`, h("div",{}, e.rationale)) : null,
+        h("b",{}, e.selected_value ? `Selected ${tidyUnits(e.selected_value)}` : "Acknowledged"), ` by ${e.resolved_by} · ${(e.resolved_at||"").slice(0,16).replace("T"," ")} UTC`, h("div",{}, tidyUnits(e.rationale))) : null,
       e.resolved ? null : panel),
     h("div",{style:"display:flex;flex-direction:column;align-items:flex-end;gap:6px"}, statusPill(e.severity),
       !e.resolved ? guardWrap(toggleBtn, isChecker ? null : "Switch role to CHECKER to resolve") : h("span",{class:"pill ok"}, icon("check","ic sm"), "RESOLVED")));
@@ -1748,7 +1773,7 @@ VIEWS.icnote = () => {
     const notDrafted = /^Not yet drafted/i.test(raw);
     const human0 = /human decision/i.test(s.section_name);
     const badge = notDrafted ? "NOT DRAFTED" : human0 ? "FIXED TEXT" : /^\[RULES ENGINE\]/.test(s.narrative||"") ? "RULES ENGINE"
-      : /^\[REVIEWER\]/.test(s.narrative||"") ? "REVIEWER EDIT" : /\(offline template\)/.test(s.narrative||"") ? "TEMPLATE DRAFT" : "AI DRAFT";
+      : /^\[REVIEWER\]/.test(s.narrative||"") ? "REVIEWER EDIT" : /\(offline template\)/.test(s.narrative||"") ? "TEMPLATE DRAFT" : "MODEL DRAFT";
     const badgeNote = badge==="RULES ENGINE" ? "Rolled up from the policy results below" : badge==="FIXED TEXT" ? "Completed by authorised humans only"
       : badge==="TEMPLATE DRAFT" ? "Written from the cited facts below · pending review" : "Grounded only in the cited facts below";
     const ta = h("textarea",{class:"in",disabled:!isMaker,style:"min-height:140px"}, raw);
@@ -1957,7 +1982,7 @@ VIEWS.audit = () => {
   const rd = ST.readiness;
   const pills = (key, list, cur, set) => h("div",{class:"chips"}, h("button",{class:"chip"+(cur==="ALL"?" on":""),onclick:()=>{ set("ALL"); render(); }}, "All", h("b",{}, String(all.length))),
     list.map(x=>h("button",{class:"chip"+(cur===x?" on":""),onclick:()=>{ set(x); render(); }}, key==="user_or_system_action" ? x.replace(/_/g," ").toLowerCase() : x, h("b",{}, String(count(key,x))))));
-  const hashBadge = (lbl, v) => h("button",{class:"hash",title:`${v}\nClick to copy`,onclick:e=>copy(v,e.currentTarget)}, h("span",{class:"faint"}, lbl), short(v,10)+"…", icon("copy","ic sm"));
+  const hashBadge = (lbl, v) => h("button",{class:"hash","aria-label":`Copy ${lbl||"SHA-256"} hash ${short(v,8)}`,title:`${v}\nClick to copy`,onclick:e=>copy(v,e.currentTarget)}, h("span",{class:"faint"}, lbl), short(v,10)+"…", icon("copy","ic sm"));
   return h("div",{},
     pageHead("Audit log", "Every action, in order. Each entry stores the previous entry's SHA-256 hash, so changing any past row breaks the chain."),
     h("section",{class:"ledger-banner"+(ST.audit_valid?"":" bad")},
@@ -1977,8 +2002,8 @@ VIEWS.audit = () => {
         h("td",{class:"mono",style:"white-space:nowrap;font-size:11.5px"}, (e.timestamp||"").slice(0,19).replace("T"," ")),
         h("td",{}, h("div",{style:"font-weight:650;color:var(--ink);white-space:nowrap"}, e.actor), h("span",{class:"pill "+(e.role==="CHECKER"?"ok":e.role==="MAKER"?"info":"line"),style:"height:19px;font-size:10px;margin-top:3px"}, e.role)),
         h("td",{style:"min-width:260px"}, h("div",{style:"font-weight:700;color:var(--ink);font-size:12.5px"}, (e.user_or_system_action||"").replace(/_/g," ")),
-          e.reason ? h("div",{style:"font-size:12.5px;word-break:break-word"}, e.reason) : null,
-          (e.before_value!=null || e.after_value!=null) ? h("div",{class:"mono",style:"font-size:11px;color:var(--muted);word-break:break-all;margin-top:2px"}, `${e.before_value ?? "∅"} → ${e.after_value ?? "∅"}`) : null,
+          e.reason ? h("div",{style:"font-size:12.5px;word-break:break-word"}, tidyUnits(e.reason)) : null,
+          (e.before_value!=null || e.after_value!=null) ? h("div",{class:"mono",style:"font-size:11px;color:var(--muted);word-break:break-all;margin-top:2px"}, `${e.before_value==null ? "∅" : tidyUnits(e.before_value)} → ${e.after_value==null ? "∅" : tidyUnits(e.after_value)}`) : null,
           e.source_file ? h("div",{class:"faint",style:"font-size:11.5px"}, e.source_file + (e.page_or_section?` · ${e.page_or_section}`:"")) : null),
         h("td",{}, h("div",{class:"row-flex",style:"gap:5px;flex-wrap:nowrap"}, hashBadge("prev ", e.prev_hash), h("span",{class:"faint"},"→"), hashBadge("", e.hash)))))
         : [h("tr",{}, h("td",{colspan:5}, h("div",{class:"empty"}, "No events match these filters.")))])))));
@@ -2046,11 +2071,11 @@ VIEWS.sources = () => {
     h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
       h("thead",{}, h("tr",{}, h("th",{},"Tier"), h("th",{},"Document"), h("th",{},"Type"), h("th",{},"Access"), h("th",{},"SHA-256"))),
       h("tbody",{}, docs.map(x=>h("tr",{},
-        h("td",{}, h("span",{class:"doc-tier",style:`background:${["#14213D","#2B3F6B","#4A5F8C","#6B7280","#9CA3AF","#C3C8D0"][x.tier-1]||"#9CA3AF"}`,title:TIER_NAMES[x.tier]||""}, "T"+x.tier)),
+        h("td",{}, h("span",{class:"doc-tier",style:`background:${["#14213D","#2B3F6B","#3B4F78","#4B5563","#525D6E","#374151"][x.tier-1]||"#4B5563"}`,title:TIER_NAMES[x.tier]||""}, "T"+x.tier)),
         h("td",{}, h("div",{style:"color:var(--ink);font-weight:500"}, x.file_name), h("div",{class:"faint mono",style:"font-size:11px"}, x.document_id)),
         h("td",{}, x.type, h("div",{class:"faint",style:"font-size:11.5px"}, TIER_NAMES[x.tier]||"")),
         h("td",{}, x.confidentiality==="CONFIDENTIAL" ? h("span",{class:"pill warn"}, icon("lock","ic sm"), "Confidential") : h("span",{class:"pill line"}, "Public")),
-        h("td",{}, /^NOT_COMPUTED/.test(x.checksum||"") ? h("span",{class:"faint",style:"font-size:12px"}, "No file held") : h("button",{class:"hash",title:`${x.checksum}\nClick to copy`,onclick:e=>copy(x.checksum,e.currentTarget)}, short(x.checksum,12)+"…", icon("copy","ic sm")))))))));
+        h("td",{}, /^NOT_COMPUTED/.test(x.checksum||"") ? h("span",{class:"faint",style:"font-size:12px"}, "No file held") : h("button",{class:"hash","aria-label":`Copy SHA-256 checksum for ${x.file_name}`,title:`${x.checksum}\nClick to copy`,onclick:e=>copy(x.checksum,e.currentTarget)}, short(x.checksum,12)+"…", icon("copy","ic sm")))))))));
   return h("div",{}, pageHead("Sources", "The filings and market data this package is built from, and where to add more. Mainboard and SME IPOs use the same pipeline."),
     h("div",{class:"grid g2"}, p.cardA, p.cardB), h("div",{style:"height:14px"}), reg);
 };
