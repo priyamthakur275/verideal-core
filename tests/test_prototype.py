@@ -123,13 +123,22 @@ def test_ingest_synthetic_rhp_end_to_end(pdf, tmp_path):
     assert all(Path(p).exists() for p in out.values()) and s.log.verify()
 
 
-def test_word_ic_note_tags_and_blank_decision(tmp_path):
+def test_word_ic_note_tags_and_blank_decision(tmp_path, monkeypatch):
+    monkeypatch.setenv("VERIDEAL_LLM_PROVIDER", "offline_stub")
     s = Session()
     apply_demo_review(s)
     p = s.regenerate(tmp_path)["ic_note"]
     text = "\n".join(par.text for par in Document(p).paragraphs)
     assert "MACHINE-GENERATED DRAFT" in text and "[EXTRACTED]" in text and "[COMPUTED]" in text
-    assert "[AI NARRATIVE]" in text and "Decision (to be completed by authorised humans)" in text
+    assert "[TEMPLATE DRAFT]" in text and "[AI NARRATIVE]" not in text and "AI DRAFT" not in text
+    assert "Decision (to be completed by authorised humans)" in text
+
+    monkeypatch.setenv("VERIDEAL_LLM_PROVIDER", "gemini")
+    p_ai = tmp_path / "ic_ai.docx"
+    from verideal.ic_note import render_docx
+    render_docx(s.as_dict(), str(p_ai))
+    ai_text = "\n".join(par.text for par in Document(p_ai).paragraphs)
+    assert "[AI DRAFT]" in ai_text and "[AI NARRATIVE]" not in ai_text
 
 
 def test_sme_template_adds_fields_and_blocks():

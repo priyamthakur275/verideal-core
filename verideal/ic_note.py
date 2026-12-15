@@ -2,6 +2,7 @@
 coloured differently; every fact carries its citation; the decision block is left blank for humans."""
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -245,6 +246,8 @@ _EXTRA_LABELS = {
     "anchor_share_of_offer_pct": "Anchor share of offer",
     "revenue_growth": "Revenue growth",
     "pat_growth": "PAT growth",
+    "pat_margin_on_total_income": "PAT margin on total income",
+    "price_to_book_at_issue": "Price to book at issue",
     "return_on_net_worth": "Return on net worth",
     "ronw_on_average_net_worth": "RoNW on average net worth",
     "market_maker": "Market maker",
@@ -319,11 +322,27 @@ def _pretty_id(raw_id: str) -> str:
         return _EXTRA_LABELS[raw_id]
     if raw_id in FIELD_LABELS:
         return _cap_first(FIELD_LABELS[raw_id])
+    # Resolve trailing period suffix first so more specific labels win over shorter prefixes
+    # (e.g. pat_margin_on_total_income_FY2026 before pat_margin).
+    m_per = re.search(r"_((?:[HQ]\d)?FY\d{4}|latest)(?:_(diluted|basic))?$", raw_id, re.I)
+    if m_per:
+        base_id = raw_id[:m_per.start()]
+        per_txt = _nw_period(m_per.group(1).upper())
+        mod_txt = f" ({m_per.group(2).lower()})" if m_per.group(2) else ""
+        base = _EXTRA_LABELS.get(base_id) or (
+            _cap_first(FIELD_LABELS[base_id]) if base_id in FIELD_LABELS else None
+        )
+        if not base:
+            for prefix, label in METRIC_LABELS:
+                if base_id == prefix:
+                    base = _cap_first(label)
+                    break
+        return f"{base or _humanise_tokens(base_id)} {per_txt}{mod_txt}"
     for prefix, label in METRIC_LABELS:
         if raw_id == prefix or raw_id.startswith(prefix + "_"):
             rem = raw_id[len(prefix):].strip("_")
             base = _cap_first(label)
-            if not rem:
+            if not rem or rem.lower() in {"x", "inr_mn", "inr"}:
                 return base
             parts = []
             for tok in rem.split("_"):
@@ -339,14 +358,6 @@ def _pretty_id(raw_id: str) -> str:
             co = " ".join(w.upper() if len(w) <= 2 else w.capitalize() for w in raw_id[len(kind):].split("_") if w)
             co = re.sub(r"\bLim$", "Limited", co)
             return f"{label} ({co})"
-    # Strip trailing _FY2026 etc. and resolve base
-    m_per = re.search(r"_((?:[HQ]\d)?FY\d{4}|latest)$", raw_id, re.I)
-    if m_per:
-        base_id = raw_id[:m_per.start()]
-        base = _EXTRA_LABELS.get(base_id) or (
-            _cap_first(FIELD_LABELS[base_id]) if base_id in FIELD_LABELS else _humanise_tokens(base_id)
-        )
-        return f"{base} ({_nw_period(m_per.group(1).upper())})"
     return _humanise_tokens(raw_id)
 
 
@@ -408,8 +419,15 @@ def _clean_inline_ids(text: str) -> str:
         r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b",
         lambda m: _pretty_id(m.group(0)),
         text,
+        flags=re.I,
     )
     return text
+
+
+def _format_narrative(text: str, short_map: dict[str, str], is_offline: bool) -> str:
+    out = _clean_inline_ids(_short_cite(text, short_map))
+    out = out.replace("[AI NARRATIVE] (offline template)", "[TEMPLATE DRAFT]")
+    return out.replace("[AI NARRATIVE]", "[TEMPLATE DRAFT]" if is_offline else "[AI DRAFT]")
 
 
 def _format_fact_line(line: str, short_map: dict[str, str]) -> str:
@@ -431,14 +449,10 @@ def _format_fact_line(line: str, short_map: dict[str, str]) -> str:
         if rest == "UNRESOLVED CONFLICT - see exception report":
             rest = "UNAVAILABLE (unresolved conflict — see exception report)"
         return f"[EXTRACTED] {_pretty_id(fid)}{_fmt_period_parens(per)}: {rest}"
-    m = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+)\s*=\s*(.+?)\s+\(([^)]*)\)\s*$", out)
+    m = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+)\s*=\s*(.+?)\s+\((.*)\)\s*$", out)
     if m:
         mid, val_part, formula = m.group(1), m.group(2).strip(), m.group(3).strip()
-        # Handle nested parentheses inside formula by re-matching from rightmost ')' if needed
-        m_full = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+)\s*=\s*([^\s(]+(?:\s+[^\s(]+)?)\s+\((.*)\)\s*$", out)
-        if m_full:
-            mid, val_part, formula = m_full.group(1), m_full.group(2).strip(), m_full.group(3).strip()
-        vp = val_part.rsplit(" ", 1)
+        vp = val_part.split(" ", 1)
         val_txt = _fmt_value_unit(vp[0], vp[1]) if len(vp) == 2 else _fmt_currency_text(val_part)
         return f"[COMPUTED] {_pretty_id(mid)} = {val_txt} ({_clean_inline_ids(formula)})"
     m = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+):\s*(.*)$", out)
@@ -622,12 +636,19 @@ def render_docx(res: dict, path: str) -> str:
     _p_shade(cov3, "F8FAFC", left_hex="0F1B2D")
     _run(cov3, f"Preparer (Maker): {prep}\tApprover (Checker): {appr}", GREY, size=9)
 
+    prov = (os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub") or "offline_stub").strip().lower()
+    is_offline = prov == "offline_stub"
     leg = doc.add_paragraph()
     leg.paragraph_format.space_after = Pt(6)
     _run(leg, "Legend: ", bold=True, size=8.5)
     _run(leg, "[EXTRACTED] cited source fact   ", BLUE, size=8.5)
     _run(leg, "[COMPUTED] deterministic Python calculation   ", BLACK, size=8.5)
-    _run(leg, "[AI NARRATIVE] drafted prose, requires review", PURPLE, italic=True, size=8.5)
+    _run(
+        leg,
+        "[TEMPLATE DRAFT] deterministic template prose, requires review"
+        if is_offline else "[AI DRAFT] model-drafted prose, requires review",
+        PURPLE, italic=True, size=8.5,
+    )
 
     concl = doc.add_paragraph()
     concl.paragraph_format.space_after = Pt(4)
@@ -720,7 +741,7 @@ def render_docx(res: dict, path: str) -> str:
             np_ = doc.add_paragraph()
             np_.paragraph_format.space_before = Pt(6)
             np_.paragraph_format.space_after = Pt(3)
-            _run(np_, _clean_inline_ids(_short_cite(sec.narrative, short_map)), PURPLE, italic=True, size=9.5)
+            _run(np_, _format_narrative(sec.narrative, short_map, is_offline), PURPLE, italic=True, size=9.5)
         if sec.sources:
             sp = doc.add_paragraph()
             sp.paragraph_format.space_after = Pt(2)
