@@ -443,7 +443,37 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
   .top .actor,.deal .s,.role-lbl{display:none}
   .view{padding:16px 14px 48px}
 }
-@media print{.rail,.top{display:none}#app{display:block}}
+.policy-tbl{width:100%;border-collapse:collapse}
+.policy-tbl th{vertical-align:bottom}
+.policy-tbl td{vertical-align:top;padding:12px 12px;font-size:12.5px;border-bottom:1px solid var(--line-2)}
+.policy-tbl tr.is-syn{background:#FFFCFA}
+.policy-in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;font-size:12px}
+.policy-next{color:var(--ink);font-weight:500;font-size:12.5px;line-height:1.45}
+.policy-note{font-size:11.5px;color:var(--slate);margin-top:4px;line-height:1.45}
+.policy-cmt{margin-top:6px}
+.policy-cmt .drawer-h{height:28px;font-size:11.5px}
+@page{size:A4;margin:11mm}
+@media print{
+  html,body{height:auto;background:#fff!important;color:#111827!important;font-size:9.5pt}
+  .rail,.top,.btn,.toast,.waking,.menu-btn,.nav-scrim,.drawer,.scrim,.lightbox{display:none!important}
+  #app,#app.collapsed{display:block!important;grid-template-columns:1fr!important}
+  .view{padding:0!important;max-width:100%!important}
+  .card,.callout{box-shadow:none!important;border:1px solid #CBD5E1!important;break-inside:avoid}
+  .callout{margin-bottom:10px;padding:10px 12px}
+  .tblwrap{overflow:visible!important}
+  .policy-tbl{table-layout:fixed;width:100%}
+  .policy-tbl thead{display:table-header-group}
+  .policy-tbl tr{break-inside:avoid;page-break-inside:avoid}
+  .policy-tbl th,.policy-tbl td{padding:6px 6px;font-size:8.5pt;overflow-wrap:anywhere;border-bottom:1px solid #CBD5E1!important}
+  .policy-tbl th:nth-child(1){width:18%}
+  .policy-tbl th:nth-child(2){width:16%}
+  .policy-tbl th:nth-child(3){width:21%}
+  .policy-tbl th:nth-child(4){width:15%}
+  .policy-tbl th:nth-child(5){width:12%}
+  .policy-tbl th:nth-child(6){width:18%}
+  .pill{border:1px solid #94A3B8!important;font-size:7.5pt;height:auto;padding:1px 5px;white-space:normal}
+  .cite{border:1px solid #94A3B8!important;background:#fff!important;color:#1E40AF!important;font-size:7.5pt}
+}
 
 .waking{ position: fixed; inset: auto 24px 24px auto; z-index: 90; display: flex; gap: 12px; align-items: center; max-width: 360px;
   background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(20,33,61,.12); font-size: 13px; }
@@ -1414,34 +1444,117 @@ VIEWS.calc = () => {
 function rstat(v, l){ return h("div",{}, h("div",{style:"font-family:var(--display);font-size:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums"}, String(v)), h("div",{class:"faint",style:"font-size:12px"}, l)); }
 
 /* ================= POLICY CHECKS ================= */
-const ruleTitle = r => prettyField(r.replace(/^[RL]\d+_/,"")).toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase()).replace(/\bMcap\b/,"Market Cap").replace(/\b3y\b/i,"(3 Years)");
+const RULE_PLAIN = {
+  R1_CREDIT_RATING: ["Credit rating", "Issuer or facility credit rating must be at least A- with Stable outlook."],
+  R2_POST_ISSUE_MCAP: ["Post-issue market cap", "Post-issue market capitalisation at the offer price must be at least ₹1,000 crore."],
+  R3_PROFITABILITY_3Y: ["Three-year profitability", "Restated PAT must be positive in each of the preceding three financial years."],
+  R4_FREE_FLOAT: ["Post-issue free float", "Public shareholding after the IPO must be at least 15% (15–25% norms)."],
+  R5_BANK_HOLDING: ["Bank holding cap", "AU's proposed equity holding must stay strictly below 1% of post-issue capital."],
+  R6_CONCENTRATION: ["Industry / group limit", "Existing plus proposed exposure to the issuer's industry/group must stay within ₹50 crore."],
+  R7_STOP_LOSS: ["Stop-loss threshold", "Post-listing monitoring must flag if the closing price breaches 5% below acquisition price."],
+  L1_ISSUER_LIMIT: ["Single-issuer exposure limit", "Existing plus proposed IPO exposure must remain within AU's single-issuer cap."],
+  L2_ANNUAL_IPO_LIMIT: ["Annual IPO limit", "Cumulative IPO investment for the financial year must stay within AU's annual cap."],
+  L3_CAPITAL_MARKET_EXPOSURE: ["Capital market exposure (CME)", "Total capital-market exposure after the allotment must stay within AU's board limit."]
+};
+const ruleTitle = r => (RULE_PLAIN[r] && RULE_PLAIN[r][0]) || prettyField(r.replace(/^[RL]\d+_/,""));
+function policyInputRow(label, rec, unitOverride){
+  if (!rec) return null;
+  const val = rec.value==="MASKED" ? "MASKED" : (isFinite(Number(rec.value)) ? fmtU(rec.value, unitOverride || rec.unit) : rec.value);
+  const u = unitLbl(unitOverride || rec.unit);
+  const disp = u === "₹ mn" ? `₹${val} mn` : u === "₹" ? `₹${val}` : `${val}${u ? " " + u : ""}`;
+  return h("div",{class:"policy-in"}, h("span",{class:"muted"}, label+":"), h("b",{class:"tnum",style:"color:var(--ink)"}, disp),
+    citeChip(rec.source_file, rec.page_or_section, rec.field_name, rec.period));
+}
+function policyInputs(t, isSyn){
+  const pick = (fn, per) => ST.fields.find(f=>f.field_name===fn && f.use==="USED" && (!per || f.period===per))
+    || ST.fields.find(f=>f.field_name===fn && (!per || f.period===per));
+  const out = [];
+  if (t.rule === "R1_CREDIT_RATING"){
+    const g = pick("credit_rating", "current"), o = pick("rating_outlook", "current");
+    if (g) out.push(policyInputRow("Rating", g));
+    if (o) out.push(policyInputRow("Outlook", o));
+  } else if (t.rule === "R2_POST_ISSUE_MCAP"){
+    out.push(policyInputRow("Offer price", pick("valuation_price", "offer") || pick("issue_price", "offer"), "INR"));
+    out.push(policyInputRow("Post-issue shares", pick("post_issue_shares", "post-issue")));
+  } else if (t.rule === "R3_PROFITABILITY_3Y"){
+    for (const p of ["FY2024", "FY2025", "FY2026"]) out.push(policyInputRow(p + " PAT", pick("restated_profit", p)));
+    const q = ST.fields.find(f=>f.field_name==="restated_profit" && /^(Q[1-3]|H1|9M)FY/.test(f.period||"") && f.use==="USED")
+      || ST.fields.find(f=>f.field_name==="restated_profit" && /^(Q[1-3]|H1|9M)FY/.test(f.period||""));
+    if (q && Number(q.value) < 0) out.push(policyInputRow(periodLabel(q.period) + " PAT (unannualised)", q));
+  } else if (t.rule === "R4_FREE_FLOAT"){
+    const ff = pick("free_float_post_issue_pct");
+    if (ff) out.push(policyInputRow("Stated free float", ff));
+    out.push(policyInputRow("Total offer shares", pick("total_offer_shares", "offer")));
+    out.push(policyInputRow("Post-issue shares", pick("post_issue_shares", "post-issue")));
+  } else if (t.rule === "R5_BANK_HOLDING"){
+    out.push(policyInputRow("Post-issue shares", pick("post_issue_shares", "post-issue")));
+    out.push(h("div",{class:"policy-in"}, isSyn ? h("span",{class:"pill syn"}, "SYNTHETIC INPUT") : h("span",{class:"pill line"}, "AU deal input"),
+      h("span",{class:"muted"}, "Proposed investment amount")));
+  } else if (t.rule === "R6_CONCENTRATION" || /^L[123]_/.test(t.rule)){
+    out.push(h("div",{class:"policy-in"}, isSyn ? h("span",{class:"pill syn"}, "SYNTHETIC INPUT") : h("span",{class:"pill ok"}, "AU CME book"),
+      h("span",{class:"muted"}, isSyn ? "Uses SYNTHETIC-SCENARIO-A limits & balances" : "30 Sep 2026 AU Capital Market Exposure book")));
+  } else if (t.rule === "R7_STOP_LOSS"){
+    const px = pick("market_price_close");
+    if (px) out.push(policyInputRow("Latest close", px));
+    else out.push(h("div",{class:"policy-in"}, h("span",{class:"muted"}, "Awaiting allotment & post-listing close price")));
+  }
+  const clean = out.filter(Boolean);
+  return clean.length ? clean : [h("div",{class:"faint",style:"font-size:12px"}, "No cited filing input resolved yet")];
+}
+function policyNextStep(t, isSyn, isPend){
+  if (isSyn) return "Onboard AU's 30 Sep 2026 CME book via day1_onboard.py and re-run with real limits.";
+  if (t.status === "FAIL") return "Flag breach for Investment Committee sign-off or record policy exception rationale.";
+  if (t.rule === "R1_CREDIT_RATING") return "Confirm against AU's policy clause whether bank-facility rating satisfies equity IPO eligibility.";
+  if (t.rule === "R2_POST_ISSUE_MCAP") return "Verify T1 issue price and post-issue share count in Extracted data, then attach checker note.";
+  if (t.rule === "R3_PROFITABILITY_3Y") return /loss/i.test(t.system_note||"") ? "Confirm audited 3Y PAT and record IC judgement on the interim loss." : "Verify primary-filing PAT across all three years (resolve any aggregator conflict).";
+  if (t.rule === "R4_FREE_FLOAT") return "Confirm post-issue public shareholding pattern against RHP capital structure.";
+  if (t.rule === "R7_STOP_LOSS") return "Enter acquisition price after allotment and refresh BSE/NSE close price (< 24 h old).";
+  return isPend ? "Attach AU's verified policy clause via day1_onboard.py and confirm against RHP source." : "Confirm cited input and mark rule reviewed.";
+}
 VIEWS.policy = () => {
   const b = ST.badges || {}, by = s => ST.tests.filter(t=>t.status===s).length;
-  const COLOR = {PASS:"#059669",FAIL:"#DC2626",CONDITIONAL:"#D97706",MANUAL_REVIEW:"#2563EB"};
+  const COLOR = {PASS:"#047857",FAIL:"#B91C1C",CONDITIONAL:"#B45309",MANUAL_REVIEW:"#1D4ED8"};
   const pend = ST.tests.filter(t=>t.clause_pending || /^PENDING/i.test(t.policy_clause||"")).length, syn = ST.tests.filter(t=>t.is_synthetic).length;
   return h("div",{},
-    pageHead("Policy checks", `${ST.tests.length} checks: 7 mandatory rules and 3 exposure limits (policy set ${ST.policy_version}).`),
+    pageHead("Policy checks", `${ST.tests.length} checks: 7 mandatory rules (R1–R7) and 3 exposure limits (L1–L3), policy set ${ST.policy_version}.`,
+      h("button",{class:"btn sm",onclick:()=>window.print()}, icon("outputs","ic sm"), "Print A4 checklist")),
     h("section",{class:"callout"},
       h("div",{class:"ci"}, icon("info")),
       h("div",{style:"min-width:0"},
-        h("div",{style:"font-weight:600;color:var(--ink);font-size:13.5px"}, "AU's investment policy and exposure book are not loaded yet"),
-        h("p",{}, "These checks join the filing data to AU's board-approved limits, so they need two internal files: the investment policy and the 30 Sep 2026 capital-market exposure book. Until those arrive, clause references show ", h("b",{},"PENDING"),
-          ` and exposure inputs run on the labelled ${b.exposure_label || "SYNTHETIC-SCENARIO-A"} set. When AU's files are placed in `, h("span",{class:"mono"},"data/au_internal/"), ", ",
-          h("span",{class:"mono"},"scripts/day1_onboard.py"), " verifies their checksums, loads the CME book with Decimal math and updates the rule set only from a verified policy scan; every rule then re-runs unchanged."),
-        h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, h("span",{class:"pill warn"}, `${pend} clause refs PENDING`), h("span",{class:"pill syn"}, `${syn} rules on SYNTHETIC inputs`), h("span",{class:"pill line"}, `Policy provenance ${b.policy_provenance||"—"}`))),
+        h("div",{style:"font-weight:600;color:var(--ink);font-size:13.5px"}, b.policy_real && b.exposure_real ? "AU investment policy and CME book verified" : "AU's investment policy and exposure book are not loaded yet"),
+        h("p",{}, b.policy_real && b.exposure_real
+          ? "Clause references and 30 Sep 2026 capital-market exposure limits are verified against data/au_internal/."
+          : ["These checks join the filing data to AU's board-approved limits, so they need two internal files: the investment policy and the 30 Sep 2026 capital-market exposure book. Until those arrive, thresholds show ", h("b",{},"PENDING: AU clause not loaded"),
+            ` and exposure inputs keep their `, h("b",{},"SYNTHETIC INPUT"), ` tag (${b.exposure_label || "SYNTHETIC-SCENARIO-A"}). Run `, h("span",{class:"mono"},"scripts/day1_onboard.py"), " on ", h("span",{class:"mono"},"data/au_internal/"), " to verify checksums and re-run unchanged."]),
+        h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, h("span",{class:"pill warn"}, `${pend} clause refs PENDING`), h("span",{class:"pill syn"}, `${syn} checks on SYNTHETIC inputs`), h("span",{class:"pill line"}, `Policy provenance ${b.policy_provenance||"—"}`))),
       h("div",{class:"tally"}, ["PASS","CONDITIONAL","MANUAL_REVIEW","FAIL"].map(s=>h("div",{}, h("b",{style:`color:${COLOR[s]}`}, String(by(s))), h("span",{}, s.replace("_"," ")))))),
-    h("div",{class:"grid g2"}, ST.tests.map(t=>{
-      const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note||""), isPend = Boolean(t.clause_pending) || /^PENDING/i.test(t.policy_clause||"");
-      return h("section",{class:"card rule"},
-        h("div",{class:"statebar",style:`background:${COLOR[t.status]||"#94A3B8"};margin:-16px -18px 2px;border-radius:16px 16px 0 0`}),
-        h("div",{class:"row-flex",style:"justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"}, h("div",{style:"min-width:0"}, h("div",{class:"id"}, t.rule), h("h4",{}, ruleTitle(t.rule))),
-          t.status==="FAIL" && isSyn ? h("span",{class:"pill syn"}, "FAIL · SYNTHETIC INPUT") : statusPill(t.status)),
-        h("div",{class:"row-flex",style:"gap:6px"}, isPend ? h("span",{class:"pill warn"}, "PENDING CLAUSE") : h("span",{class:"pill ok"}, "CLAUSE CITED"), isSyn ? h("span",{class:"pill syn"}, "SYNTHETIC INPUT") : h("span",{class:"pill line"}, "Filing data"), t.data_provenance ? h("span",{class:"pill line"}, t.data_provenance) : null),
-        h("div",{class:"row"}, h("span",{},"Threshold"), h("span",{style:"color:var(--ink)"}, t.threshold), h("span",{},"Actual"), h("span",{style:"color:var(--ink);font-weight:600"}, t.actual_value || h("span",{class:"faint",style:"font-weight:500"},"Not determinable from current sources")), h("span",{},"AU clause"), h("span",{}, t.policy_clause)),
-        t.system_note ? h("div",{style:"font-size:12.5px;color:var(--slate);background:var(--grey-soft);border-radius:10px;padding:9px 11px"}, t.system_note) : null,
-        t.reviewer_note ? h("div",{class:"quote"}, t.reviewer_note) : null,
-        commentDrawer("policy", t.rule));
-    })));
+    h("section",{class:"card"},
+      h("div",{class:"tblwrap"},
+        h("table",{class:"tbl policy-tbl"},
+          h("thead",{}, h("tr",{},
+            h("th",{},"Rule"), h("th",{},"AU threshold"), h("th",{},"Input value & citation"),
+            h("th",{},"Computed result"), h("th",{},"Status"), h("th",{},"What the checker does next"))),
+          h("tbody",{}, ST.tests.map(t=>{
+            const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note||""), isPend = Boolean(t.clause_pending) || /^PENDING/i.test(t.policy_clause||"");
+            const desc = RULE_PLAIN[t.rule] ? RULE_PLAIN[t.rule][1] : "";
+            const noteTxt = tidyUnits((t.system_note||"").replace(/^\[SYNTHETIC inputs.*?\]\s*/,""));
+            return h("tr",{class:isSyn?"is-syn":""},
+              h("td",{}, h("div",{class:"mono faint",style:"font-size:11px"}, t.rule),
+                h("div",{style:"font-weight:600;color:var(--ink);margin:2px 0"}, ruleTitle(t.rule)),
+                desc ? h("div",{class:"muted",style:"font-size:11.5px;line-height:1.45"}, desc) : null),
+              h("td",{}, h("div",{style:"color:var(--ink);font-weight:500"}, tidyUnits(t.threshold)),
+                isPend ? h("div",{style:"margin-top:5px"}, h("span",{class:"pill warn"}, "PENDING: AU clause not loaded"))
+                       : h("div",{class:"muted",style:"font-size:11.5px;margin-top:4px"}, t.policy_clause)),
+              h("td",{}, ...policyInputs(t, isSyn)),
+              h("td",{class:"tnum",style:"color:var(--ink);font-weight:600"}, t.actual_value ? tidyUnits(t.actual_value) : h("span",{class:"muted",style:"font-weight:400"},"Not determinable from current sources")),
+              h("td",{}, h("div",{style:"display:flex;flex-direction:column;align-items:flex-start;gap:5px"},
+                t.status==="FAIL" && isSyn ? h("span",{class:"pill syn"}, "FAIL · SYNTHETIC INPUT") : statusPill(t.status),
+                t.status!=="FAIL" && isSyn ? h("span",{class:"pill syn"}, "SYNTHETIC INPUT") : null)),
+              h("td",{}, h("div",{class:"policy-next"}, policyNextStep(t, isSyn, isPend)),
+                noteTxt ? h("div",{class:"policy-note"}, noteTxt) : null,
+                t.reviewer_note ? h("div",{class:"quote",style:"margin-top:6px"}, tidyUnits(t.reviewer_note)) : null,
+                h("div",{class:"policy-cmt"}, commentDrawer("policy", t.rule))));
+          }))))));
 };
 function commentDrawer(type, id){
   ui.openDrawers = ui.openDrawers || new Set();
