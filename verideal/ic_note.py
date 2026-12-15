@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from decimal import Decimal
 from pathlib import Path
 
 from docx import Document
@@ -13,6 +14,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+
+from .note_writer import FIELD_LABELS, METRIC_LABELS, TEXT_UNITS, _d, period as _nw_period
 
 BLUE = RGBColor(0x00, 0x33, 0xA0)
 NAVY = RGBColor(0x0F, 0x1B, 0x2D)
@@ -153,7 +156,9 @@ def _short_cite(text: str, short_map: dict[str, str]) -> str:
         lbl = short_map.get(file_part.strip())
         if not lbl:
             fl = file_part.lower()
-            lbl = "RHP" if "rhp" in fl else "AP" if "abridged" in fl else "Anchor" if "anchor" in fl else file_part.strip()
+            lbl = ("RHP" if "rhp" in fl else "DRHP" if ("drhp" in fl or "dap" in fl)
+                   else "AP" if "abridged" in fl else "Anchor" if "anchor" in fl
+                   else file_part.rsplit(".", 1)[0].replace("_", " ").strip())
         pm = re.search(r"p\.\s*\d+", page_part)
         if pm:
             return f"{lbl} {pm.group(0).replace(' ', '')}"
@@ -166,13 +171,316 @@ def _short_cite(text: str, short_map: dict[str, str]) -> str:
         lambda m: f"[{_clean_ref(m.group(1), m.group(2))}]",
         text,
     )
-    # per filename.ext, p.94 (printed 90) -> per RHP p.94
+    # Known full filenames in prose or Sources lists (may contain spaces or hyphens)
+    for fn, lbl in sorted(short_map.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if fn in out:
+            def _repl_fn(m, _lbl=lbl):
+                rest = m.group(1)
+                pm = re.search(r"p\.\s*\d+", rest)
+                if pm:
+                    return f"{_lbl} {pm.group(0).replace(' ', '')}"
+                sec = re.sub(r"\s*\(printed \d+\)", "", rest).strip()
+                return f"{_lbl}, {sec}" if sec else _lbl
+
+            out = re.sub(
+                re.escape(fn) + r"(?:\s*,\s*|\s+)(p\.\s*\d+(?:\s*\(printed\s*\d+\))?|[^;]+)",
+                _repl_fn,
+                out,
+            )
+            out = out.replace(fn, lbl)
+    # Any remaining filename.ext, p.94 (printed 90) -> per RHP p.94
     out = re.sub(
         r"([A-Za-z0-9_.-]+\.(?:pdf|html?|json|csv|txt))\s*,\s*(p\.\s*\d+(?:\s*\(printed\s*\d+\))?)",
         lambda m: _clean_ref(m.group(1), m.group(2)),
         out,
     )
     return out
+
+
+_EXTRA_LABELS = {
+    "issuer_name": "Issuer name",
+    "cin": "CIN",
+    "incorporation_date": "Incorporation date",
+    "registered_office": "Registered office",
+    "promoters": "Promoters",
+    "face_value": "Face value",
+    "business_overview": "Business overview",
+    "electro_optics_segment": "Product & segment focus",
+    "thermal_imaging_export_market_share_pct": "Thermal imaging export market share",
+    "systems_deployed_count": "Systems deployed",
+    "countries_deployed_count": "Countries deployed",
+    "rd_engineers_count": "R&D engineers",
+    "credit_rating": "Credit rating",
+    "rating_outlook": "Rating outlook",
+    "objects_ofs_shares": "Objects: OFS shares",
+    "offer_for_sale_shares": "Offer for sale shares",
+    "fresh_issue_amount": "Fresh issue amount",
+    "fresh_issue_size_disclosure": "Fresh issue size disclosure",
+    "fresh_issue_vs_ofs_split": "Fresh issue vs OFS split",
+    "stated_objects_of_issue": "Stated objects of issue",
+    "book_running_lead_managers": "Book running lead managers",
+    "qib_subscription": "QIB subscription",
+    "nii_subscription": "NII subscription",
+    "retail_subscription": "Retail subscription",
+    "total_subscription": "Total subscription",
+    "listing_price": "Listing price",
+    "market_price_close": "Market closing price",
+    "last_close": "Last closing price",
+    "sub_total_chittorgarh": "Chittorgarh total subscription",
+    "sub_total_mstock": "mStock total subscription",
+    "post_issue_public_shareholding_pct": "Post-issue public shareholding",
+    "cash_and_cash_equivalents": "Cash and cash equivalents",
+    "risk_defence_procurement_cyclicality": "Risk: defence procurement cyclicality",
+    "risk_deferred_order_west_asia": "Risk: deferred West Asia order",
+    "risk_q1_fy27_loss_disclosure": "Risk: Q1 FY2027 loss disclosure",
+    "risk_regulatory_export_controls": "Risk: regulatory & export controls",
+    "risk_scomet_export_licences": "Risk: SCOMET export licences",
+    "complaints_on_previous_drhp": "Complaints on previous DRHP",
+    "anchor_shares_allotted": "Anchor shares allotted",
+    "anchor_allocation_price": "Anchor allocation price",
+    "anchor_total_amount_inr": "Anchor total amount",
+    "anchor_dmf_shares": "Anchor domestic MF shares",
+    "anchor_insurer_shares": "Anchor life insurer shares",
+    "anchor_reconciliation": "Anchor book reconciliation",
+    "anchor_share_of_offer_pct": "Anchor share of offer",
+    "revenue_growth": "Revenue growth",
+    "pat_growth": "PAT growth",
+    "return_on_net_worth": "Return on net worth",
+    "ronw_on_average_net_worth": "RoNW on average net worth",
+    "market_maker": "Market maker",
+}
+
+_RULE_LABELS = {
+    "R1_CREDIT_RATING": "R1 · Credit rating",
+    "R2_POST_ISSUE_MCAP": "R2 · Post-issue market cap",
+    "R3_PROFITABILITY_3Y": "R3 · Three-year profitability",
+    "R4_FREE_FLOAT": "R4 · Post-issue free float",
+    "R5_BANK_HOLDING": "R5 · Bank post-issue holding",
+    "R6_CONCENTRATION": "R6 · Group / sector concentration",
+    "R7_STOP_LOSS": "R7 · Stop-loss trigger",
+    "L1_ISSUER_LIMIT": "L1 · Issuer allotment limit",
+    "L2_ANNUAL_IPO_LIMIT": "L2 · Annual IPO allocation limit",
+    "L3_CAPITAL_MARKET_EXPOSURE": "L3 · Capital market exposure",
+}
+
+_STATUS_WORDS = {
+    "PASS": "Pass",
+    "CONDITIONAL": "Conditional",
+    "FAIL": "Fail",
+    "MANUAL_REVIEW": "Manual review",
+    "PENDING_REVIEW": "Pending review",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+}
+
+_EXC_CAT_WORDS = {
+    "MISSING_FIELD": "Missing field",
+    "CONFLICTING_VALUE": "Conflicting value",
+    "STALE_MARKET_DATA": "Stale market data",
+    "UNSUPPORTED_CALCULATION": "Unsupported calculation",
+    "NEGATIVE_DENOMINATOR": "Negative denominator",
+    "DIVISION_BY_ZERO": "Division by zero",
+    "UNRESOLVED_CONFLICT": "Unresolved conflict",
+}
+
+_UPPER_TOKENS = {
+    "cin": "CIN", "qib": "QIB", "nii": "NII", "drhp": "DRHP", "rhp": "RHP",
+    "scomet": "SCOMET", "ebitda": "EBITDA", "eps": "EPS", "nav": "NAV",
+    "ipo": "IPO", "ofs": "OFS", "pat": "PAT", "pe": "P/E", "pb": "P/B",
+    "ps": "P/S", "ev": "EV", "dmf": "DMF", "rd": "R&D", "ronw": "RoNW",
+}
+
+
+def _cap_first(s: str) -> str:
+    return (s[0].upper() + s[1:]) if s else s
+
+
+def _humanise_tokens(raw: str) -> str:
+    words = []
+    for w in raw.strip("_").split("_"):
+        if not w:
+            continue
+        low = w.lower()
+        if low in _UPPER_TOKENS:
+            words.append(_UPPER_TOKENS[low])
+        elif re.fullmatch(r"(?:[hq]\d)?fy\d{2,4}", low):
+            words.append(_nw_period(w.upper()))
+        elif low in {"pct", "inr", "mn", "lim"}:
+            continue
+        else:
+            words.append(w)
+    return _cap_first(" ".join(words)) if words else raw
+
+
+def _pretty_id(raw_id: str) -> str:
+    if raw_id in _RULE_LABELS:
+        return _RULE_LABELS[raw_id]
+    if raw_id in _EXTRA_LABELS:
+        return _EXTRA_LABELS[raw_id]
+    if raw_id in FIELD_LABELS:
+        return _cap_first(FIELD_LABELS[raw_id])
+    for prefix, label in METRIC_LABELS:
+        if raw_id == prefix or raw_id.startswith(prefix + "_"):
+            rem = raw_id[len(prefix):].strip("_")
+            base = _cap_first(label)
+            if not rem:
+                return base
+            parts = []
+            for tok in rem.split("_"):
+                if re.fullmatch(r"(?:[HQ]\d)?FY\d{4}", tok, re.I):
+                    parts.append(_nw_period(tok.upper()))
+                elif tok.lower() in {"diluted", "basic", "latest"}:
+                    parts.append(tok.lower())
+                else:
+                    parts.append(tok)
+            return f"{base} ({', '.join(parts)})"
+    for kind, label in (("peer_snapshot_price_", "Peer snapshot price"), ("peer_snapshot_pe_", "Peer snapshot P/E")):
+        if raw_id.startswith(kind):
+            co = " ".join(w.upper() if len(w) <= 2 else w.capitalize() for w in raw_id[len(kind):].split("_") if w)
+            co = re.sub(r"\bLim$", "Limited", co)
+            return f"{label} ({co})"
+    # Strip trailing _FY2026 etc. and resolve base
+    m_per = re.search(r"_((?:[HQ]\d)?FY\d{4}|latest)$", raw_id, re.I)
+    if m_per:
+        base_id = raw_id[:m_per.start()]
+        base = _EXTRA_LABELS.get(base_id) or (
+            _cap_first(FIELD_LABELS[base_id]) if base_id in FIELD_LABELS else _humanise_tokens(base_id)
+        )
+        return f"{base} ({_nw_period(m_per.group(1).upper())})"
+    return _humanise_tokens(raw_id)
+
+
+def _fmt_currency_text(text: str) -> str:
+    if not text:
+        return text
+    out = re.sub(r"(-?)\bRs\.?\s*([0-9][0-9,]*(?:\.[0-9]+)?)", r"\1₹\2", text)
+    out = out.replace("INR_mn", "₹ mn")
+    return out
+
+
+def _fmt_period_parens(p: str) -> str:
+    p = (p or "").strip()
+    if p.lower() in ("", "n/a", "na"):
+        return ""
+    pp = _nw_period(p)
+    if pp == "offer":
+        pp = "Offer"
+    elif pp == "issue close":
+        pp = "Issue close"
+    return f" ({pp})"
+
+
+def _fmt_value_unit(val_str: str, unit_str: str) -> str:
+    val_str = (val_str or "").strip()
+    unit_str = (unit_str or "").strip()
+    if unit_str in TEXT_UNITS:
+        return _fmt_currency_text(val_str)
+    d: Decimal | None = _d(val_str)
+    if d is None:
+        return _fmt_currency_text(f"{val_str} {unit_str}".strip())
+    sign = "-" if d < 0 else ""
+    ad = abs(d)
+    places = len(val_str.split(".")[1]) if "." in val_str else None
+    if unit_str == "INR_mn":
+        num_s = f"{ad:,.{places if places is not None else 2}f}"
+        return f"{sign}₹{num_s} mn"
+    if unit_str == "INR":
+        p = places if places is not None else (0 if ad == ad.to_integral() else 2)
+        return f"{sign}₹{ad:,.{p}f}"
+    if unit_str == "1=pass":
+        return "Pass (rows and totals reconcile)" if d == 1 else f"{d} (check)"
+    p = places if places is not None else 0
+    num_s = f"{int(d):,}" if (d == d.to_integral() and places is None) else f"{d:,.{p}f}"
+    if unit_str == "%":
+        return f"{num_s}%"
+    if unit_str == "x":
+        return f"{num_s}x"
+    return f"{num_s} {unit_str}"
+
+
+def _clean_inline_ids(text: str) -> str:
+    text = _fmt_currency_text(text)
+    for rid, lbl in _RULE_LABELS.items():
+        text = text.replace(rid, lbl)
+    for code, word in _EXC_CAT_WORDS.items():
+        text = text.replace(code, word.lower())
+    text = re.sub(
+        r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b",
+        lambda m: _pretty_id(m.group(0)),
+        text,
+    )
+    return text
+
+
+def _format_fact_line(line: str, short_map: dict[str, str]) -> str:
+    out = _short_cite(line, short_map)
+    m = re.match(r"^\[EXTRACTED\]\s+([a-z0-9_]+)\s+\(([^)]*)\)\s*=\s*(.*)$", out)
+    if m:
+        fid, per, rest = m.group(1), m.group(2), m.group(3).strip()
+        cite = ""
+        mc = re.search(r"\s+(\[[^\]]+\])$", rest)
+        if mc:
+            cite = " " + mc.group(1)
+            rest = rest[:mc.start()].strip()
+        parts = rest.rsplit(" ", 1)
+        val_txt = _fmt_value_unit(parts[0], parts[1]) if len(parts) == 2 else _fmt_currency_text(rest)
+        return f"[EXTRACTED] {_pretty_id(fid)}{_fmt_period_parens(per)} = {val_txt}{cite}"
+    m = re.match(r"^\[EXTRACTED\]\s+([a-z0-9_]+)\s+\(([^)]*)\):\s*(.*)$", out)
+    if m:
+        fid, per, rest = m.group(1), m.group(2), m.group(3).strip()
+        if rest == "UNRESOLVED CONFLICT - see exception report":
+            rest = "UNAVAILABLE (unresolved conflict — see exception report)"
+        return f"[EXTRACTED] {_pretty_id(fid)}{_fmt_period_parens(per)}: {rest}"
+    m = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+)\s*=\s*(.+?)\s+\(([^)]*)\)\s*$", out)
+    if m:
+        mid, val_part, formula = m.group(1), m.group(2).strip(), m.group(3).strip()
+        # Handle nested parentheses inside formula by re-matching from rightmost ')' if needed
+        m_full = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+)\s*=\s*([^\s(]+(?:\s+[^\s(]+)?)\s+\((.*)\)\s*$", out)
+        if m_full:
+            mid, val_part, formula = m_full.group(1), m_full.group(2).strip(), m_full.group(3).strip()
+        vp = val_part.rsplit(" ", 1)
+        val_txt = _fmt_value_unit(vp[0], vp[1]) if len(vp) == 2 else _fmt_currency_text(val_part)
+        return f"[COMPUTED] {_pretty_id(mid)} = {val_txt} ({_clean_inline_ids(formula)})"
+    m = re.match(r"^\[COMPUTED\]\s+([A-Za-z0-9_]+):\s*(.*)$", out)
+    if m:
+        mid, rest = m.group(1), m.group(2).strip()
+        return f"[COMPUTED] {_pretty_id(mid)}: {_clean_inline_ids(rest)}"
+    m = re.match(r"^([RL]\d+_[A-Z0-9_]+):\s+([A-Z_]+)\s+\((.*)\)\s*$", out)
+    if m:
+        rid, st, act = m.group(1), m.group(2), m.group(3).strip()
+        st_w = _STATUS_WORDS.get(st, st)
+        if act.lower() in ("n/a", "na", ""):
+            return f"{_pretty_id(rid)}: {st_w}"
+        return f"{_pretty_id(rid)}: {st_w} ({_fmt_currency_text(act)})"
+    return _clean_inline_ids(out)
+
+
+def _format_reason(reason: str) -> str:
+    m = re.match(r"^([RL]\d+_[A-Z0-9_]+):\s+([A-Z_]+)(.*)$", reason.strip())
+    if m:
+        rid, st, tail = m.group(1), m.group(2), m.group(3)
+        return f"{_pretty_id(rid)}: {_STATUS_WORDS.get(st, st)}{_clean_inline_ids(tail)}"
+    return _clean_inline_ids(reason)
+
+
+def _format_exception_subject(subj: str) -> str:
+    # Handle snapshot subjects: SNAP-TONBO-SUB:qib_subscription:issue close:rule:ea4b9564
+    if subj.startswith("SNAP-") and ":" in subj:
+        parts = subj.split(":")
+        fld = parts[1] if len(parts) > 1 else subj
+        per = parts[2] if len(parts) > 2 else ""
+        return f"{_pretty_id(fld)}{_fmt_period_parens(per)}"
+    # Handle "<field_id> <period>" subjects like "restated_profit FY2026"
+    m = re.match(r"^([a-z0-9_]+)\s+(.+)$", subj.strip())
+    if m:
+        return f"{_pretty_id(m.group(1))}{_fmt_period_parens(m.group(2))}"
+    return _pretty_id(subj)
+
+
+def _format_exception_line(e) -> str:
+    cat = _EXC_CAT_WORDS.get(e.category.value, e.category.value.replace("_", " ").title())
+    sev = _cap_first(str(e.severity).lower())
+    return f"{e.exception_id} [{sev}] {cat}: {_format_exception_subject(e.subject)}"
 
 
 def _shade(cell, hex_fill):
@@ -330,7 +638,7 @@ def render_docx(res: dict, path: str) -> str:
         bp = doc.add_paragraph(style="List Bullet")
         bp.paragraph_format.space_before = Pt(1)
         bp.paragraph_format.space_after = Pt(1)
-        _run(bp, reason, BLACK, size=8.5)
+        _run(bp, _format_reason(reason), BLACK, size=8.5)
 
     # Table of Contents block (paragraphs only so doc.tables[0] stays Compliance status)
     toc_h = doc.add_paragraph()
@@ -373,12 +681,12 @@ def render_docx(res: dict, path: str) -> str:
             fp = doc.add_paragraph(style="List Bullet")
             fp.paragraph_format.space_before = Pt(1)
             fp.paragraph_format.space_after = Pt(2)
-            _run(fp, _short_cite(f, short_map), BLUE, size=9)
+            _run(fp, _format_fact_line(f, short_map), BLUE, size=9)
         for c in sec.calculated_facts:
             cp = doc.add_paragraph(style="List Bullet")
             cp.paragraph_format.space_before = Pt(1)
             cp.paragraph_format.space_after = Pt(2)
-            _run(cp, _short_cite(c, short_map), BLACK, size=9)
+            _run(cp, _format_fact_line(c, short_map), BLACK, size=9)
         if sec.section_name == "Compliance status":
             t = doc.add_table(rows=1, cols=5)
             t.style = "Table Grid"
@@ -390,8 +698,13 @@ def render_docx(res: dict, path: str) -> str:
                 row = t.add_row().cells
                 is_syn = tr.is_synthetic or ("SYNTHETIC" in tr.system_note)
                 is_pend = tr.clause_pending or str(tr.policy_clause).upper().startswith("PENDING")
-                st_txt = tr.status.value + (" [SYNTHETIC INPUT]" if is_syn else "") + (" [PENDING CLAUSE]" if is_pend and not is_syn else "")
-                for i, v in enumerate([tr.rule, tr.policy_clause, tr.threshold, tr.actual_value or "UNAVAILABLE", st_txt]):
+                base_st = _STATUS_WORDS.get(tr.status.value, tr.status.value)
+                st_txt = base_st + (" [SYNTHETIC INPUT]" if is_syn else "") + (" [PENDING CLAUSE]" if is_pend and not is_syn else "")
+                rule_txt = _pretty_id(tr.rule)
+                clause_txt = re.sub(r"^PENDING:\s*", "Pending: ", str(tr.policy_clause))
+                thresh_txt = _fmt_currency_text(str(tr.threshold))
+                actual_txt = _fmt_currency_text(tr.actual_value) if tr.actual_value else "UNAVAILABLE"
+                for i, v in enumerate([rule_txt, clause_txt, thresh_txt, actual_txt, st_txt]):
                     row[i].text = v
             _widths(t, [1.72, 1.23, 1.38, 1.30, 1.22])
             _style_table(t, size=8.0, zebra=True)
@@ -402,12 +715,12 @@ def render_docx(res: dict, path: str) -> str:
                 if getattr(c.target_type, "value", str(c.target_type)) == "policy":
                     ts_utc = c.timestamp.strftime("%Y-%m-%d %H:%M UTC")
                     cp = doc.add_paragraph(style="List Bullet")
-                    _run(cp, f"[REVIEWER COMMENT — {c.target_id}] {c.actor} ({c.role}, {ts_utc}): {c.text}", GREY, size=8.5)
+                    _run(cp, f"[REVIEWER COMMENT — {_pretty_id(c.target_id)}] {c.actor} ({c.role}, {ts_utc}): {c.text}", GREY, size=8.5)
         if sec.narrative:
             np_ = doc.add_paragraph()
             np_.paragraph_format.space_before = Pt(6)
             np_.paragraph_format.space_after = Pt(3)
-            _run(np_, _short_cite(sec.narrative, short_map), PURPLE, italic=True, size=9.5)
+            _run(np_, _clean_inline_ids(_short_cite(sec.narrative, short_map)), PURPLE, italic=True, size=9.5)
         if sec.sources:
             sp = doc.add_paragraph()
             sp.paragraph_format.space_after = Pt(2)
@@ -419,7 +732,7 @@ def render_docx(res: dict, path: str) -> str:
                 _run(cp, f"[REVIEWER COMMENT] {c.actor} ({c.role}, {ts_utc}): {c.text}", GREY, size=8.5)
         rp = doc.add_paragraph()
         rp.paragraph_format.space_after = Pt(4)
-        _run(rp, f"Reviewer status: {sec.reviewer_status}", GREY, size=8)
+        _run(rp, f"Reviewer status: {_STATUS_WORDS.get(sec.reviewer_status, sec.reviewer_status)}", GREY, size=8)
 
     if comments:
         ch = doc.add_heading("", level=1)
@@ -445,7 +758,7 @@ def render_docx(res: dict, path: str) -> str:
         bp = doc.add_paragraph(style="List Bullet")
         bp.paragraph_format.space_before = Pt(1)
         bp.paragraph_format.space_after = Pt(1)
-        _run(bp, f"{e.exception_id} [{e.severity}] {e.category.value}: {e.subject}", BLACK, size=8.5)
+        _run(bp, _format_exception_line(e), BLACK, size=8.5)
 
     dh = doc.add_heading("", level=1)
     dh.paragraph_format.space_before = Pt(10)

@@ -309,8 +309,11 @@ def test_ui_api_ic_note_and_excel_wire_all_eight_domains(tmp_path: Path):
     from verideal.ic_note import render_docx
     render_docx(live_s.as_dict(), str(docx_path))
     doc_txt = "\n".join(p.text for p in Document(docx_path).paragraphs)
-    for expected in ("U26700KA2003PLC033043", "12174046", "293.56", "-177.37", "35.62"):
+    for expected in ("U26700KA2003PLC033043", "12,174,046", "293.56", "-₹177.37 mn", "35.62", "Issuer name", "Objects: OFS shares"):
         assert expected in doc_txt
+    import re as _re
+    assert "INR_mn" not in doc_txt and "(n/a)" not in doc_txt and "Not yet drafted" not in doc_txt
+    assert not _re.findall(r"\b[a-z]+_[a-z0-9_]+\b", doc_txt)
 
     # Excel Extracted sheet carries all 8 domains + ProofGraph BBox column, and live formulas still reconcile
     xlsx_path = tmp_path / "ipo_working.xlsx"
