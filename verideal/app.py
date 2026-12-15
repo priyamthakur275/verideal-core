@@ -354,6 +354,16 @@ def state(
     }
 
 
+def _formulas_note(s: Session) -> str:
+    """Formula count is only stated for the package it was measured on (the Tonbo reference set in the rubric
+    scorecard); any other package says the workbook is live-formula without claiming a number."""
+    rs = _load_rubric_scorecard() or {}
+    n = (rs.get("numerical") or {}).get("workbook_formulas")
+    if n and "TONBO-RHP" in s.store.documents and s.template.get("template_id") == "MAINBOARD":
+        return f"{n} live Excel formulas · 100% Decimal-reconciled"
+    return "Live Excel formulas · Decimal-reconciled (count fixed on Regenerate)"
+
+
 def _readiness_strip(s: Session) -> dict:
     store_info = configured_store_info()
     prov = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip() or "offline_stub"
@@ -365,7 +375,7 @@ def _readiness_strip(s: Session) -> dict:
         "db_backend": store_info["backend"],
         "persistence_enabled": store_info["enabled"],
         "llm_provider": f"{prov} ({model})" if model and prov != "offline_stub" else prov,
-        "formulas_note": "170 live Excel formulas · 100% Decimal-reconciled",
+        "formulas_note": _formulas_note(s),
         "traceability_count": len(cited_records),
         "audit_valid": s.log.verify(),
         "version_diff_counts": diff["counts"],

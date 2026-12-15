@@ -162,17 +162,17 @@ def resolve_valuation_price(store: FactStore) -> dict:
             note = (
                 f"Upper price band ₹{fmt(upper_val, 2)} selected ({upper_rec.source_file}, {upper_rec.page_or_section}; "
                 f"band ₹{fmt(lower_val, 2)}–₹{fmt(upper_val, 2)}). Lower-band figure ₹{fmt(lower_val, 2)} "
-                f"({lower_exch_src}) flagged and normalized +{fmt(uplift, 2)}% to upper band per AU Treasury policy."
+                f"({lower_exch_src}) flagged and normalized +{fmt(uplift, 2)}% to upper band, per AU Treasury's stated practice of valuing on the upper price band."
             )
         elif lower_val is not None:
             note = (
                 f"Normalized to upper price band ₹{fmt(upper_val, 2)} (band ₹{fmt(lower_val, 2)}–₹{fmt(upper_val, 2)}; "
-                f"{upper_rec.source_file}, {upper_rec.page_or_section}) per AU Treasury valuation policy."
+                f"{upper_rec.source_file}, {upper_rec.page_or_section}) per AU Treasury's stated practice of valuing on the upper price band."
             )
         else:
             note = (
                 f"Normalized to upper price band ₹{fmt(upper_val, 2)} ({upper_rec.source_file}, "
-                f"{upper_rec.page_or_section}) per AU Treasury valuation policy."
+                f"{upper_rec.page_or_section}) per AU Treasury's stated practice of valuing on the upper price band."
             )
         return {
             "_record": upper_rec,

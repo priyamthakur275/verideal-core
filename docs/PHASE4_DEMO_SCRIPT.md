@@ -98,7 +98,7 @@
 - **Click Sequence:**
   1. In Card **1**, click **Regenerate outputs (.xlsx · .docx · .pdf · .md · .csv)**.
   2. Highlight the **5 one-click download cards** that appear:
-     - **`.xlsx` IPO Working** (`162 live Excel formulas`, 29 formula checks reconciled against Python `Decimal`)
+     - **`.xlsx` IPO Working** (`170 live Excel formulas`, 33 formula checks reconciled against Python `Decimal`)
      - **`.docx` IC Note** (tagged `[EXTRACTED]` / `[COMPUTED]` / `[AI NARRATIVE]`)
      - **`.pdf` IC Note** (1-click print-ready committee PDF via LibreOffice)
      - **`.md` Exception Report** (6 Theme 2 categories + resolutions)
