@@ -191,8 +191,10 @@ def build(res: dict, path: str) -> dict:
                 e = ab.cell(row=r, column=3, value=eng)
                 e.number_format = fmt_ if fmt_ != "0.00%" else "0.0000%"
                 ab.cell(row=r, column=4, value=f'=IF(ABS(B{r}-C{r})<=0.000001*MAX(1,ABS(C{r})),"MATCH","MISMATCH")').font = BLACK
+        anc_doc = next((d for d in store.documents.values() if "anchor" in (d.type or "").lower()), None)
+        anc_date = f" dated {anc_doc.version_or_date}" if anc_doc and anc_doc.version_or_date else ""
         ab.cell(row=r0 + len(summary) + 1, column=1, value=(
-            "Source: Anchor Investor Intimation Letter to BSE/NSE dated 14 Oct 2026 (tier 3, public). Blue = values as "
+            f"Source: Anchor Investor Intimation Letter to BSE/NSE{anc_date} (tier 3, public). Blue = values as "
             "printed in the letter; black = live formulas. Column C repeats the Python Decimal engine result for reconciliation."))
 
     # Limits (live formulas; yellow fill only when synthetic inputs are active)

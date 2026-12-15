@@ -306,6 +306,13 @@ def compute(store: FactStore, spec: MetricSpec) -> CalculatedMetricRecord:
         metric=spec.metric, result=res, formula=spec.formula, inputs=inputs, period=spec.period, unit=spec.unit,
         exception_status=st, note=note)
     if status != ExceptionStatus.OK:
+        if spec.metric == "pe_at_issue_price_FY2026_diluted" and status == ExceptionStatus.MISSING_INPUT:
+            eps_rec, _ = store.resolve("eps_diluted", spec.period)
+            if eps_rec is not None and isinstance(eps_rec.value, Decimal) and eps_rec.value <= 0:
+                return mk(
+                    st=ExceptionStatus.NEGATIVE_DENOMINATOR,
+                    note="not meaningful: loss-making (diluted EPS is negative or zero; see Policy checks R3_PROFITABILITY_3Y and Exceptions)",
+                )
         missing_keys = [k for k, v in inputs.items() if isinstance(v, str)]
         if spec.metric in {"ev_to_ebitda_x", "enterprise_value_inr_mn"} and missing_keys:
             return mk(note=f"Missing/unverified required input(s): {', '.join(missing_keys)} — Debt and Cash are never assumed zero; left uncomputed until verified inputs are present.")
@@ -325,8 +332,23 @@ def compute(store: FactStore, spec: MetricSpec) -> CalculatedMetricRecord:
     vals = [r.value for r in recs]
     for i in spec.denominators:
         if vals[i] == 0:
+            if spec.metric == "pe_at_issue_price_FY2026_diluted":
+                return mk(
+                    st=ExceptionStatus.NEGATIVE_DENOMINATOR,
+                    note="not meaningful: loss-making (diluted EPS is negative or zero; see Policy checks R3_PROFITABILITY_3Y and Exceptions)",
+                )
             return mk(st=ExceptionStatus.DIVISION_BY_ZERO)
         if vals[i] < 0:
+            if spec.metric == "pe_at_issue_price_FY2026_diluted":
+                return mk(
+                    st=ExceptionStatus.NEGATIVE_DENOMINATOR,
+                    note="not meaningful: loss-making (diluted EPS is negative; see Policy checks R3_PROFITABILITY_3Y and Exceptions)",
+                )
+            if spec.metric == "ev_to_ebitda_x":
+                return mk(
+                    st=ExceptionStatus.NEGATIVE_DENOMINATOR,
+                    note="not meaningful: loss-making (EBITDA is negative; see Policy checks and Exceptions)",
+                )
             return mk(st=ExceptionStatus.NEGATIVE_DENOMINATOR, note="negative base: ratio/growth not meaningful")
     v = spec.fn(vals)
     st, note = spec.post(v) if spec.post else (ExceptionStatus.OK, "")

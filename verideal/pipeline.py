@@ -21,8 +21,8 @@ from decimal import Decimal
 from .calc import fmt, public_valuation_basis, resolve_valuation_price, run_metrics
 from .exceptions import detect
 from .extraction import LLMExtractor, RuleExtractor, cross_check, to_records
-from .models import (CommentTargetType, Confidentiality, ExceptionCategory, ICNoteSection, ReviewerComment,
-                     SourceTier, ValidationStatus, ingest_file, now_utc)
+from .models import (CommentTargetType, Confidentiality, ExceptionCategory, ExceptionStatus, ICNoteSection,
+                     ReviewerComment, SourceTier, ValidationStatus, ingest_file, now_utc)
 from .parsing import parse_pdf
 from .policy import evaluate
 from .store import FactStore, load_reference
@@ -334,8 +334,16 @@ class Session:
         out = []
         for name in self.template["ic_sections"]:
             facts, mets = SECTION_CONTENT.get(name, ([], []))
-            calc = [f"[COMPUTED] {n} = {fmt(md[n].result)} {md[n].unit} ({md[n].formula})" if n in md and md[n].result is not None
-                    else f"[COMPUTED] {n}: UNAVAILABLE ({md[n].exception_status.value if n in md else 'not defined'})" for n in mets]
+            calc = [
+                f"[COMPUTED] {n} = {fmt(md[n].result)} {md[n].unit} ({md[n].formula})"
+                if n in md and md[n].result is not None
+                else (
+                    f"[COMPUTED] {n}: {md[n].note}"
+                    if n in md and md[n].exception_status == ExceptionStatus.NEGATIVE_DENOMINATOR and md[n].note
+                    else f"[COMPUTED] {n}: UNAVAILABLE ({md[n].exception_status.value if n in md else 'not defined'})"
+                )
+                for n in mets
+            ]
             srcs = set()
             for f, p in facts:
                 r, _ = self.store.resolve(f, p)

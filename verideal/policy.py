@@ -180,7 +180,7 @@ def evaluate(store: FactStore, metrics: dict[str, CalculatedMetricRecord], polic
         tests.append(_ctr(cfg, f"{rs(tot / 10)} crore (headroom {rs((cap - tot) / 10)} crore)",
                           _status(tot <= cap, False),
                           (f"ILLUSTRATIVE: runs on labelled synthetic exposure inputs to demonstrate breach detection; "
-                           f"not AU Bank's book and not a Tonbo policy failure. {scenario['industry_group']}{syn_tag}")
+                           f"not AU Bank's book and not an issuer policy failure. {scenario['industry_group']}{syn_tag}")
                           if syn else f"Existing exposure from {scenario['label']}. {scenario['industry_group']}",
                           is_synthetic=syn, clause_pending=_pend(cfg),
                           data_provenance=es.level.value if es else "NONE"))
