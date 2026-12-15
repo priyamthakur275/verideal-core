@@ -561,7 +561,13 @@ const BENCH = [
   {key:"apar", name:"Apar Advertisers", sector:"BSE SME", role:"SME smoke test", score:28, of:28, unit:"records verbatim-verified",
    note:"No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", src:"bench/sme_smoke_validation.json"},
   {key:"carlsberg", name:"Carlsberg India", sector:"FMCG · OFS only", role:"Development set", score:20, of:20, unit:"gold fields",
-   note:"True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", src:"bench/carlsberg_postfix_validation.json"}
+   note:"True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", src:"bench/carlsberg_postfix_validation.json"},
+  {key:"atomberg", name:"Atomberg Technologies", issuer:"Atomberg Technologies Limited", sector:"Consumer appliances · fresh issue + OFS", role:"True blind test", score:18, of:20, unit:"gold fields", blind:true,
+   rhp_filename:"Blind_IPO8_RHP.pdf", page_count:581, cold_runtime_s:73.73, verbatim_quote_pct:90.0,
+   wrong_values_accepted:0, records_total:56, workbook_formulas:68, workbook_formula_errors:0, formulas_reconciled:26, numerical_accuracy_pct:100.0, conclusion_blocked:true,
+   frozen_hashes:{gold_set_id:"AU-ATOMBERG-BLIND8-20-v1", gold_set_frozen_at_utc:"2026-12-15T09:43:02+00:00", code_frozen_at_commit:"2bc4461", verideal_py_md5:"5d9a7b2da9c832574325d04d3adb702a (unchanged)", gold_set_sha256:"b9005eb8527fab4a80672c407712c793bd040b8959211e84da03b6644af8c7d5", rhp_sha256:"44cac0e37ba89e0c748e8bb20d9a768542d670cb401a8301a891b630a5c6117f"},
+   note:"Gold set frozen 09:43 UTC before the run; code frozen at 2bc4461, fingerprint unchanged; 0 wrong values across 56 records (2 misses: bracketed diluted EPS and '(67.05%)' RoNW)",
+   src:"bench/blind_ipo8_validation.json"}
 ];
 
 /* ---------- session, auth headers ---------- */
@@ -881,12 +887,17 @@ function workflowSteps(){
   ];
 }
 function blindSummary(bms){
-  const t = bms.find(b=>b.blind), c = bms.find(b=>b.key==="carlsberg");
+  const blinds = bms.filter(b=>b.blind), c = bms.find(b=>b.key==="carlsberg");
   const cm = c && /(\d+)\/(\d+) matched, (\d+) wrong/.exec(c.historical_blind_note || "");
   const parts = [];
-  if (t) parts.push(`${t.name} scored ${t.score}/${t.of} with ${t.wrong_values_accepted ?? 0} wrong values`);
+  for (const t of blinds){
+    const w = t.wrong_values_accepted ?? 0;
+    parts.push(`${t.name} scored ${t.score}/${t.of} with ${w} wrong ${w===1?"value":"values"}`);
+  }
   if (cm) parts.push(`${c.name} scored ${cm[1]}/${cm[2]} and accepted ${cm[3]} wrong values from joint-venture and reclassification note tables; the generic fix that followed brought it to ${c.score}/${c.of} with 0 wrong values`);
-  return parts.length ? `Two runs were true blind tests, with the gold set and code frozen first: ${parts.join("; ")}.` : "";
+  const n = blinds.length + (cm ? 1 : 0);
+  const word = {1:"One run was a true blind test",2:"Two runs were true blind tests",3:"Three runs were true blind tests",4:"Four runs were true blind tests"}[n] || `${n} runs were true blind tests`;
+  return parts.length ? `${word}, with the gold set and code frozen first: ${parts.join("; ")}.` : "";
 }
 VIEWS.overview = () => {
   const d = D(), rs = d.rs, blocked = ST.conclusion.blocked, reasons = ST.conclusion.reasons || [];
@@ -1018,7 +1029,13 @@ function openEvidence(recordId){ const r = ST.fields.find(f=>f.record_id===recor
   ui.sel = recordId; ui.domain = "ALL"; ui.q = ""; ui.imgMode = "crop"; ui.flash = recordId; if (ui.route === "evidence") render(); else go("evidence"); }
 const evQuote = note => { const m = /evidence:\s*(.*)$/s.exec(note||""); if (!m) return null; const parts = m[1].split(" | "); return parts[parts.length-1].trim(); };
 const encodeRecordPath = id => String(id).split("/").map(encodeURIComponent).join("/");
-const benchList = () => (ST && ST.ipo_benchmarks && ST.ipo_benchmarks.length) ? ST.ipo_benchmarks : BENCH;
+const benchList = () => {
+  if (ST && ST.ipo_benchmarks && ST.ipo_benchmarks.length){
+    const seen = new Set(ST.ipo_benchmarks.map(b=>b.key));
+    return [...ST.ipo_benchmarks, ...BENCH.filter(b=>!seen.has(b.key))];
+  }
+  return BENCH;
+};
 
 function openIpoAuditModal(b){
   if ($(".scrim")) $(".scrim").remove();
@@ -1036,7 +1053,7 @@ function openIpoAuditModal(b){
         h("button",{class:"btn sm",onclick:close,"aria-label":"Close audit sheet"}, icon("x","ic sm"), "Esc")),
       h("div",{class:"audit-kpis"},
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Gold / verbatim"), h("div",{class:"v"}, `${b.score}/${b.of}`), h("div",{class:"faint",style:"font-size:11px"}, `${pct(b.score,b.of)}% · ${b.unit}`)),
-        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Wrong values"), h("div",{class:"v",style:"color:var(--emerald-ink)"}, String(b.wrong_values_accepted ?? 0)), h("div",{class:"faint",style:"font-size:11px"}, `${b.wrong_values_accepted ?? 0} accepted wrong values`)),
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Wrong values"), h("div",{class:"v",style:`color:var(${(b.wrong_values_accepted??0)>0?"--crimson-ink":"--emerald-ink"})`}, String(b.wrong_values_accepted ?? 0)), h("div",{class:"faint",style:"font-size:11px"}, `${b.wrong_values_accepted ?? 0} accepted wrong values`)),
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Excel formulas"), h("div",{class:"v"}, b.workbook_formulas != null ? String(b.workbook_formulas) : "—"), h("div",{class:"faint",style:"font-size:11px"}, `${b.workbook_formula_errors ?? 0} formula errors`)),
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Cold runtime"), h("div",{class:"v"}, b.cold_runtime_s != null ? `${Number(b.cold_runtime_s).toFixed(1)}s` : "—"), h("div",{class:"faint",style:"font-size:11px"}, b.warm_runtime_s != null ? `${Number(b.warm_runtime_s).toFixed(1)}s warm` : "end-to-end"))),
       h("dl",{class:"kvl",style:"margin-top:8px"},

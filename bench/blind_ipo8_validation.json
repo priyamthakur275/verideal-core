@@ -1,0 +1,538 @@
+{
+  "generated_at": "2026-12-15T09:44:58+00:00",
+  "gold_set_id": "AU-ATOMBERG-BLIND8-20-v1",
+  "issuer": "Atomberg Technologies Limited",
+  "role": "true blind held-out test",
+  "sector_line": "Consumer Appliances \u00b7 fresh issue + OFS",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "BLIND8-RHP": {
+      "pages": 581,
+      "accepted_records": 56,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": [
+        4,
+        279,
+        346
+      ]
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 70.97,
+    "outputs": 2.76,
+    "total": 73.73
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 18,
+    "extraction_accuracy_pct": 90.0,
+    "unit_match_pct": 90.0,
+    "verbatim_quote_pct": 90.0,
+    "page_agreement_pct": 45.0,
+    "by_domain": {
+      "financial": {
+        "matched": 10,
+        "scored": 11,
+        "accuracy_pct": 90.91
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 4,
+        "scored": 4,
+        "accuracy_pct": 100.0
+      },
+      "objects": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "risk": {
+        "matched": 2,
+        "scored": 2,
+        "accuracy_pct": 100.0
+      },
+      "valuation": {
+        "matched": 0,
+        "scored": 1,
+        "accuracy_pct": 0.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "Atomberg Technologies Limited",
+      "unit": "text",
+      "got": [
+        "Atomberg Technologies Limited"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U72900MH2012PLC229788",
+      "unit": "cin",
+      "got": [
+        "U72900MH2012PLC229788"
+      ],
+      "got_units": [
+        "cin"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "April 17, 2012",
+      "unit": "date",
+      "got": [
+        "April 17, 2012"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "MANOJ KUMAR MEENA AND SIBABRATA DAS",
+      "unit": "text",
+      "got": [
+        "MANOJ KUMAR MEENA AND SIBABRATA DAS"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "10",
+      "unit": "INR",
+      "got": [
+        "10",
+        "10",
+        "10"
+      ],
+      "got_units": [
+        "INR",
+        "INR",
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.114 (printed 110)",
+        "p.13 (printed 9)",
+        "p.3",
+        "p.3 \u2014 COVER PAGE",
+        "p.521 (printed 517)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "4250.00",
+      "unit": "INR_mn",
+      "got": [
+        "4250.00"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 OBJECTS OF THE ISSUE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "7969.76",
+      "unit": "INR_mn",
+      "got": [
+        "7969.76"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 90)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "9595.12",
+      "unit": "INR_mn",
+      "got": [
+        "9595.12"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 90)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "12937.67",
+      "unit": "INR_mn",
+      "got": [
+        "12937.67"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 90)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "9636.10",
+      "unit": "INR_mn",
+      "got": [
+        "9636.10"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 90)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-1990.80",
+      "unit": "INR_mn",
+      "got": [
+        "-1990.80"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.438 (printed 434)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-1174.05",
+      "unit": "INR_mn",
+      "got": [
+        "-1174.05"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.438 (printed 434)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-1488.81",
+      "unit": "INR_mn",
+      "got": [
+        "-1488.81"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.438 (printed 434)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "H1FY2027",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "158.96",
+      "unit": "INR_mn",
+      "got": [
+        "158.96"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.438 (printed 434)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "total_income",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "13240.34",
+      "unit": "INR_mn",
+      "got": [
+        "13240.34"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.94 (printed 90)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "-330.04",
+      "unit": "INR_mn",
+      "got": [
+        "-330.04"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.438 (printed 434)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "eps_diluted",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-3.09",
+      "unit": "INR",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "-67.05",
+      "unit": "%",
+      "got": [],
+      "got_units": [],
+      "result": "MISSED",
+      "cited_page_agrees": false,
+      "pages_cited": [],
+      "resolved_value_correct": false
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "-2483.60",
+      "unit": "INR_mn",
+      "got": [
+        "-2483.60"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.367 (printed 363)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "H1FY2027",
+      "source": "BLIND8-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "-165.44",
+      "unit": "INR_mn",
+      "got": [
+        "-165.44"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.367 (printed 363)"
+      ],
+      "resolved_value_correct": true
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 26,
+    "matched": 26,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 68,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 56,
+  "metrics_computed": 9,
+  "metrics_total": 26,
+  "records_by_domain": {
+    "financial": 35,
+    "issue": 10,
+    "issuer": 4,
+    "objects": 2,
+    "risk": 5
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 5,
+    "FAIL": 2,
+    "CONDITIONAL": 3
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ],
+  "short_name": "Atomberg Technologies",
+  "rhp_file": "Blind_IPO8_RHP.pdf",
+  "rhp_sha256": "44cac0e37ba89e0c748e8bb20d9a768542d670cb401a8301a891b630a5c6117f",
+  "result_counts": {
+    "MATCH": 18,
+    "MISSED": 2,
+    "WRONG_UNIT": 0,
+    "WRONG_VALUE": 0
+  },
+  "wrong_values_accepted": 0,
+  "wrong_records_audit": [],
+  "blind_protocol": {
+    "gold_set_sha256": "b9005eb8527fab4a80672c407712c793bd040b8959211e84da03b6644af8c7d5",
+    "gold_set_frozen_at_utc": "2026-12-15T09:43:02+00:00",
+    "code_frozen_at_commit": "2bc4461",
+    "code_fingerprint_before_and_after": "5d9a7b2da9c832574325d04d3adb702a (unchanged)",
+    "code_changes_after_gold_set": "none"
+  },
+  "diagnosis": [
+    "eps_diluted (1 miss: FY2026): p.438 prints 'Diluted profit/(loss) per equity share attributable to owners of the Holding Company [In ₹] (2)' (profit/(loss) wording and bracketed unit [In ₹]) and p.95 uses 'ii) Diluted profit/(loss) per equity share attributable to owners of the Holding Company [In INR]', neither matching ICDRStandardExtractor's EPS label patterns.",
+    "ronw_reported (1 miss: FY2026): p.438 prints negative RoNW values with the percent sign inside the closing parenthesis, e.g. '(67.05%)', whereas ICDRStandardExtractor's numeric cell pattern requires '%' outside the closing parenthesis ('\\)?%?')."
+  ],
+  "diagnosis_line": "Atomberg Technologies, true blind 8th IPO on frozen 2bc4461: 18/20 (90.0%), 0 wrong values accepted across all 56 records (2 misses: bracketed [In ₹] diluted profit/(loss) EPS label and '(67.05%)' negative RoNW formatting); 68 Excel formulas / 0 errors, 26/26 Decimal reconciliation, conclusion_blocked=True."
+}

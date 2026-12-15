@@ -31,7 +31,7 @@ Every action is written to a SHA-256 hash chain, so editing any past entry break
 
 ## Results
 
-### Seven real SEBI filings, same code
+### Eight real SEBI filings, same code
 
 | Issuer | Sector | Test | Result | Wrong values | Excel formula errors |
 |---|---|---|---|---|---|
@@ -42,11 +42,13 @@ Every action is written to a SHA-256 hash chain, so editing any past entry break
 | Travelstack Tech | Travel tech, fresh issue and OFS | True blind | 19/20 | 0 | 0 |
 | Apar Advertisers | BSE SME | SME check, no gold set | 28/28 records quoted word for word | 0 | 0 (60 formulas) |
 | Carlsberg India | FMCG, OFS | Development (blind run 10/20, 6 wrong) | 20/20 | 0 | 0 (68 formulas) |
+| Atomberg Technologies | Consumer appliances, fresh issue and OFS | True blind | 18/20 | 0 | 0 (68 formulas) |
 
-Two of these were true blind tests: the gold set and the code were frozen and fingerprinted before the first run, and the results were committed unedited.
+Three of these were true blind tests: the gold set and the code were frozen and fingerprinted before the first run, and the results were committed unedited.
 
 - **Travelstack Tech** (`bench/blind_ipo5_validation.md`): 19/20 with no wrong values. Gold set frozen at 2026-12-14 10:09 UTC, code frozen at `0d2eaae`.
 - **Carlsberg India** (`bench/blind_ipo7_validation.md`): 10/20, and 6 values were wrong. The legacy table reader took figures from a joint-venture note and a reclassification note instead of the consolidated statements. Four generic fixes followed, none of them naming an issuer: a guard for note and reclassification tables, interim-period headers, the Ind-AS `(VII + VIII = IX)` profit label and singular "statement of cash flow", and pure-OFS wording. Re-run as a development set (`bench/carlsberg_postfix_validation.md`) it scores 20/20 with no wrong values across all 66 records. The original blind result stays on record.
+- **Atomberg Technologies** (`bench/blind_ipo8_validation.md`): 18/20 with 0 wrong values across all 56 extracted records (26/26 Decimal reconciliation, 68 Excel formulas with 0 errors). Gold set frozen at 2026-12-15 09:43 UTC, code frozen at `2bc4461` (`5d9a7b2da9c832574325d04d3adb702a`, unchanged). The two misses were diluted EPS (which used `profit/(loss) per equity share` and bracketed `[In ₹]`) and negative RoNW formatted as `(67.05%)` inside parentheses.
 
 The extraction modules contain no issuer names, and a test enforces that.
 
@@ -110,7 +112,7 @@ Running without Docker needs Tesseract with the `eng` and `hin` language packs, 
 Other commands:
 
 ```bash
-python -m pytest -q                       # 151 tests, run offline
+python -m pytest -q                       # 153 tests, run offline
 python scripts/eval_gold_set.py           # recompute the rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # runtimes and per-IPO model cost
 python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp <path to RHP>
