@@ -63,7 +63,7 @@ Gold set `AU-TONBO-60-v1`, built from Tonbo Imaging's public filings (554-page R
 | Source traceability | 15% | 100% (167/167 records, 70/70 IC facts) | 100% |
 | Policy compliance | 15% | 10/10 rules, conclusion blocked | 10/10 and blocker |
 | Output completeness | 10% | 9/9 note sections, 9/9 sheets | at least 90% |
-| Productivity | 10% | 99.55% (48.76 s cold, 4.08 s cached, against 180 minutes manual) | at least 60% |
+| Productivity | 10% | 99.54% (49.33 s cold, 4.07 s cached, against 180 minutes manual) | at least 60% |
 | Usability and auditability | 10% | 5/5 checks | 5/5 |
 
 Weighted score: 100/100. Coverage is 60/60 across all eight domains.
@@ -112,7 +112,7 @@ Running without Docker needs Tesseract with the `eng` and `hin` language packs, 
 Other commands:
 
 ```bash
-python -m pytest -q                       # 193 tests, run offline
+python -m pytest -q                       # 196 tests, run offline
 python scripts/eval_gold_set.py           # recompute the rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # runtimes and per-IPO model cost
 python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp <path to RHP>
