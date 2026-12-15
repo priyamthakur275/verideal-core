@@ -2056,7 +2056,18 @@ VIEWS.sources = () => {
 };
 VIEWS.outputs = () => {
   const p = dealRoomParts();
-  return h("div",{}, pageHead("Sign-off & export", "The maker prepares the package, a different checker approves it, then the five files are generated from the approved state."),
+  const resetBtn = ui.role === "CHECKER"
+    ? h("button",{class:"btn sm",onclick:()=>confirmModal("Reset demo to Tonbo reference?",
+        "This restores the Tonbo Imaging reference filings, pre-drafts all 10 IC note sections, clears earlier overrides or approvals, and records a RESET_DEMO event in the audit chain.",
+        "Reset demo",
+        async()=>{ try {
+          await api("/api/reset", {template:"mainboard", reference:true, predraft:true});
+          ui.outputs = null; IMG.clear();
+          toast("Demo reset to Tonbo reference (IC note pre-drafted)", "ok");
+          await load(); render();
+        } catch(e){ errToast(e); } })}, icon("refresh","ic sm"), "Reset demo")
+    : null;
+  return h("div",{}, pageHead("Sign-off & export", "The maker prepares the package, a different checker approves it, then the five files are generated from the approved state.", resetBtn),
     p.stepper, h("div",{style:"height:14px"}), p.deliver);
 };
 </script>

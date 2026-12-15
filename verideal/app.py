@@ -43,13 +43,13 @@ def allow_demo_role_switch() -> bool:
     return raw not in {"0", "false", "no", "off"}
 
 
-def _predraft(session: Session) -> Session:
-    """With VERIDEAL_PREDRAFT=1 and the offline template, fill an undrafted IC note once at start-up so a
-    first-time visitor sees a complete draft. Logged as a system event; sections stay pending review."""
-    if os.environ.get("VERIDEAL_PREDRAFT", "0").strip().lower() not in {"1", "true", "yes", "on"}:
+def _predraft(session: Session, *, force: bool = False) -> Session:
+    """With VERIDEAL_PREDRAFT=1 (or force=True on demo reset) and the offline template, fill an undrafted IC
+    note so a visitor sees a complete draft. Logged as a system event; sections stay pending review."""
+    if not force and os.environ.get("VERIDEAL_PREDRAFT", "0").strip().lower() not in {"1", "true", "yes", "on"}:
         return session
     prov = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip().lower() or "offline_stub"
-    if prov != "offline_stub" or getattr(session, "narratives", None):
+    if (not force and prov != "offline_stub") or getattr(session, "narratives", None):
         return session
     from .llm_narrator import OfflineStubClient
     session.draft_narratives(OfflineStubClient(), author="system")
@@ -795,17 +795,21 @@ def download(
 def reset(
     template: str = Form("mainboard"),
     reference: bool = Form(True),
+    predraft: bool = Form(False),
     x_user: str | None = Header(None),
     x_role: str | None = Header(None),
     x_auth_user: str | None = Header(None),
     x_auth_role: str | None = Header(None),
 ):
-    resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
+    user, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER", "CHECKER"})
     if template not in ("mainboard", "sme"):
         raise HTTPException(400, "unknown template")
-    STATE["session"] = _predraft(Session(template=template, reference=reference, scenario_on=reference))
+    s = _predraft(Session(template=template, reference=reference, scenario_on=reference), force=bool(predraft and reference))
+    note = f"Session reset to {template}" + (" (Tonbo reference, IC note pre-drafted)" if (reference and (predraft or s.narratives)) else (" (Tonbo reference)" if reference else " (empty package)"))
+    s.log.record("RESET_DEMO", user, role, note)
+    STATE["session"] = s
     _persist()
-    return {"ok": True}
+    return {"ok": True, "version": s.log.version, "audit_valid": s.log.verify()}
 
 
 def _guard(fn):
