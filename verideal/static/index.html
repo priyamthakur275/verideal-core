@@ -1940,14 +1940,14 @@ function dealRoomParts(){
   const stale = lr && lr.version < ST.version;
   const files = FILES.map(F=>{
     const v = lr ? lr.version : null, fname = ui.outputs && ui.outputs[F.k] ? ui.outputs[F.k] : (v ? F.file(v) : null);
-    const ready = F.k==="ic_note_pdf" ? Boolean(lr) || null : Boolean(fname);
-    const state = F.k==="ic_note_pdf"
-      ? (lr ? h("span",{class:"pill ok"}, "Ready · serves the latest PDF") : h("span",{class:"pill warn"}, "Available after the first generate"))
-      : (fname ? h("span",{class:"pill "+(stale?"warn":"ok")}, stale ? `v${v} · package now v${ST.version}` : `Ready · v${v}`) : h("span",{class:"pill warn"}, "Not generated yet"));
+    const ready = Boolean(fname);
+    const state = fname
+      ? h("span",{class:"pill "+(stale?"warn":"ok")}, stale ? `v${v} · package now v${ST.version}` : `Ready · v${v}`)
+      : h("span",{class:"pill warn"}, "Not generated yet");
     return h("div",{class:"deliv"}, h("div",{class:"fbadge",style:`background:${F.c}`}, F.ext),
       h("div",{style:"min-width:0;flex:1"}, h("div",{class:"n"}, F.n), h("div",{class:"d"}, F.d), h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, state,
-        fname || F.k==="ic_note_pdf" ? h("span",{class:"mono faint",style:"font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"}, F.k==="ic_note_pdf" ? "/api/download/ic_note_pdf" : fname) : null)),
-      h("button",{class:"btn sm",disabled:!(F.k==="ic_note_pdf" || fname),onclick:()=>download(F.k==="ic_note_pdf" ? "ic_note_pdf" : fname, `${F.n} (${F.ext})`)}, icon("outputs","ic sm"), "Download"));
+        fname ? h("span",{class:"mono faint",style:"font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"}, fname) : null)),
+      h("button",{class:"btn sm",disabled:!ready,onclick:()=>download(F.k==="ic_note_pdf" ? "ic_note_pdf" : fname, `${F.n} (${F.ext})`)}, icon("outputs","ic sm"), "Download"));
   });
   const deliver = h("section",{class:"card",style:"padding:18px 20px"},
     h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:14px"},
