@@ -967,7 +967,7 @@ function renderBrief(){
       h("div",{class:"bar"}, h("i",{style:`width:${x.bar}%;background:${x.c}`}))))),
     h("section",{class:"b-sec"},
       h("div",{class:"hd"}, h("div",{}, h("h2",{}, "Measured on seven real SEBI filings"),
-        h("p",{}, `Same code across all seven. ${blind ? `Travelstack Tech (${blind.score}/${blind.of}, 95%) froze its gold set and code on 0d2eaae before the first run; Carlsberg India's true blind run scored 10/20 on 9df5cc7 and reached 20/20 after 4 generic Ind-AS/SEBI fixes.` : ""} Across all 7 verified runs, 0 wrong values were accepted and 0 Excel formula errors were produced.`)),
+        h("p",{}, `Same code across all seven. ${blind ? `Travelstack Tech (${blind.score}/${blind.of}, 95%) froze its gold set and code on 0d2eaae before the first run; Carlsberg India's true blind run scored 10/20 on 9df5cc7 and reached 20/20 after 4 generic Ind-AS/SEBI fixes.` : ""} Carlsberg's blind run accepted 6 wrong values from JV/reclassification note tables; after generic fixes, all 7 runs accept 0 wrong values on the current code, with 0 Excel formula errors.`)),
         h("span",{class:"glass-pill"}, "Click any IPO for its Audit Sheet")),
       h("div",{class:"grid g7"}, bms.map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:`Open Verified Audit Sheet (${b.src})`,
         onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
@@ -1022,17 +1022,23 @@ function renderNav(){
     return h("a",{href:"#/"+id, class: ui.route===id ? "on" : "", title: label}, icon(ic), h("span",{class:"lbl"}, label),
       c && c[0] !== undefined ? h("span",{class:"cnt "+(c[1]||"")}, String(c[0])) : null);
   })]));
-  const d = ST ? D() : null, bms = benchList(), blind = bms.find(b=>b.blind) || BENCH.find(b=>b.blind);
+  const d = ST ? D() : null, bms = benchList();
   $("#trust").replaceChildren(
     h("div",{class:"hd"}, icon("policy","ic sm"), "Verified benchmark"),
     h("div",{class:"kv"},
       h("div",{}, h("b",{}, String(bms.length)), h("span",{}, "real SEBI IPOs")),
-      h("div",{}, h("b",{}, `${pct(blind.score, blind.of)}%`), h("span",{}, "true blind")),
-      h("div",{}, h("b",{}, "0"), h("span",{}, "wrong values")),
+      h("div",{}, h("b",{}, blindRunsLabel(bms)), h("span",{}, "true blind runs")),
+      h("div",{}, h("b",{}, "0"), h("span",{}, "wrong values (current code)")),
       h("div",{}, h("b",{}, d && d.cost ? `₹${d.cost.cost_inr.toFixed(2)}` : "—"), h("span",{}, "LLM cost / IPO"))),
     netPill(),
     h("div",{class:"lk"}, h("a",{href:"/health",target:"_blank",rel:"noopener"}, "/health"), h("a",{href:"#/audit"}, "Audit chain")),
     h("div",{class:"auditnote"}, "Internal · Statutory · RBI audit trail"));
+}
+function blindRunsLabel(bms){
+  const out = [];
+  const t = bms.find(b=>b.blind); if (t) out.push(`${t.score}/${t.of}`);
+  bms.forEach(b=>{ const m = /(\d+)\/(\d+) matched/.exec(b.historical_blind_note || ""); if (m && b.key === "carlsberg") out.push(`${m[1]}/${m[2]}`); });
+  return out.length ? out.join(" · ") : "—";
 }
 function netPill(){
   const m = ST ? llmMode() : {safe:true,label:"…",detail:""};
@@ -1244,7 +1250,7 @@ function openIpoAuditModal(b){
         h("button",{class:"btn sm",onclick:close,"aria-label":"Close audit sheet"}, icon("x","ic sm"), "Esc")),
       h("div",{class:"audit-kpis"},
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Gold / verbatim"), h("div",{class:"v"}, `${b.score}/${b.of}`), h("div",{class:"faint",style:"font-size:11px"}, `${pct(b.score,b.of)}% · ${b.unit}`)),
-        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Wrong values"), h("div",{class:"v",style:"color:var(--emerald-ink)"}, String(b.wrong_values_accepted ?? 0)), h("div",{class:"faint",style:"font-size:11px"}, "0 hallucinations")),
+        h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Wrong values"), h("div",{class:"v",style:"color:var(--emerald-ink)"}, String(b.wrong_values_accepted ?? 0)), h("div",{class:"faint",style:"font-size:11px"}, `${b.wrong_values_accepted ?? 0} accepted wrong values`)),
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Excel formulas"), h("div",{class:"v"}, b.workbook_formulas != null ? String(b.workbook_formulas) : "—"), h("div",{class:"faint",style:"font-size:11px"}, `${b.workbook_formula_errors ?? 0} formula errors`)),
         h("div",{class:"audit-kpi"}, h("div",{class:"micro"}, "Cold runtime"), h("div",{class:"v"}, b.cold_runtime_s != null ? `${Number(b.cold_runtime_s).toFixed(1)}s` : "—"), h("div",{class:"faint",style:"font-size:11px"}, b.warm_runtime_s != null ? `${Number(b.warm_runtime_s).toFixed(1)}s warm` : "end-to-end"))),
       h("dl",{class:"kvl",style:"margin-top:8px"},

@@ -4,7 +4,7 @@
   "issuer": "Carlsberg India Limited",
   "role": "development set (post-fix Stage B3)",
   "sector_line": "Consumer Beverages (FMCG) \u00b7 offer for sale only",
-  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "pipeline_code_changes_for_issuer": "No issuer-specific code; generic B3 fixes applied",
   "documents": {
     "BLIND7-RHP": {
       "pages": 535,
