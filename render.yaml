@@ -17,3 +17,5 @@ services:
         value: /app/.parse_cache
       - key: VERIDEAL_ALLOW_DEMO_ROLE_SWITCH
         value: "1"
+      - key: VERIDEAL_PREDRAFT
+        value: "1"

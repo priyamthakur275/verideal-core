@@ -266,4 +266,6 @@ def test_ic_note_has_ten_sections_with_labelled_content():
     fin = [s for s in res["sections"] if s.section_name == "Financial analysis"][0]
     assert all(f.startswith("[EXTRACTED]") for f in fin.verified_facts)
     assert all(f.startswith("[COMPUTED]") for f in fin.calculated_facts)
-    assert all("[AI NARRATIVE]" in s.narrative or s.section_name.startswith("Recommendation") for s in res["sections"])
+    assert all("[AI NARRATIVE]" in s.narrative or s.section_name.startswith("Recommendation")
+               or (s.section_name == "Compliance status" and s.narrative.startswith("[RULES ENGINE]"))
+               for s in res["sections"])

@@ -43,11 +43,28 @@ def allow_demo_role_switch() -> bool:
     return raw not in {"0", "false", "no", "off"}
 
 
+def _predraft(session: Session) -> Session:
+    """With VERIDEAL_PREDRAFT=1 and the offline template, fill an undrafted IC note once at start-up so a
+    first-time visitor sees a complete draft. Logged as a system event; sections stay pending review."""
+    if os.environ.get("VERIDEAL_PREDRAFT", "0").strip().lower() not in {"1", "true", "yes", "on"}:
+        return session
+    prov = os.environ.get("VERIDEAL_LLM_PROVIDER", "offline_stub").strip().lower() or "offline_stub"
+    if prov != "offline_stub" or getattr(session, "narratives", None):
+        return session
+    from .llm_narrator import OfflineStubClient
+    session.draft_narratives(OfflineStubClient(), author="system")
+    return session
+
+
 def _initial_state() -> dict:
     store, _backend, key = configured_state_store()
     if store is not None:
-        return {"session": store.load_or_create(), "db_path": key}
-    return {"session": Session(), "db_path": None}
+        session = store.load_or_create()
+        if not getattr(session, "narratives", None) and os.environ.get("VERIDEAL_PREDRAFT"):
+            _predraft(session)
+            store.save(session)
+        return {"session": session, "db_path": key}
+    return {"session": _predraft(Session()), "db_path": None}
 
 
 STATE: dict = _initial_state()
@@ -786,7 +803,7 @@ def reset(
     resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER"})
     if template not in ("mainboard", "sme"):
         raise HTTPException(400, "unknown template")
-    STATE["session"] = Session(template=template, reference=reference, scenario_on=reference)
+    STATE["session"] = _predraft(Session(template=template, reference=reference, scenario_on=reference))
     _persist()
     return {"ok": True}
 

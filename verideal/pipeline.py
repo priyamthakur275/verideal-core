@@ -90,8 +90,8 @@ SECTION_CONTENT = {
     "Compliance status": ([], []),
     "Recommendation fields (human decision only)": ([], []),
 }
-NARRATIVE_PLACEHOLDER = ("[AI NARRATIVE] Not yet drafted. The LLM drafts this only from the verified and computed "
-                         "facts above; a reviewer must approve it.")
+NARRATIVE_PLACEHOLDER = ("[AI NARRATIVE] Not yet drafted. The narrative is written only from the cited and computed "
+                         "facts in this section; a reviewer must approve it.")
 
 
 class Session:
@@ -357,10 +357,30 @@ class Session:
                 s.calculated_facts = self.risk_insights() + s.calculated_facts
             if s.section_name == "Compliance status":
                 s.calculated_facts = [f"{t.rule}: {t.status.value} ({t.actual_value or 'n/a'})" for t in self.tests]
+                if s.narrative == NARRATIVE_PLACEHOLDER:
+                    s.narrative = self._compliance_summary()
             if s.section_name.startswith("Recommendation"):
                 s.narrative = (f"{self.conclusion['text']}. Decision, amount and approver: TO BE COMPLETED BY "
                                "AUTHORISED HUMANS. FolioProof does not recommend.")
         return out
+
+    def _compliance_summary(self) -> str:
+        """Plain-language roll-up of the rules engine output; no model involved."""
+        counts: dict[str, int] = {}
+        for t in self.tests:
+            counts[t.status.value] = counts.get(t.status.value, 0) + 1
+        order = [("PASS", "pass"), ("CONDITIONAL", "are conditional"), ("FAIL", "fail"), ("MANUAL_REVIEW", "need manual review")]
+        bits = [f"{counts[k]} {w}" for k, w in order if counts.get(k)]
+        joined = bits[0] if len(bits) == 1 else ", ".join(bits[:-1]) + " and " + bits[-1]
+        fails = [t.rule for t in self.tests if t.status.value == "FAIL"]
+        text = f"[RULES ENGINE] Of {len(self.tests)} policy checks, {joined}."
+        if fails:
+            text += (" The failing check is " if len(fails) == 1 else " The failing checks are ") + ", ".join(fails) + "."
+        if any(t.clause_pending for t in self.tests):
+            text += " AU's own policy clauses are not loaded yet, so thresholds are marked PENDING."
+        if any(t.is_synthetic for t in self.tests):
+            text += " Exposure limits run on a clearly labelled SYNTHETIC scenario until AU's book is loaded."
+        return text
 
     def risk_insights(self) -> list[str]:
         """Deterministic DCM risk flags from cited facts. Rule-based wording only; no model text, no recommendation."""

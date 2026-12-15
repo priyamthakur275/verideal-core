@@ -444,6 +444,21 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
   .view{padding:16px 14px 48px}
 }
 @media print{.rail,.top{display:none}#app{display:block}}
+
+.waking{ position: fixed; inset: auto 24px 24px auto; z-index: 90; display: flex; gap: 12px; align-items: center; max-width: 360px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(20,33,61,.12); font-size: 13px; }
+.waking .spin{ width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--navy, #14213D); animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin{ to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .waking .spin{ animation: none; } }
+/* phone: every two-column grid stacks; long figures wrap inside their card */
+@media (max-width: 760px){
+  .grid[style*="grid-template-columns"]{ grid-template-columns: minmax(0,1fr) !important; }
+  .card, .card *{ min-width: 0; }
+  .kv-list .r, .kv-list b{ white-space: normal; overflow-wrap: anywhere; }
+  .card-h{ flex-wrap: wrap; gap: 8px; }
+  .seg{ flex-wrap: wrap; max-width: 100%; }
+  table.tbl{ display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
 </style>
 </head>
 <body>
@@ -602,7 +617,20 @@ async function load(){
   if (loadingP) return loadingP;
   loadingP = (async () => {
     try {
-      const [st, df] = await Promise.all([api("/api/state"), api("/api/version-diff").catch(()=>null)]);
+      const t0 = Date.now(); let st = null, waking = null;
+      for (;;){
+        try { st = await api("/api/state"); break; }
+        catch(e){
+          const cold = !e.status || e.status >= 502;            // network error or a host that is still starting
+          if (!cold || Date.now() - t0 > 90000) { if (waking) waking.remove(); throw e; }
+          if (!waking){ waking = h("div",{class:"waking",role:"status"}, h("div",{class:"spin"}), h("div",{},
+            h("b",{}, "Starting the review workspace…"), h("div",{class:"faint"}, "The server was idle and is waking up. This usually takes under a minute.")));
+            document.body.appendChild(waking); }
+          await new Promise(r => setTimeout(r, 3000));
+        }
+      }
+      if (waking) waking.remove();
+      const df = await api("/api/version-diff").catch(()=>null);
       ST = st; DIFF = df;
       if (st.auth && !st.auth.allow_demo_role_switch){ ui.role = st.auth.role; ui.user = st.auth.user; }
     } finally { loadingP = null; }
@@ -651,7 +679,15 @@ const fmtN = (v, d=2) => { const n = Number(String(v).replace(/,/g,"")); if (!is
 const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
 const pageNo = p => { const m = /p\.\s*(\d+)/.exec(p||""); return m ? +m[1] : null; };
 const short = (x, n=10) => (x||"").slice(0,n);
-const prettyField = f => (f||"").replace(/_/g," ").replace(/\bpct\b/,"%").replace(/\bfy(\d)/i,"FY$1");
+const ACRO = {eps:"EPS",ebitda:"EBITDA",nav:"NAV",ronw:"RoNW",qib:"QIB",nii:"NII",ofs:"OFS",cin:"CIN",dmf:"DMF",ipo:"IPO",drhp:"DRHP",rhp:"RHP",pat:"PAT",pe:"P/E",pb:"P/B",ev:"EV",rd:"R&D",scomet:"SCOMET",brlm:"BRLM",inr:"INR",mn:"mn"};
+const prettyField = f => { let t = (f||"").replace(/_/g," ").replace(/\bpct\b/,"%").replace(/\bfy(\d)/i,"FY$1").replace(/\blim$/,"limited")
+  .replace(/\b[a-z]+\b/g, w => ACRO[w] || w); return t.charAt(0).toUpperCase() + t.slice(1); };
+const UNIT_LBL = {INR_mn:"₹ mn", INR:"₹", text:"", cin:"", date:"", "1=pass":""};
+const unitLbl = u => (u in UNIT_LBL) ? UNIT_LBL[u] : (u||"");
+const fmtU = (v, u) => { const n = Number(String(v).replace(/,/g,"")); if (!isFinite(n) || String(v).trim()==="") return String(v);
+  return u==="INR_mn" ? n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}) : fmtN(v,4); };
+const tidyUnits = t => String(t||"").replace(/(-?[\d,]+(?:\.\d+)?) ?INR_mn\b/g, "₹$1 mn").replace(/(-?[\d,]+(?:\.\d+)?) INR\b/g, "₹$1")
+  .replace(/\bINR_mn\b/g, "₹ mn").replace(/\bRs ?(?=\d)/g, "₹");
 const periodLabel = p => (p||"").replace(/^(Q[1-3]|H1|9M)FY(\d+)/,"$1 FY$2").replace(/^FY(\d+)/,"FY$1");
 function D(){
   const f = ST.fields, ex = ST.exceptions, m = ST.metrics, t = ST.tests;
@@ -864,6 +900,8 @@ function go(r){ location.hash = "#/" + (r === "brief" ? "overview" : r); }
 function routeFromHash(){ const m = /^#\/?([a-z]+)/.exec(location.hash || ""); return m && VIEWS[m[1]] ? m[1] : "overview"; }
 function render(){
   ui.route = routeFromHash(); document.body.classList.remove("nav-open");
+  { const item = NAV.flatMap(([, items]) => items).find(([id]) => id === ui.route);
+    document.title = (ui.route === "overview" || !item ? "Overview" : item[1]) + " · FolioProof"; }
   renderNav(); renderTop();
   const v = $("#view");
   if (!ST){ v.replaceChildren(h("div",{}, h("div",{class:"skeleton",style:"height:64px"}), h("div",{class:"skeleton",style:"height:110px;margin-top:14px"}),
@@ -966,8 +1004,7 @@ VIEWS.overview = () => {
       "Loss-making issuer: earnings multiples are not meaningful. Review ",
       h("a",{href:"#/policy"}, "Policy checks"), " (R3 profitability) and ", h("a",{href:"#/exceptions"}, "Exceptions"), ".") : null,
     h("p",{class:"note",style:"margin:10px 0 0"}, vb.source_file ? `Price from ${vb.source_file}, ${vb.page_or_section} (tier ${vb.source_tier}). ` : "",
-      "AU values IPOs on the upper end of the price band; a band figure is used when the filings carry one, otherwise the verified issue price. Missing debt or cash leaves EV uncomputed rather than assumed."),
-    anchorSignal()),
+      "AU values IPOs on the upper end of the price band; a band figure is used when the filings carry one, otherwise the verified issue price. Missing debt or cash leaves EV uncomputed rather than assumed.")),
     {right: h("a",{class:"btn ghost sm",href:"#/calc"}, "All calculations")});
 
   const bms = benchList();
@@ -1002,12 +1039,36 @@ VIEWS.overview = () => {
       h("span",{style:"color:var(--ink)"}, catLabel(c)), h("span",{class:"prog"}, h("i",{style:`width:${pct(n,byCat[0][1])}%;background:${CAT_COLOR[c]||"#9CA3AF"}`})), h("b",{class:"tnum",style:"text-align:right;font-weight:500;color:var(--ink)"}, String(n))))
       : h("div",{class:"empty"}, "No open exceptions.")));
 
-  return h("div",{}, head, decision, steps, h("div",{class:"grid",style:"grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"}, fin, val),
+  return h("div",{}, head, decision, steps, h("div",{class:"grid",style:"grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"}, fin, h("div",{style:"display:grid;gap:16px;align-content:start;min-width:0"}, val, demandSignals())),
     h("div",{style:"height:14px"}), valid, h("div",{style:"height:14px"}), h("div",{class:"grid",style:"grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"}, rubric, exc));
 };
 function finLegend(){ return h("div",{class:"legend"}, [["#14213D","Revenue from operations"],["#7C93B8","EBITDA"],["#5E9C80","Restated profit"]].map(([c,l])=>h("span",{}, h("i",{style:`background:${c}`}), l)),
   h("span",{}, h("i",{style:"background:repeating-linear-gradient(45deg,#FDEDEB 0 2px,#E3A39D 2px 4px)"}), "Sources disagree, not used")); }
 
+function demandSignals(){
+  const recs = n => ST.fields.filter(f=>f.field_name===n && f.value!=="MASKED");
+  const pickRec = n => { const all = recs(n); if (!all.length) return null;
+    const used = all.find(f=>f.use==="USED"), vals = new Set(all.map(f=>String(Number(f.value))));
+    const conflict = all.some(f=>/CONFLICT/.test(f.validation_status||"")) && !used;
+    return {rec: used || all[0], conflict: conflict || (!used && vals.size > 1), n: all.length}; };
+  const src = r => `T${r.tier} · ${shortSrc(r.source_file)}${r.data_as_of ? " · as of " + String(r.data_as_of).slice(0,10) : ""}`;
+  const row = (label, n, fmt) => { const p = pickRec(n); if (!p) return null;
+    return h("div",{class:"r",title: p.conflict ? "" : src(p.rec)}, h("span",{}, label, h("div",{class:"faint",style:"font-size:11px"}, p.conflict ? `${p.n} sources disagree` : src(p.rec))),
+      p.conflict ? h("a",{class:"na",href:"#/exceptions",style:"font-weight:600"}, "Conflict · checker to choose") : h("b",{}, fmt(p.rec))); };
+  const f2 = v => Number(String(v).replace(/,/g,"")).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const times = r => f2(r.value) + "×", rupee = r => "₹" + f2(r.value);
+  const subs = [["QIB", "qib_subscription"], ["Non-institutional (NII)", "nii_subscription"], ["Retail", "retail_subscription"], ["Total", "total_subscription"]]
+    .map(([l,n]) => row(l, n, times)).filter(Boolean);
+  const listing = [row("Listing price", "listing_price", rupee), row("Close on listing day", "market_price_close", rupee)].filter(Boolean);
+  const vb = ST.valuation_basis || {};
+  const anchor = anchorSignal();
+  if (!subs.length && !listing.length && !anchor) return null;
+  return card("Demand signals", "What the market and anchor book show. Read for the QIB bid; no prediction is made.", h("div",{},
+    subs.length ? h("div",{}, h("div",{class:"micro",style:"margin-bottom:4px"}, "Subscription at issue close"), h("div",{class:"kv-list"}, subs)) : null,
+    listing.length ? h("div",{style:"margin-top:12px"}, h("div",{class:"micro",style:"margin-bottom:4px"}, "After listing"),
+      h("div",{class:"kv-list"}, vb.price_inr ? h("div",{class:"r"}, h("span",{}, "Price basis"), h("b",{}, "₹" + f2(vb.price_inr))) : null, listing)) : null,
+    anchor));
+}
 function anchorSignal(){
   const sec = ST.sections.find(x=>/anchor/i.test(x.section_name)); if (!sec) return null;
   const pick = k => { for (const f of sec.calculated_facts||[]){ const m = new RegExp("\\] "+k+" = ([\\d.,-]+)").exec(f); if (m) return m[1]; } return null; };
@@ -1113,7 +1174,7 @@ function openLightbox(f){
   document.body.appendChild(lb); document.addEventListener("keydown", onKey, true);
   pageImage(f, false).then(u=>{ img.src = u; size(); holder.replaceChildren(img); }).catch(e=>holder.replaceChildren(h("div",{style:"color:#FCA5A5;text-align:center;margin-top:20vh"}, e.message)));
 }
-const fmtVal = f => f.value==="MASKED" ? "MASKED" : (isFinite(Number(f.value)) && f.value!=="" ? fmtN(f.value,4) : f.value);
+const fmtVal = f => f.value==="MASKED" ? "MASKED" : (isFinite(Number(f.value)) && f.value!=="" ? fmtU(f.value, f.unit) : f.value);
 function guardWrap(btn, tip){ return tip ? h("span",{class:"tipwrap",title:tip,tabindex:"0"}, btn) : btn; }
 
 /* ================= PROOFGRAPH STUDIO ================= */
@@ -1133,7 +1194,7 @@ VIEWS.evidence = () => {
     tbody.replaceChildren(...(EV.rows.length ? EV.rows.map(f=>h("tr",{class:"click"+(ui.sel===f.record_id?" sel":""),"data-id":f.record_id,onclick:()=>select(f.record_id)},
       h("td",{style:"min-width:150px"}, h("div",{style:"font-weight:600;color:var(--ink)"}, prettyField(f.field_name)), h("div",{class:"faint",style:"font-size:11.5px"}, periodLabel(f.period))),
       h("td",{class:"r tnum",style:"color:var(--ink);font-weight:600;max-width:200px;"+(isFinite(Number(f.value))?"white-space:nowrap":"word-break:break-word")},
-        f.value==="MASKED" ? h("span",{class:"pill line"}, icon("lock","ic sm"), "MASKED") : fmtVal(f), h("div",{class:"faint",style:"font-size:11px;font-weight:500"}, f.unit)),
+        f.value==="MASKED" ? h("span",{class:"pill line"}, icon("lock","ic sm"), "MASKED") : fmtVal(f), h("div",{class:"faint",style:"font-size:11px;font-weight:500"}, unitLbl(f.unit))),
       h("td",{style:"max-width:230px"}, h("div",{style:"font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis",title:f.source_file}, shortSrc(f.source_file)),
         h("div",{class:"faint",style:"font-size:11.5px"}, h("b",{style:"color:var(--slate);font-weight:650"}, "T"+f.tier), " · " + f.page_or_section)),
       h("td",{}, f.use==="USED" ? statusPill("USED") : f.use==="CONFLICT" ? statusPill("CONFLICT") : statusPill(f.validation_status))))
@@ -1188,7 +1249,7 @@ VIEWS.evidence = () => {
         h("div",{class:"row-flex",style:"gap:6px;flex-wrap:nowrap"}, h("span",{class:"kbd",title:"Keyboard: ↑ ↓ move through rows"}, "↑ ↓"), f.use==="USED" ? statusPill("USED") : f.use==="CONFLICT" ? statusPill("CONFLICT") : statusPill(f.validation_status))),
       h("div",{class:"card-b"},
         h("div",{class:"row-flex",style:"justify-content:space-between;align-items:baseline"},
-          h("div",{style:"font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:break-word"}, fmtVal(f), h("span",{class:"faint",style:"font-size:14px;font-weight:600;margin-left:8px"}, f.unit)),
+          h("div",{style:"font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:break-word"}, fmtVal(f), h("span",{class:"faint",style:"font-size:14px;font-weight:600;margin-left:8px"}, unitLbl(f.unit))),
           h("span",{class:"pill line"}, `${shortSrc(f.source_file)} · ${f.page_or_section}`)),
         f.original_value !== f.value && !masked ? h("div",{class:"pill info",style:"margin-top:6px"}, `Corrected · original extracted value ${f.original_value}`) : null,
         h("div",{style:"margin-top:12px"}, viewport(f)),
@@ -1260,10 +1321,10 @@ VIEWS.diff = () => {
         return h("tr",{class:"rl-"+r.status.toLowerCase()},
           h("td",{style:"min-width:140px"}, h("div",{style:"font-weight:600;color:var(--ink)"}, prettyField(r.field_name)), h("div",{class:"faint",style:"font-size:11.5px"}, r.domain)),
           h("td",{style:"white-space:nowrap"}, periodLabel(r.period)),
-          h("td",{class:"r tnum old"}, r.earlier_display ? h("span",{class:r.status==="CHANGED"?"strike":""}, r.earlier_display) : h("span",{class:"faint"},"Not in DRHP"), r.earlier_page ? h("div",{class:"faint",style:"font-size:11px"}, r.earlier_page) : null),
+          h("td",{class:"r tnum old"}, r.earlier_display ? h("span",{class:r.status==="CHANGED"?"strike":""}, tidyUnits(r.earlier_display)) : h("span",{class:"faint"},"Not in DRHP"), r.earlier_page ? h("div",{class:"faint",style:"font-size:11px"}, r.earlier_page) : null),
           h("td",{class:"faint",style:"padding-left:0;padding-right:0"}, icon("arrow","ic sm")),
-          h("td",{class:"r tnum new"}, r.later_display || "—", r.later_page ? h("div",{class:"faint",style:"font-size:11px;font-weight:500"}, r.later_page) : null),
-          h("td",{class:"r"}, deltaPill(r), r.status==="CHANGED" && r.delta_abs ? h("div",{class:"faint tnum",style:"font-size:11px;margin-top:3px"}, r.delta_abs) : null),
+          h("td",{class:"r tnum new"}, r.later_display ? tidyUnits(r.later_display) : "—", r.later_page ? h("div",{class:"faint",style:"font-size:11px;font-weight:500"}, r.later_page) : null),
+          h("td",{class:"r"}, deltaPill(r), r.status==="CHANGED" && r.delta_abs ? h("div",{class:"faint tnum",style:"font-size:11px;margin-top:3px"}, tidyUnits(r.delta_abs)) : null),
           h("td",{}, h("span",{class:"pill "+mc}, ml)),
           h("td",{class:"r"}, h("button",{class:"btn sm",disabled:!can,onclick:()=>openEvidence(target),title:"Open the cited RHP page with its box highlighted"}, "Open page", icon("arrow","ic sm"))));
       }))))));
@@ -1346,7 +1407,7 @@ VIEWS.calc = () => {
           h("td",{}, h("code",{class:"fx"}, m.formula)),
           h("td",{style:"min-width:220px"}, Object.entries(m.inputs||{}).map(([k,v])=>{ const mm = /^(.*?)\s\[(.*)\]$/.exec(String(v)); const val = mm ? mm[1] : String(v);
             return h("div",{class:"inp"}, h("span",{class:"k"}, k.replace(/@/," · ")), h("span",{class:"tnum "+(/CONFLICT/.test(val)?"bad":"")}, /CONFLICT/.test(val) ? "CONFLICT" : fmtN(val,4)), mm ? h("span",{class:"src"}, mm[2]) : null); })),
-          h("td",{class:"r tnum",style:"white-space:nowrap"}, na ? h("span",{class:"faint",style:"font-weight:700"}, "UNAVAILABLE") : [h("span",{style:"font-weight:600;color:var(--ink);font-size:14px"}, fmtN(m.result,4)), h("span",{class:"faint",style:"margin-left:5px;font-size:11.5px"}, m.unit)]),
+          h("td",{class:"r tnum",style:"white-space:nowrap"}, na ? h("span",{class:"faint",style:"font-weight:700"}, "UNAVAILABLE") : [h("span",{style:"font-weight:600;color:var(--ink);font-size:14px"}, fmtN(m.result,4)), h("span",{class:"faint",style:"margin-left:5px;font-size:11.5px"}, unitLbl(m.unit))]),
           h("td",{}, m.status==="OK" ? h("span",{class:"pill ok"}, icon("check","ic sm"), "COMPUTED") : m.status==="UNRESOLVED_CONFLICT" ? h("span",{class:"pill bad"}, h("span",{class:"dot"}), "BLOCKED · CONFLICT") : statusPill(m.status)));
       })])))))) ;
 };
@@ -1517,14 +1578,40 @@ const FACT_RE = /^\[(\w+)\]\s+(\w+)\s+\(([^)]*)\)\s+=\s+(.*?)\s+\[([^,\]]+?),\s*
 function factRow(text, kind){
   const m = FACT_RE.exec(text||"");
   const tag = kind==="ex" ? h("span",{class:"tag ex"}, "CITED") : h("span",{class:"tag cp"}, "COMPUTED");
-  if (!m) return h("div",{class:"fact"}, tag, h("span",{}, (text||"").replace(/^\[(EXTRACTED|COMPUTED|VERIFIED|CORRECTED)\]\s*/,"")));
+  if (!m) return h("div",{class:"fact"}, tag, h("span",{}, tidyUnits((text||"").replace(/^\[(EXTRACTED|COMPUTED|VERIFIED|CORRECTED)\]\s*/,""))));
   const [, , field, period, value, file, page] = m;
+  const sp = value.lastIndexOf(" "), vv = sp > 0 ? value.slice(0, sp) : value, uu = sp > 0 ? value.slice(sp + 1) : "";
+  const isNum = /^-?[\d.,]+$/.test(vv), ul = unitLbl(uu);
+  const shown = isNum ? (uu==="INR_mn" ? `₹${fmtU(vv,uu)} mn` : uu==="INR" ? `₹${fmtN(vv,2)}` : (uu==="%"||uu==="x") ? `${fmtN(vv,4)}${uu}` : `${fmtN(vv,4)} ${ul}`.trim())
+                      : (uu && ul==="" && uu in UNIT_LBL ? vv : value);
   return h("div",{class:"fact"}, tag, h("span",{class:"fk"}, prettyField(field), period && period!=="n/a" ? h("span",{class:"faint"}, " · " + periodLabel(period)) : null),
-    h("span",{class:"fv tnum"}, /^-?[\d.]+$/.test(value.split(" ")[0]) ? fmtN(value.split(" ")[0],4) + " " + value.split(" ").slice(1).join(" ") : value), citeChip(file.trim(), page.trim(), field, period));
+    h("span",{class:"fv tnum"}, shown), citeChip(file.trim(), page.trim(), field, period));
 }
 const NARR_RE = /([A-Za-z][\w ]*?) \(([^)]*)\) is (.*?) per ([^,;]+?\.(?:pdf|html?|json|csv)), (p\.\d+(?: \(printed \d+\))?)(?: — [^;]*)?(;|\.|$)/g;
+const NARR_PREFIX = /^\[(AI NARRATIVE|RULES ENGINE|REVIEWER)\]\s*(\(offline template\)\s*)?/;
+const CITE_RE = /\((RHP|DRHP|abridged prospectus|anchor filing) (p\.\d+)\)/g;
+function citeDoc(kind){
+  const D = ST.documents || [];
+  if (kind==="RHP") return D.find(d=>d.tier===1) || null;
+  if (kind==="DRHP") return D.find(d=>/draft/i.test(d.type||"") || /DAP|DRHP/i.test(d.file_name||"")) || null;
+  if (kind==="abridged prospectus") return D.find(d=>/abridged/i.test((d.type||"")+(d.file_name||""))) || null;
+  if (kind==="anchor filing") return D.find(d=>/anchor/i.test((d.type||"")+(d.file_name||""))) || null;
+  return null;
+}
+function linkCites(str){
+  const out = []; let last = 0, m; CITE_RE.lastIndex = 0;
+  while ((m = CITE_RE.exec(str))){
+    const doc = citeDoc(m[1]);
+    if (!doc) continue;
+    if (m.index > last) out.push(str.slice(last, m.index));
+    out.push(citeChip(doc.file_name, m[2], null, null));
+    last = CITE_RE.lastIndex;
+  }
+  if (last < str.length) out.push(str.slice(last));
+  return out;
+}
 function narrativeNodes(text){
-  const t = (text||"").replace(/^\[AI NARRATIVE\]\s*(\(offline template\)\s*)?/,"");
+  const t = (text||"").replace(NARR_PREFIX,"");
   const out = []; let last = 0, m;
   NARR_RE.lastIndex = 0;
   while ((m = NARR_RE.exec(t))){
@@ -1533,7 +1620,7 @@ function narrativeNodes(text){
     last = NARR_RE.lastIndex;
   }
   if (last < t.length) out.push(t.slice(last));
-  return out;
+  return out.flatMap(x => typeof x === "string" ? linkCites(x) : [x]);
 }
 VIEWS.icnote = () => {
   const d = D(), isMaker = ui.role==="MAKER", blocked = ST.conclusion.blocked, wf = ST.workflow||{};
@@ -1544,8 +1631,13 @@ VIEWS.icnote = () => {
     onclick:e=>{ e.preventDefault(); const el = document.getElementById("sec-"+i); if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 150, behavior:"smooth"}); }},
     h("span",{class:"n"}, String(i+1)), s.section_name.replace(/ \(human decision only\)/,""))));
   const secs = ST.sections.map((s,i)=>{
-    const raw = (s.narrative||"").replace(/^\[AI NARRATIVE\]\s*(\(offline template\)\s*)?/,"");
+    const raw = (s.narrative||"").replace(NARR_PREFIX,"");
     const notDrafted = /^Not yet drafted/i.test(raw);
+    const human0 = /human decision/i.test(s.section_name);
+    const badge = notDrafted ? "NOT DRAFTED" : human0 ? "FIXED TEXT" : /^\[RULES ENGINE\]/.test(s.narrative||"") ? "RULES ENGINE"
+      : /^\[REVIEWER\]/.test(s.narrative||"") ? "REVIEWER EDIT" : /\(offline template\)/.test(s.narrative||"") ? "TEMPLATE DRAFT" : "AI DRAFT";
+    const badgeNote = badge==="RULES ENGINE" ? "Rolled up from the policy results below" : badge==="FIXED TEXT" ? "Completed by authorised humans only"
+      : badge==="TEMPLATE DRAFT" ? "Written from the cited facts below · pending review" : "Grounded only in the cited facts below";
     const ta = h("textarea",{class:"in",disabled:!isMaker,style:"min-height:140px"}, raw);
     const editor = h("div",{class:"hidden",style:"margin-top:10px"}, ta, h("div",{class:"row-flex",style:"margin-top:8px"},
       h("button",{class:"btn primary sm",disabled:!isMaker,onclick:()=>act("/api/narrative",{section:s.section_name,text:ta.value},`Narrative saved for "${s.section_name}" · numbers re-checked against cited facts`)}, "Save narrative"),
@@ -1557,7 +1649,7 @@ VIEWS.icnote = () => {
       anchor ? h("div",{class:"memo-note"}, icon("info","ic sm"), h("div",{}, h("b",{}, "Anchor book quality is a QIB demand signal only. "), "AU bids in the QIB bucket for listing gains and does not invest as an anchor investor, whose 30 / 90-day lock-in conflicts with AU's mandate. The allocation mix below is read as institutional demand quality, not as AU's own allocation.")) : null,
       human ? h("div",{class:"memo-note warn"}, icon("lock","ic sm"), h("div",{}, h("b",{}, "Human decision only. "), "FolioProof never recommends, applies or skips an IPO. The Investment Committee records its decision here after checker sign-off and AU policy onboarding.")) : null,
       h("div",{class:"memo-narr"}, h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:6px"},
-          h("span",{class:"row-flex",style:"gap:6px"}, h("span",{class:"tag ai"}, notDrafted ? "NOT DRAFTED" : "AI DRAFT"), h("span",{class:"micro"}, "Grounded only in the cited facts below")),
+          h("span",{class:"row-flex",style:"gap:6px"}, h("span",{class:"tag ai"}, badge), h("span",{class:"micro"}, badgeNote)),
           h("button",{class:"btn ghost sm",disabled:!isMaker,title:isMaker?"":"Switch role to MAKER to edit",onclick:e=>{ editor.classList.toggle("hidden"); e.currentTarget.textContent = editor.classList.contains("hidden") ? "Edit" : "Close editor"; }}, "Edit")),
         h("p",{class:notDrafted?"faint":""}, notDrafted ? raw : narrativeNodes(s.narrative)), editor),
       (s.verified_facts||[]).length ? h("div",{class:"memo-facts"}, h("div",{class:"micro"}, `Cited facts (${s.verified_facts.length})`), s.verified_facts.map(f=>factRow(f,"ex"))) : null,

@@ -87,7 +87,8 @@ def _dec(token: str) -> Decimal | None:
 def allowed_values(ctx: dict) -> set[Decimal]:
     raw = json.dumps(ctx, ensure_ascii=False)
     vals: set[Decimal] = set()
-    for t in NUM.findall(raw) + re.findall(r"20\d\d", raw):
+    rs_prefixed = re.findall(r"(?<=Rs)\d[\d,]*(?:\.\d+)?", raw)   # "Rs1160.64" inside computed flags
+    for t in NUM.findall(raw) + re.findall(r"20\d\d", raw) + rs_prefixed:
         d = _dec(t)
         if d is not None:
             vals |= {d, abs(d)}
@@ -322,17 +323,8 @@ class OfflineStubClient:
         else:
             m = re.search(r"<facts>\n(.*)\n</facts>", user, re.S)
             ctx = json.loads(m.group(1)) if m else {"facts": [], "metrics": []}
-            parts = []
-            for f in ctx.get("facts", [])[:5]:
-                parts.append(f"{f['field'].replace('_', ' ')} ({f['period']}) is {f['value']} {f['unit']} "
-                             f"per {f['source_file']}, {f['page']}")
-            for k in ctx.get("metrics", [])[:4]:
-                parts.append(f"{k['metric'].replace('_', ' ')} is {k['value']} {k['unit']}")
-            if not parts:
-                out = "No cited facts are available for this section yet."
-            else:
-                out = ("Template draft from cited records: " + "; ".join(parts) +
-                       ". Figures are as extracted and computed; reviewer judgement applies.")
+            from .note_writer import paragraph
+            out = paragraph(ctx)
         self.usage_history.append({
             "provider": self.name,
             "model": self.model,
