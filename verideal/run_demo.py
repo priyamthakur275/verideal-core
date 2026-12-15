@@ -9,6 +9,7 @@ import argparse
 from pathlib import Path
 
 from .calc import fmt
+from .llm_narrator import OfflineStubClient
 from .models import SourceTier
 from .pipeline import Session, apply_demo_review
 
@@ -35,6 +36,8 @@ def main():
             print(f"  REJECTED {field}: {why}")
     if not a.no_review and not a.empty:
         apply_demo_review(s)
+    if not s.narratives and s.store.all_effective():
+        s.draft_narratives(OfflineStubClient(), author="system")
     s.prepare("analyst_a")
     paths = s.regenerate(OUT)
     print(s.conclusion["text"])

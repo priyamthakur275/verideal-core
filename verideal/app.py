@@ -721,7 +721,10 @@ def regenerate(
     x_auth_role: str | None = Header(None),
 ):
     user, role, _ = resolve_auth(x_user, x_role, x_auth_user, x_auth_role, {"MAKER", "CHECKER"})
-    paths = S().regenerate(OUT, actor=user, role=role)
+    sess = S()
+    if not getattr(sess, "narratives", None) and not sess.wf.approved_by and sess.store.all_effective():
+        _predraft(sess, force=True)
+    paths = sess.regenerate(OUT, actor=user, role=role)
     _persist()
     return {k: Path(v).name for k, v in paths.items()}
 
