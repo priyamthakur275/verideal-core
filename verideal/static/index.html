@@ -1553,11 +1553,14 @@ VIEWS.policy = () => {
           h("tbody",{}, ST.tests.map(t=>{
             const isSyn = Boolean(t.is_synthetic) || /SYNTHETIC/.test(t.system_note||""), isPend = Boolean(t.clause_pending) || /^PENDING/i.test(t.policy_clause||"");
             const desc = RULE_PLAIN[t.rule] ? RULE_PLAIN[t.rule][1] : "";
+            const BRIEF_DIFFERS = new Set(["R1_CREDIT_RATING", "R2_POST_ISSUE_MCAP", "R4_FREE_FLOAT"]);
+            const alignNote = isPend && BRIEF_DIFFERS.has(t.rule) ? `Brief wording; configured placeholder threshold is ${tidyUnits(t.threshold)} (PENDING AU clause).` : "";
             const noteTxt = tidyUnits((t.system_note||"").replace(/^\[SYNTHETIC inputs.*?\]\s*/,""));
             return h("tr",{class:isSyn?"is-syn":""},
               h("td",{}, h("div",{class:"mono faint",style:"font-size:11px"}, t.rule),
                 h("div",{style:"font-weight:600;color:var(--ink);margin:2px 0"}, ruleTitle(t.rule)),
-                desc ? h("div",{class:"muted",style:"font-size:11.5px;line-height:1.45"}, desc) : null),
+                desc ? h("div",{class:"muted",style:"font-size:11.5px;line-height:1.45"}, desc) : null,
+                alignNote ? h("div",{style:"font-size:11px;line-height:1.4;color:#92400E;margin-top:4px"}, alignNote) : null),
               h("td",{}, h("div",{style:"color:var(--ink);font-weight:500"}, tidyUnits(t.threshold)),
                 isPend ? h("div",{style:"margin-top:5px"}, h("span",{class:"pill warn"}, "PENDING: AU clause not loaded"))
                        : h("div",{class:"muted",style:"font-size:11.5px;margin-top:4px"}, t.policy_clause)),
