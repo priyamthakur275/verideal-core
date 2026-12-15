@@ -29,7 +29,20 @@ def _header(ws, cols, widths):
         cell.font, cell.fill = HEAD, HEAD_FILL
         cell.alignment = Alignment(wrap_text=True, vertical="top")
         ws.column_dimensions[get_column_letter(i)].width = w
+    ws.row_dimensions[1].height = 28
     ws.freeze_panes = "A2"
+
+
+def _num_format(unit: str) -> str:
+    if unit == "INR_mn":
+        return '"₹"#,##0.00" mn";("₹"#,##0.00" mn");"-";@'
+    if unit == "INR":
+        return '"₹"#,##0.00;("₹"#,##0.00);"-";@'
+    if unit == "x":
+        return '0.00"x";(0.00"x");"-";@'
+    if unit == "%":
+        return '0.00"%";(0.00"%");"-";@'
+    return "#,##0.00##"
 
 
 def _num(v):
@@ -70,7 +83,7 @@ def build(res: dict, path: str) -> dict:
     # 8-domain coverage summary on README
     all_recs = store.all_effective()
     r0 = len(lines) + 2
-    for j, (hdr, w) in enumerate(zip(["AU Domain", "Label", "Extracted Records", "ProofGraph BBoxes"], [18, 28, 20, 20]), 1):
+    for j, (hdr, w) in enumerate(zip(["AU Domain", "Label", "Extracted Records", "ProofGraph BBoxes"], [18, 30, 20, 20]), 1):
         c = ws.cell(row=r0, column=j, value=hdr)
         c.font, c.fill = HEAD, HEAD_FILL
         ws.column_dimensions[get_column_letter(j)].width = max(ws.column_dimensions[get_column_letter(j)].width or 0, w)
@@ -81,6 +94,20 @@ def build(res: dict, path: str) -> dict:
         ws.cell(row=k, column=2, value=DOMAIN_LABELS[dom]).font = BLACK
         ws.cell(row=k, column=3, value=len(d_recs)).font = BLACK
         ws.cell(row=k, column=4, value=b_cnt).font = BLACK
+
+    # Sources & SHA-256 checksums on README cover sheet
+    rs0 = r0 + len(AU_DOMAINS) + 2
+    for j, (hdr, w) in enumerate(zip(["Document ID", "File name", "Type", "Tier", "Checksum (SHA-256)"], [24, 42, 36, 8, 66]), 1):
+        c = ws.cell(row=rs0, column=j, value=hdr)
+        c.font, c.fill = HEAD, HEAD_FILL
+        ws.column_dimensions[get_column_letter(j)].width = max(ws.column_dimensions[get_column_letter(j)].width or 0, w)
+    for k, d in enumerate(store.documents.values(), rs0 + 1):
+        ws.cell(row=k, column=1, value=d.document_id).font = BLACK
+        ws.cell(row=k, column=2, value=d.file_name).font = BLACK
+        ws.cell(row=k, column=3, value=d.type).font = BLACK
+        ws.cell(row=k, column=4, value=int(d.source_tier)).font = BLACK
+        ws.cell(row=k, column=5, value=d.checksum).font = BLACK
+    ws.freeze_panes = "A2"
 
     # Extracted
     ex = wb.create_sheet("Extracted")
@@ -108,7 +135,7 @@ def build(res: dict, path: str) -> dict:
             c = ex.cell(row=i, column=j, value=v)
             c.font = BLUE if j == 4 else BLACK
         if isinstance(r.value, Decimal):
-            ex.cell(row=i, column=4).number_format = "#,##0.00##"
+            ex.cell(row=i, column=4).number_format = _num_format(r.unit)
 
     def ref(rid):
         return f"Extracted!$D${row_of[rid]}" if rid in row_of else None
@@ -138,8 +165,8 @@ def build(res: dict, path: str) -> dict:
         for j, v in enumerate(row, 1):
             c = ca.cell(row=i, column=j, value=v)
             c.font = GREEN if j == 2 else BLACK
-        ca.cell(row=i, column=2).number_format = "#,##0.0000"
-        ca.cell(row=i, column=8).number_format = "#,##0.0000"
+        ca.cell(row=i, column=2).number_format = _num_format(m.unit) if m.unit in ("INR_mn", "INR", "x", "%") else "#,##0.0000"
+        ca.cell(row=i, column=8).number_format = _num_format(m.unit) if m.unit in ("INR_mn", "INR", "x", "%") else "#,##0.0000"
         ca.cell(row=i, column=9, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(H{i})),IF(ABS(B{i}-H{i})<=0.000001*MAX(1,ABS(H{i})),"MATCH","MISMATCH"),IF(B{i}=H{i},"MATCH","MISMATCH"))').font = BLACK
     ca.cell(row=1, column=8).comment = Comment("Hard-coded copy of the Python Decimal engine result, kept only to reconcile the live formula in column B.", "FolioProof")
 
@@ -199,21 +226,22 @@ def build(res: dict, path: str) -> dict:
 
     # Limits (live formulas; yellow fill only when synthetic inputs are active)
     li = wb.create_sheet("Limits")
-    _header(li, ["Limit", "Limit (Rs mn)", "Utilised (Rs mn)", "Proposed (Rs mn)", "After investment (Rs mn)",
-                 "Utilisation", "Headroom (Rs mn)", "Source"], [34, 15, 16, 16, 22, 13, 18, 60])
+    _header(li, ["Limit", "Limit (₹ mn)", "Utilised (₹ mn)", "Proposed (₹ mn)", "After investment (₹ mn)",
+                 "Utilisation", "Headroom (₹ mn)", "Source"], [34, 18, 18, 18, 22, 13, 20, 62])
     sc = res["scenario"]
     if sc:
         e = sc["exposures"]
         rows = [("Issuer limit", e["issuer"]["limit_inr_mn"], e["issuer"]["utilised_inr_mn"]),
                 ("Annual IPO limit", e["annual_ipo"]["limit_inr_mn"], e["annual_ipo"]["utilised_inr_mn"]),
                 ("Capital market exposure (CME)", e["cme"]["limit_inr_mn"], e["cme"]["utilised_inr_mn"]),
-                ("Industry/group concentration (Rs50 cr)", "500", e["industry_group_existing_inr_mn"])]
+                ("Industry/group concentration (₹50 cr)", "500", e["industry_group_existing_inr_mn"])]
         prop_v = float(sc["proposed_investment_inr_mn"]) if sc.get("proposed_investment_inr_mn") not in (None, "") else "UNAVAILABLE"
-        li["A7"], li["B7"] = "Proposed investment (Rs mn)", prop_v
+        li["A7"], li["B7"] = "Proposed investment (₹ mn)", prop_v
         is_syn = b["synthetic_inputs"]
         real = b["exposure_real"] or not is_syn
         fill = SYN_FILL if is_syn else PatternFill(fill_type=None)
         li["B7"].font, li["B7"].fill = BLUE, fill
+        li["B7"].number_format = _num_format("INR_mn")
         li["A7"].font = BOLD
         for i, (name, lim, used) in enumerate(rows, 2):
             li.cell(row=i, column=1, value=name).font = BLACK
@@ -221,10 +249,13 @@ def build(res: dict, path: str) -> dict:
                            (3, float(used) if used not in (None, "") else "UNAVAILABLE")):
                 c = li.cell(row=i, column=col, value=v)
                 c.font, c.fill = BLUE, fill
+                c.number_format = _num_format("INR_mn")
             li.cell(row=i, column=4, value="=$B$7").font = BLACK
+            li.cell(row=i, column=4).number_format = _num_format("INR_mn")
             li.cell(row=i, column=5, value=f'=IF(AND(ISNUMBER(C{i}),ISNUMBER(D{i})),C{i}+D{i},"UNAVAILABLE")').font = BLACK
+            li.cell(row=i, column=5).number_format = _num_format("INR_mn")
             li.cell(row=i, column=6, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(E{i}),B{i}>0),E{i}/B{i},"UNAVAILABLE")').number_format = "0.0%"
-            li.cell(row=i, column=7, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(E{i})),B{i}-E{i},"UNAVAILABLE")').number_format = "#,##0;(#,##0);-"
+            li.cell(row=i, column=7, value=f'=IF(AND(ISNUMBER(B{i}),ISNUMBER(E{i})),B{i}-E{i},"UNAVAILABLE")').number_format = _num_format("INR_mn")
             src = (f"AU CME book ({sc.get('source_document') or sc['label']}) as on {sc['cme_summary_as_on']}" if b["exposure_real"] else
                    f"AU exposure file {sc['label']} as on {sc['cme_summary_as_on']}" if real else
                    "Threshold: Theme 2 problem statement; existing exposure SYNTHETIC" if "concentration" in name
@@ -266,7 +297,7 @@ def build(res: dict, path: str) -> dict:
     # Sources
     so = wb.create_sheet("Sources")
     _header(so, ["Document ID", "File name", "Type", "Version/date", "Source owner", "Confidentiality", "Checksum (SHA-256)",
-                 "Ingested at", "Tier"], [22, 40, 44, 18, 18, 15, 40, 28, 6])
+                 "Ingested at", "Tier"], [22, 42, 44, 18, 18, 15, 66, 28, 6])
     for i, d in enumerate(store.documents.values(), 2):
         for j, v in enumerate([d.document_id, d.file_name, d.type, d.version_or_date, d.source_owner, d.confidentiality.value,
                                d.checksum, d.ingestion_timestamp.isoformat(), int(d.source_tier)], 1):
