@@ -13,7 +13,7 @@ Run: cold parse = True, scripted reviewer decisions = True, narrative provider =
 | 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
 | 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
 | 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.55% saved (48.76s cold, 4.08s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
+| 6 | Productivity (Time Saved) | 10% | 99.54% saved (49.33s cold, 4.07s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
 | 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
 | **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
 
@@ -50,7 +50,7 @@ FX assumption: 1 USD = INR 85.00. Narration prompt chars = 48,352 across 8 secti
 | ollama (local on-prem) | llama3.1 (on-prem) | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00000 | ₹0.0000 |
 | offline_stub | deterministic-template | Air-gapped template (0 LLM tokens) | 0 | 0 | 0 | $0.00000 | ₹0.0000 |
 
-Runtime: ingest + compute 46.94 s, outputs 1.79 s, total 48.76 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
+Runtime: ingest + compute 47.5 s, outputs 1.8 s, total 49.33 s. Cold run parses 554-page RHP + AP + Anchor + CRISIL + snapshots and generates all deliverables (.xlsx/.docx/.pdf/.md/.csv).
 
 <!-- time-saved-sensitivity:start -->
 ## Time saved: measured runtime and human-in-the-loop sensitivity
@@ -59,7 +59,7 @@ Measured (wall clock, cold = no parse cache):
 
 | IPO | Pages | Cold run | Cached run |
 |---|---|---|---|
-| Tonbo Imaging (reference) | 554 + 3 docs | 48.76 s | 4.08 s |
+| Tonbo Imaging (reference) | 554 + 3 docs | 49.33 s | 4.07 s |
 | TMC Transformers (development) | 519 + 14 | 53.25 s | - |
 | Encube Ethicals (development, after parser) | 570 | 81.53 s | - |
 | Crystal Crop Protection (development; blind was 9/20) | 729 | 115.15 s | - |
