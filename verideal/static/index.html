@@ -561,6 +561,7 @@ const BENCH = [
   {key:"apar", name:"Apar Advertisers", sector:"BSE SME", role:"SME smoke test", score:28, of:28, unit:"records verbatim-verified",
    note:"No gold set: 28 of 28 extracted records quoted word for word; market-maker exception flagged", src:"bench/sme_smoke_validation.json"},
   {key:"carlsberg", name:"Carlsberg India", sector:"FMCG · OFS only", role:"Development set", score:20, of:20, unit:"gold fields",
+   historical_blind_note:"Historical blind run (blind_ipo7_validation.json): 10/20 matched, 6 wrong values, commit 9df5cc7, MD5 d5f1da475453a0b5d3714c4f887987be",
    note:"True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", src:"bench/carlsberg_postfix_validation.json"},
   {key:"atomberg", name:"Atomberg Technologies", issuer:"Atomberg Technologies Limited", sector:"Consumer appliances · fresh issue + OFS", role:"Development set", score:20, of:20, unit:"gold fields", blind:false,
    rhp_filename:"Blind_IPO8_RHP.pdf", page_count:581, cold_runtime_s:4.29, verbatim_quote_pct:100.0,
@@ -568,7 +569,13 @@ const BENCH = [
    historical_blind_note:"Historical blind run (blind_ipo8_validation.json): 18/20 matched, 0 wrong values, commit 2bc4461, MD5 5d9a7b2da9c832574325d04d3adb702a",
    frozen_hashes:{gold_set_id:"AU-ATOMBERG-BLIND8-20-v1", verideal_py_md5:"d8b91864de36ff7468756460d06cbdf5", gold_set_sha256:"b9005eb8527fab4a80672c407712c793bd040b8959211e84da03b6644af8c7d5", rhp_sha256:"44cac0e37ba89e0c748e8bb20d9a768542d670cb401a8301a891b630a5c6117f"},
    note:"Blind 18/20 (2bc4461) stays on record; 20/20 after a general bracketed-negative fix, 0 wrong",
-   src:"bench/atomberg_postfix_validation.json"}
+   src:"bench/atomberg_postfix_validation.json"},
+  {key:"anjali", name:"Anjali LabTech", issuer:"Anjali LabTech Limited", sector:"Lab-grown diamonds · fresh issue + OFS", role:"True blind test", score:20, of:20, unit:"gold fields", blind:true,
+   rhp_filename:"Blind_IPO9_RHP.pdf", page_count:574, cold_runtime_s:51.17, verbatim_quote_pct:100.0,
+   wrong_values_accepted:0, records_total:69, workbook_formulas:68, workbook_formula_errors:0, formulas_reconciled:26, numerical_accuracy_pct:100.0, conclusion_blocked:true,
+   frozen_hashes:{gold_set_id:"AU-ANJALI-BLIND9-20-v1", gold_set_frozen_at_utc:"2026-12-15T12:17:45+00:00", code_frozen_at_commit:"baebd83", verideal_py_md5:"579212f0d719da8f87f277e09e9fcca0", gold_set_sha256:"8a4389ec4a64e8e980229a6c5a6528202b61bbad85c560863b3102f803bda03b", rhp_sha256:"ee68244d3cdd5cfe108c904c1ad2211e312da9c1148de00a4ff35f28697a58ac"},
+   note:"4th true blind run on frozen baebd83 (MD5 579212f0d719da8f87f277e09e9fcca0): 20/20 matched, 0 wrong values across 69 records",
+   src:"bench/blind_ipo9_validation.json"}
 ];
 
 /* ---------- session, auth headers ---------- */
@@ -896,17 +903,21 @@ function workflowSteps(){
   ];
 }
 function blindSummary(bms){
-  const t = bms.find(b=>b.blind), c = bms.find(b=>b.key==="carlsberg"), a = bms.find(b=>b.key==="atomberg");
   const parseHist = b => b && /(\d+)\/(\d+) matched, (\d+) wrong/.exec(b.historical_blind_note || "");
-  const cm = parseHist(c), am = parseHist(a);
+  const countWord = n => ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][n] || String(n);
   const parts = [];
-  if (t){
-    const w = t.wrong_values_accepted ?? 0;
-    parts.push(`${t.name} scored ${t.score}/${t.of} with ${w} wrong ${w===1?"value":"values"}`);
+  for (const b of bms){
+    if (b.blind){
+      const w = b.wrong_values_accepted ?? 0;
+      parts.push(`${b.name} scored ${b.score}/${b.of} with ${w} wrong ${w===1?"value":"values"}`);
+    } else if (b.key === "carlsberg" || b.key === "atomberg"){
+      const m = parseHist(b);
+      if (!m) continue;
+      if (b.key === "carlsberg") parts.push(`${b.name} scored ${m[1]}/${m[2]} and accepted ${m[3]} wrong values from joint-venture and reclassification note tables; the generic fix that followed brought it to ${b.score}/${b.of} with 0 wrong values`);
+      else parts.push(`${b.name} scored ${m[1]}/${m[2]} with ${m[3]} wrong values on frozen 2bc4461; the general bracketed-negative fix brought it to ${b.score}/${b.of} with 0 wrong values`);
+    }
   }
-  if (cm) parts.push(`${c.name} scored ${cm[1]}/${cm[2]} and accepted ${cm[3]} wrong values from joint-venture and reclassification note tables; the generic fix that followed brought it to ${c.score}/${c.of} with 0 wrong values`);
-  if (am) parts.push(`${a.name} scored ${am[1]}/${am[2]} with ${am[3]} wrong values on frozen 2bc4461; the general bracketed-negative fix brought it to ${a.score}/${a.of} with 0 wrong values`);
-  return parts.length ? `Three runs were true blind tests, with the gold set and code frozen first: ${parts.join("; ")}.` : "";
+  return parts.length ? `${countWord(parts.length)} runs were true blind tests, with the gold set and code frozen first: ${parts.join("; ")}.` : "";
 }
 VIEWS.overview = () => {
   const d = D(), rs = d.rs, blocked = ST.conclusion.blocked, reasons = ST.conclusion.reasons || [];

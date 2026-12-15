@@ -1,0 +1,549 @@
+{
+  "generated_at": "2026-12-15T12:18:54+00:00",
+  "gold_set_id": "AU-ANJALI-BLIND9-20-v1",
+  "issuer": "Anjali LabTech Limited",
+  "role": "true blind held-out test",
+  "sector_line": "Lab-Grown Diamonds & Jewellery \u00b7 fresh issue + OFS",
+  "pipeline_code_changes_for_issuer": "none (verideal/ unmodified; empty session, no Tonbo reference facts)",
+  "documents": {
+    "BLIND9-RHP": {
+      "pages": 574,
+      "accepted_records": 69,
+      "rejected_by_citation_check": 0,
+      "ocr_pages": []
+    }
+  },
+  "runtime_s": {
+    "ingest_extract_compute": 49.83,
+    "outputs": 1.34,
+    "total": 51.17
+  },
+  "extraction": {
+    "scored_fields": 20,
+    "matched": 20,
+    "extraction_accuracy_pct": 100.0,
+    "unit_match_pct": 100.0,
+    "verbatim_quote_pct": 100.0,
+    "page_agreement_pct": 55.0,
+    "by_domain": {
+      "financial": {
+        "matched": 11,
+        "scored": 11,
+        "accuracy_pct": 100.0
+      },
+      "issue": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "issuer": {
+        "matched": 4,
+        "scored": 4,
+        "accuracy_pct": 100.0
+      },
+      "objects": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      },
+      "risk": {
+        "matched": 2,
+        "scored": 2,
+        "accuracy_pct": 100.0
+      },
+      "valuation": {
+        "matched": 1,
+        "scored": 1,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  "gold_rows": [
+    {
+      "field": "issuer_name",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "Anjali LabTech Limited",
+      "unit": "text",
+      "got": [
+        "Anjali LabTech Limited"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "cin",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "U32112GJ2021PLC122609",
+      "unit": "cin",
+      "got": [
+        "U32112GJ2021PLC122609"
+      ],
+      "got_units": [
+        "cin"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "incorporation_date",
+      "domain": "issuer",
+      "period": "n/a",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "May 15, 2021",
+      "unit": "date",
+      "got": [
+        "May 15, 2021"
+      ],
+      "got_units": [
+        "date"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.3 \u2014 CORPORATE PROFILE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "promoters",
+      "domain": "issuer",
+      "period": "as at RHP",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "RAJNIKANT M RADADIYA AND SANDIPKUMAR MADHUBHAI RADADIYA",
+      "unit": "text",
+      "got": [
+        "RAJNIKANT M RADADIYA AND SANDIPKUMAR MADHUBHAI RADADIYA"
+      ],
+      "got_units": [
+        "text"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.1 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "face_value",
+      "domain": "issue",
+      "period": "offer",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "5",
+      "unit": "INR",
+      "got": [
+        "5"
+      ],
+      "got_units": [
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 COVER PAGE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "fresh_issue_amount",
+      "domain": "objects",
+      "period": "offer",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "9250.00",
+      "unit": "INR_mn",
+      "got": [
+        "9250.00"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.3 \u2014 OBJECTS OF THE ISSUE"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2231.87",
+      "unit": "INR_mn",
+      "got": [
+        "2231.87",
+        "2231.87",
+        "2231.87"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "4725.00",
+      "unit": "INR_mn",
+      "got": [
+        "4725.00",
+        "4725.00",
+        "4725.00"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "6155.13",
+      "unit": "INR_mn",
+      "got": [
+        "6155.13",
+        "6155.13",
+        "6155.13"
+      ],
+      "got_units": [
+        "INR_mn",
+        "INR_mn",
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "revenue_from_operations",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2390.60",
+      "unit": "INR_mn",
+      "got": [
+        "2390.60"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2024",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "900.61",
+      "unit": "INR_mn",
+      "got": [
+        "900.61"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2025",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "1467.88",
+      "unit": "INR_mn",
+      "got": [
+        "1467.88"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "2009.23",
+      "unit": "INR_mn",
+      "got": [
+        "2009.23"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "restated_profit",
+      "domain": "financial",
+      "period": "Q1FY2027",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "775.84",
+      "unit": "INR_mn",
+      "got": [
+        "775.84"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "total_income",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "6243.88",
+      "unit": "INR_mn",
+      "got": [
+        "6243.88"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ebitda",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "2642.15",
+      "unit": "INR_mn",
+      "got": [
+        "2642.15"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "eps_diluted",
+      "domain": "financial",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "13.40",
+      "unit": "INR",
+      "got": [
+        "13.40"
+      ],
+      "got_units": [
+        "INR"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.97 (printed 92)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "ronw_reported",
+      "domain": "valuation",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "CRITICAL",
+      "expected": "48.01",
+      "unit": "%",
+      "got": [
+        "48.01"
+      ],
+      "got_units": [
+        "%"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": true,
+      "pages_cited": [
+        "p.407 (printed 402)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "FY2026",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "3069.53",
+      "unit": "INR_mn",
+      "got": [
+        "3069.53"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.443 (printed 438)"
+      ],
+      "resolved_value_correct": true
+    },
+    {
+      "field": "operating_cash_flow",
+      "domain": "risk",
+      "period": "Q1FY2027",
+      "source": "BLIND9-RHP",
+      "mandatory_level": "NON_CRITICAL",
+      "expected": "597.97",
+      "unit": "INR_mn",
+      "got": [
+        "597.97"
+      ],
+      "got_units": [
+        "INR_mn"
+      ],
+      "result": "MATCH",
+      "cited_page_agrees": false,
+      "pages_cited": [
+        "p.443 (printed 438)"
+      ],
+      "resolved_value_correct": true
+    }
+  ],
+  "numerical": {
+    "status": "MEASURED",
+    "formulas_reconciled": 26,
+    "matched": 26,
+    "numerical_accuracy_pct": 100.0,
+    "workbook_formulas": 68,
+    "workbook_formula_errors": 0,
+    "error_cells": []
+  },
+  "records_total": 69,
+  "metrics_computed": 12,
+  "metrics_total": 26,
+  "records_by_domain": {
+    "financial": 55,
+    "issue": 1,
+    "issuer": 4,
+    "objects": 1,
+    "risk": 4,
+    "valuation": 4
+  },
+  "policy_check_statuses": {
+    "MANUAL_REVIEW": 5,
+    "CONDITIONAL": 4,
+    "FAIL": 1
+  },
+  "conclusion_blocked": true,
+  "outputs": [
+    "FolioProof_Audit_Trail_v1.csv",
+    "FolioProof_Exception_Report_v1.md",
+    "FolioProof_IC_Note_Draft_v1.docx",
+    "FolioProof_IC_Note_Draft_v1.pdf",
+    "FolioProof_IPO_Working_v1.xlsx"
+  ],
+  "short_name": "Anjali LabTech",
+  "rhp_file": "Blind_IPO9_RHP.pdf",
+  "rhp_sha256": "ee68244d3cdd5cfe108c904c1ad2211e312da9c1148de00a4ff35f28697a58ac",
+  "result_counts": {
+    "MATCH": 20,
+    "MISSED": 0,
+    "WRONG_UNIT": 0,
+    "WRONG_VALUE": 0
+  },
+  "wrong_values_accepted": 0,
+  "wrong_records_audit": [],
+  "blind_protocol": {
+    "selection_rule": "Most recent MAINBOARD RHP entry on SEBI's 'Red Herring Documents filed with ROC' listing (excluding Tonbo, TMC, Encube, Crystal, Travelstack, Apar, Carlsberg, Atomberg); skip SME issues; skip banks/NBFCs/insurers only if the 20-field schema cannot apply (no revenue from operations line).",
+    "gold_set_sha256": "8a4389ec4a64e8e980229a6c5a6528202b61bbad85c560863b3102f803bda03b",
+    "gold_set_frozen_at_utc": "2026-12-15T12:17:45+00:00",
+    "code_frozen_at_commit": "baebd83",
+    "code_fingerprint_before_and_after": "579212f0d719da8f87f277e09e9fcca0 (unchanged)",
+    "code_changes_after_gold_set": "none"
+  },
+  "diagnosis": [],
+  "diagnosis_line": "Anjali LabTech, 4th true blind run (9th IPO) on frozen baebd83: 20/20 (100.0%), 0 wrong values accepted across all 69 records; 68 Excel formulas / 0 errors, 26/26 Decimal reconciliation, conclusion_blocked=True."
+}

@@ -316,8 +316,8 @@ def test_api_state_exposes_valuation_basis_and_ipo_benchmarks(_fresh_app_state):
     assert st["valuation_basis"]["valuation_price_basis"] == "issue_price_verified"
     assert st["readiness"]["formulas_note"].startswith("170 live Excel formulas")
     bms = st["ipo_benchmarks"]
-    assert len(bms) == 8
-    assert {b["key"] for b in bms} == {"tonbo", "tmc", "encube", "crystal", "travelstack", "apar", "carlsberg", "atomberg"}
+    assert len(bms) == 9
+    assert {b["key"] for b in bms} == {"tonbo", "tmc", "encube", "crystal", "travelstack", "apar", "carlsberg", "atomberg", "anjali"}
     assert all(b["wrong_values_accepted"] == 0 for b in bms)
     assert all(b["workbook_formula_errors"] == 0 for b in bms)
     assert all(b["rhp_filename"] and b["page_count"] for b in bms)

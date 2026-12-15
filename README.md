@@ -31,7 +31,7 @@ Every action is written to a SHA-256 hash chain, so editing any past entry break
 
 ## Results
 
-### Eight real SEBI filings, same code
+### Nine real SEBI filings, same code
 
 | Issuer | Sector | Test | Result | Wrong values | Excel formula errors |
 |---|---|---|---|---|---|
@@ -43,12 +43,14 @@ Every action is written to a SHA-256 hash chain, so editing any past entry break
 | Apar Advertisers | BSE SME | SME check, no gold set | 30/30 records quoted word for word (initial 28/28) | 0 | 0 (68 formulas) |
 | Carlsberg India | FMCG, OFS | Development (blind run 10/20, 6 wrong) | 20/20 | 0 | 0 (68 formulas) |
 | Atomberg Technologies | Consumer appliances, fresh issue and OFS | Development (blind run 18/20, 0 wrong) | 20/20 | 0 | 0 (68 formulas) |
+| Anjali LabTech | Lab-grown diamonds, fresh issue and OFS | True blind | 20/20 | 0 | 0 (68 formulas) |
 
-Three of these were true blind tests: the gold set and the code were frozen and fingerprinted before the first run, and the results were committed unedited.
+Four of these were true blind tests: the gold set and the code were frozen and fingerprinted before the first run, and the results were committed unedited.
 
-- **Travelstack Tech** (`bench/blind_ipo5_validation.md`): 19/20 with no wrong values. Gold set frozen at 2026-12-14 10:09 UTC, code frozen at `0d2eaae`.
+- **Travelstack Tech** (`bench/blind_ipo5_validation.md`): 19/20 with no wrong values (`22/22` formulas reconciled across `60` workbook formulas). Gold set frozen at 2026-12-14 10:09 UTC, code frozen at `0d2eaae`.
 - **Carlsberg India** (`bench/blind_ipo7_validation.md`): 10/20, and 6 values were wrong. The legacy table reader took figures from a joint-venture note and a reclassification note instead of the consolidated statements. Four generic fixes followed, none of them naming an issuer: a guard for note and reclassification tables, interim-period headers, the Ind-AS `(VII + VIII = IX)` profit label and singular "statement of cash flow", and pure-OFS wording. Re-run as a development set (`bench/carlsberg_postfix_validation.md`) it scores 20/20 with no wrong values across all 66 records. The original blind result stays on record.
 - **Atomberg Technologies**: blind `18/20` (`2bc4461`, 0 wrong; [`bench/blind_ipo8_validation.md`](bench/blind_ipo8_validation.md)) stays on record; `20/20` (`bench/atomberg_postfix_validation.md`, MD5 `d8b91864de36ff7468756460d06cbdf5`) after a general bracketed-negative fix (`(x)`, `(x%)`, `(x)%`, `₹(x)`, `(₹x)`, en/em/minus dashes) and Ind AS 33 consolidated diluted EPS label support (`attributable to owners of the Holding Company / Parent`), with `0` wrong values across all 66 records.
+- **Anjali LabTech** (`bench/blind_ipo9_validation.md`): `20/20` (`100.0%`) with `0` wrong values across all `69` extracted records and `26/26` formulas reconciled across `68` workbook formulas (`0` errors). Gold set frozen at `2026-12-15 12:17:45 UTC`, code frozen at `baebd83` (MD5 `579212f0d719da8f87f277e09e9fcca0`, unchanged).
 
 The extraction modules contain no issuer names, and a test enforces that.
 
@@ -112,7 +114,7 @@ Running without Docker needs Tesseract with the `eng` and `hin` language packs, 
 Other commands:
 
 ```bash
-python -m pytest -q                       # 196 tests, run offline
+python -m pytest -q                       # 198 tests, run offline
 python scripts/eval_gold_set.py           # recompute the rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # runtimes and per-IPO model cost
 python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp <path to RHP>

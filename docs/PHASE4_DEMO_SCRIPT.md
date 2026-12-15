@@ -27,7 +27,7 @@
 - **Show:**
   1. Top status banner: **`Not ready for the investment committee`** (red/amber blocker reasons explaining why sign-off or `PENDING` / `SYNTHETIC` AU policy inputs remain incomplete).
   2. **Valuation card** and **Metrics** summary (multiples computed in Python `Decimal` at verified issue price/upper price band; on a loss-making issuer like Atomberg, Valuation displays **`Not meaningful: loss-making`** with links to Policy checks and Exceptions rather than a negative P/E).
-  3. **Eight real SEBI filings benchmark table** (`blindSummary` shows Tonbo `60/60`, blind Travelstack `19/20`, blind Carlsberg `10/20` -> post-fix `20/20`, blind Atomberg `18/20` -> post-fix `20/20` with `0` wrong values).
+  3. **Nine real SEBI filings benchmark table** (`blindSummary` shows Tonbo `60/60`, blind Travelstack `19/20`, blind Carlsberg `10/20` -> post-fix `20/20`, blind Atomberg `18/20` -> post-fix `20/20`, and blind Anjali LabTech `20/20` with `0` wrong values).
 - **Talk track:** *"FolioProof does not auto-recommend an IPO. On load you see the deal posture, which domains are populated, and the exact reasons an IC package is still blocked."*
 
 ### 2. Sources & Document Integrity (`0:50 – 1:30`)

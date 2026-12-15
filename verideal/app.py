@@ -152,6 +152,8 @@ def _load_ipo_benchmarks() -> list[dict]:
          "Blind_IPO7_RHP.pdf", None, "True blind score 10/20 on 9df5cc7 stays on record; 20/20 after generic Ind-AS/SEBI fixes, 0 wrong values", "blind_ipo7_validation.json"),
         ("atomberg", "Atomberg Technologies", "Consumer appliances · fresh issue + OFS", "Development set", "atomberg_postfix_validation.json", False,
          "Blind_IPO8_RHP.pdf", None, "Blind 18/20 (2bc4461) stays on record; 20/20 after a general bracketed-negative fix, 0 wrong", "blind_ipo8_validation.json"),
+        ("anjali", "Anjali LabTech", "Lab-grown diamonds · fresh issue + OFS", "True blind test", "blind_ipo9_validation.json", True,
+         "Blind_IPO9_RHP.pdf", None, "4th true blind run on frozen baebd83 (MD5 579212f0d719da8f87f277e09e9fcca0): 20/20 matched, 0 wrong values across 69 records", None),
     ]
     out: list[dict] = []
     for key, short_name, sector, role, json_name, blind, default_rhp, default_pages, note, hist_json in specs:
