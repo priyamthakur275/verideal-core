@@ -1,156 +1,87 @@
-# FolioProof by Team AuditCraft
+# FolioProof
 
-**AU Bank DCM — IPO Note & Investment Working Automation (AUreka 2026, Theme 2)**  
-Team **AuditCraft**: Priyam Thakur (`priyamthakur275@gmail.com`) and Sarim Ali (`sarimali.cs23@bmsce.ac.in`).  
-*Decision support only — FolioProof never makes or executes an investment decision.*
+FolioProof prepares the IPO working and Investment Committee note that AU Small Finance Bank's DCM desk writes for each IPO it evaluates. It reads the SEBI offer documents, exchange filings and market data, ties every figure to the page it came from, runs AU's investment rules, and produces the Excel working, the IC note and a full audit trail.
 
-> **Live Demo URL:** https://folioproof-7ums.onrender.com *(deployed on Render Free Tier — allow ~30–60s cold wake-up if idle)*  
-> **Key Guides:** [AWS Deployment & Cost Blueprint](docs/AWS_DEPLOYMENT.md) · [Phase 4 Demo & Presentation Script](docs/PHASE4_DEMO_SCRIPT.md) · [Rubric Scorecard](bench/rubric_scorecard.md) · [Install & Demo Runbook](DEMO_RUNBOOK.md)
+It is decision support. It never recommends or executes an investment; the apply or skip call stays with the Investment Committee.
 
-The Python package `verideal/`, `VERIDEAL_*` environment variables, and repository directory `verideal-core` retain their original internal names for backwards compatibility — all imports, CLI entrypoints, and all **151 tests** run cleanly out of the box.
+**Live demo:** https://folioproof-7ums.onrender.com (free tier, so the first request after a quiet period can take 30 to 60 seconds)
 
----
+## How a deal moves through it
 
-## Quickstart (3 Commands, 100% Wi-Fi-Off Capable)
+| Step | What happens |
+|---|---|
+| 1. Sources | Upload the RHP, DRHP, abridged prospectus, anchor letter and dated market snapshots. Each file gets a SHA-256 checksum and a source tier. |
+| 2. Extracted data | Values are read from all eight AU domains (issuer, issue, financials, valuation, market, risk, objects, anchor book). A value is kept only if its quote appears word for word on the cited page. |
+| 3. Version diff | The draft prospectus is compared with the RHP, with page references on both sides. |
+| 4. Calculations | Ratios, multiples and exposure limits are computed in Python `Decimal` on unrounded inputs. The Excel working carries the same calculations as live formulas. |
+| 5. Policy checks | Seven mandatory rules and three exposure limits run against the extracted data. |
+| 6. Exceptions | Disputed values, missing fields and stale market data go to a checker. A disputed value blocks every metric that uses it until the checker picks a source. |
+| 7. IC note | Ten sections. Every number is cited or computed; a language model only drafts the prose, and a guard rejects any draft with an uncited number or recommendation wording. |
+| 8. Sign-off & export | The maker prepares, a different checker approves (self-approval is refused), then five files are generated. |
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
-python -m verideal.run_demo            # Generates all 5 deliverables in out/demo/
-uvicorn verideal.app:app --port 8000   # Opens reviewer workspace at http://localhost:8000
-```
+Every action is written to a SHA-256 hash chain, so editing any past entry breaks the chain.
 
-**Docker One-Liner** (includes Tesseract `eng+hin`, LibreOffice Calc/Writer, pre-warmed parse cache, SQLite WAL, and `/health` probe):
+## Built for a bank network
 
-```bash
-docker compose up --build
-```
+- No model does any arithmetic. Numbers come from the filings or from Python.
+- The default mode makes no network calls at all. Narration can instead use a local Ollama model or an in-bank OpenAI-compatible gateway (for example one in front of Azure OpenAI), set through environment variables.
+- Source precedence follows AU's guidance: SEBI offer documents and exchange filings outrank aggregators such as Chittorgarh. When sources disagree, the higher tier is pre-selected and a checker confirms it.
+- Valuation is done on the upper end of the price band when the filings carry one, otherwise on the verified issue price. Missing debt or cash leaves enterprise value uncomputed rather than assumed to be zero.
+- Anchor book quality is reported as a demand signal only. AU bids in the QIB portion, not as an anchor investor.
 
-System prerequisites for bare-metal runs: **Tesseract OCR** (`eng` + `hin` language packs) and **LibreOffice** (`soffice` for Excel formula recalculation and `.docx` → `.pdf` IC Note export). Run `python scripts/verify_setup.py` to check laptop readiness.
+## Results
 
----
+### Seven real SEBI filings, same code
 
-
-## Generalisation: seven real Indian IPOs
-
-| IPO | Sector & Offer | Role | Gold / Verbatim | Wrong values accepted | Excel formula errors |
+| Issuer | Sector | Test | Result | Wrong values | Excel formula errors |
 |---|---|---|---|---|---|
-| **Tonbo Imaging** | Defence electronics · OFS | Reference case | **60/60 (100%)** | **0** | **0** (170 formulas) |
-| **TMC Transformers** | Power equipment · fresh issue | Development (first contact 2/20) | **20/20 (100%)** | **0** | **0** |
-| **Encube Ethicals** | Pharma · OFS | Development (blind `2/20` preserved) | **20/20 (100%)** | **0** | **0** |
-| **Crystal Crop Protection** | Agrochemicals · fresh + OFS | Development (blind `9/20` preserved) | **20/20 (100%)** | **0** | **0** |
-| **Travelstack Tech** | Travel tech · fresh + OFS | **True blind 5th IPO** (`0d2eaae`) | **19/20 (95%)** | **0** | **0** |
-| **Apar Advertisers** | BSE SME · market-making | SME smoke test (`template="sme"`) | **28/28 verbatim** | **0** | **0** (60 formulas) |
-| **Carlsberg India** | Consumer beverages (FMCG) · OFS | Development (`10/20` true blind on `9df5cc7` preserved → post-fix) | **20/20 (100%)** | **0** (blind had 6) | **0** (68 formulas) |
+| Tonbo Imaging | Defence electronics, OFS | Reference case | 60/60 gold fields | 0 | 0 (170 formulas) |
+| TMC Transformers | Power equipment, fresh issue | Development (first run 2/20) | 20/20 | 0 | 0 |
+| Encube Ethicals | Pharma, OFS | Development (blind run 2/20) | 20/20 | 0 | 0 |
+| Crystal Crop Protection | Agrochemicals, fresh issue and OFS | Development (blind run 9/20) | 20/20 | 0 | 0 |
+| Travelstack Tech | Travel tech, fresh issue and OFS | True blind | 19/20 | 0 | 0 |
+| Apar Advertisers | BSE SME | SME check, no gold set | 28/28 records quoted word for word | 0 | 0 (60 formulas) |
+| Carlsberg India | FMCG, OFS | Development (blind run 10/20, 6 wrong) | 20/20 | 0 | 0 (68 formulas) |
 
-- **Preserved blind history & Stage B3 fixes:** All historical blind validation logs (`bench/blind_ipo_validation.*`, `bench/blind_ipo4_validation.*`, `bench/blind_ipo5_validation.*`, `bench/blind_ipo7_validation.*`) are preserved untouched. On Carlsberg India's true blind run (`9df5cc7`, `bench/blind_ipo7_validation.md`), legacy `SequenceExtractor` accepted 6 wrong values from Note 48 (JV) and Note 54 (reclassification) and scored `10/20`. Applying **4 generic SEBI / Ind-AS fixes** (zero issuer names!) — Note/JV/reclassification guard + generalized interim stubs (`September 30` / `H1` / `6M` / `9M`) + `ICDRStandardExtractor` priority over `unit=UNKNOWN`; Ind-AS `+` profit formulas `(VII + VIII = IX)` + parent-header `(in ₹)` Diluted EPS; singular `STATEMENT OF CASH FLOW` carry-over; and pure-OFS wording without `entirely`/`only` — lifted Carlsberg India (`bench/carlsberg_postfix_validation.md`) to **20/20 (100%)**, **0 wrong values** across all 66 extracted records, **68 Excel formulas / 0 errors**, and **26/26 Decimal reconciliation**.
-- **Blind protocol integrity:** Travelstack Tech's gold set (`bench/gold_set_blind5_v1.json`, SHA-256 `bd5ff0fa...`) was frozen at `2026-12-14T10:09:02+00:00` UTC on frozen commit `0d2eaae` (`19/20`, 0 wrong values across 65 records); Carlsberg India's gold set (`bench/gold_set_blind7_v1.json`, SHA-256 `35964a84...`) was frozen at `2026-12-14T17:35:06+00:00` UTC on frozen commit `9df5cc7` (`10/20` true blind preserved).
-- **Issuer-agnostic SEBI ICDR parser:** `verideal/icdr_extractor.py` and `verideal/extraction.py` contain zero issuer-specific terms for non-reference issuers (enforced by automated tests) and read 3–5 column statements, interim stubs, footnote markers, split statements, and SEBI price bands structurally.
-- **Pre-pricing & missing-input discipline:** Most valuation multiples require the verified Offer Price or Upper Price Band (`valuation_price@offer`). On RHP-only filings (`[●]` price band), valuation ratios stay cleanly `UNAVAILABLE`, and missing `total_borrowings` or `cash_and_cash_equivalents` never default to zero (`MISSING_INPUT`).
+Two of these were true blind tests: the gold set and the code were frozen and fingerprinted before the first run, and the results were committed unedited.
 
-```bash
-python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp ~/Desktop/Blind_IPO5_RHP.pdf
-python scripts/eval_second_ipo.py --gold bench/gold_set_blind7_v1.json --rhp ~/Desktop/Blind_IPO7_RHP.pdf
-python scripts/time_saved_sensitivity.py   # measured runtimes + HITL time-saved sensitivity (bench/rubric_scorecard.md)
-```
+- **Travelstack Tech** (`bench/blind_ipo5_validation.md`): 19/20 with no wrong values. Gold set frozen at 2026-12-14 10:09 UTC, code frozen at `0d2eaae`.
+- **Carlsberg India** (`bench/blind_ipo7_validation.md`): 10/20, and 6 values were wrong. The legacy table reader took figures from a joint-venture note and a reclassification note instead of the consolidated statements. Four generic fixes followed, none of them naming an issuer: a guard for note and reclassification tables, interim-period headers, the Ind-AS `(VII + VIII = IX)` profit label and singular "statement of cash flow", and pure-OFS wording. Re-run as a development set (`bench/carlsberg_postfix_validation.md`) it scores 20/20 with no wrong values across all 66 records. The original blind result stays on record.
 
-## Core Architecture
+The extraction modules contain no issuer names, and a test enforces that.
 
-```text
-  [PDFs + Time-Stamped Public Snapshots + Policy / CME Book]
-                              │
-                              ▼
-  1. LLM / Rule Extractor ──► Verbatim-Quote + PDF-Page Citation Guard + ProofGraph BBoxes
-                              │
-                              ▼
-  2. Python Decimal Engine ─► Unrounded Arithmetic (6-Tier Hierarchy, Conflicts Block Metrics)
-                              │
-                              ▼
-  3. JSON Policy Engine ────► 10 Rules (R1–R7 Mandatory + L1–L3 Limits) + Conclusion Blocker
-                              │
-                              ▼
-  4. Maker != Checker UI ───► Non-Destructive Overlays + Free-Text Comments + Conflict Queue
-                              │
-                              ▼
-  5. SHA-256 Audit Chain ───► Hash-Chained Log + 5 Reconciled Deliverables (.xlsx/.docx/.pdf/.md/.csv)
-```
+### Tonbo reference case, scored against AU's rubric
 
-### Non-Negotiable Engineering Invariants
-- **Zero LLM Math:** Every financial ratio, exposure utilisation, headroom, and anchor-book cross-check is computed in unrounded Python `Decimal` and reconciled against live Excel formulas.
-- **Verbatim Citation & Anti-Hallucination Guards:** Every extracted candidate's quote must appear verbatim on its cited PDF page (`extraction.py`), and every AI-narrated IC Note section is checked post-generation against section-scoped cited facts (`llm_narrator.py` Number + Recommendation Guard).
-- **ProofGraph Page Inspector:** Click any extracted field in the web workspace to inspect the exact PDF page vs. printed page mapping with a red bounding-box crop (`Cropped Box View` / `Full Page View`).
-- **Non-Destructive Governance:** Reviewer corrections are stored as immutable overlays (`source_record` never mutated), Maker and Checker must be distinct identities (`HTTP 403` on self-approval), and any post-approval edit automatically invalidates prior sign-off.
-- **Air-Gapped / Wi-Fi-Off Operation:** `VERIDEAL_LLM_PROVIDER=offline_stub` (the default) executes 100% deterministically with zero external network calls or API keys; switching to live Gemini, ChatGPT / OpenAI-compatible gateways, Anthropic, or on-prem Ollama requires only environment variables.
+Gold set `AU-TONBO-60-v1`, built from Tonbo Imaging's public filings (554-page RHP dated 10 Oct 2026, abridged prospectus, 14 Oct 2026 anchor letter, dated market snapshots, CRISIL rating header).
 
----
+| Criterion | Weight | Measured | Target |
+|---|---|---|---|
+| Extraction accuracy | 20% | 100% (60/60) | at least 95% |
+| Numerical accuracy | 20% | 100% (33/33 reconciled) | no errors |
+| Source traceability | 15% | 100% (167/167 records, 70/70 IC facts) | 100% |
+| Policy compliance | 15% | 10/10 rules, conclusion blocked | 10/10 and blocker |
+| Output completeness | 10% | 9/9 note sections, 9/9 sheets | at least 90% |
+| Productivity | 10% | 99.55% (48.76 s cold, 4.08 s cached, against 180 minutes manual) | at least 60% |
+| Usability and auditability | 10% | 5/5 checks | 5/5 |
 
-## Tasks 1–6 & Canonical Output Objects Code Map
+Weighted score: 100/100. Coverage is 60/60 across all eight domains.
 
-### AU Theme 2 Tasks 1–6 Implementation
-| Task | Scope | Verified Modules & Config |
-|---|---|---|
-| **Task 1: Document Ingestion** | 8 metadata fields, SHA-256 checksums, page-indexed PDF text (PyMuPDF), table extraction (pdfplumber), Hindi+English OCR (Tesseract), time-stamped HTML/JSON/CSV public snapshots, AU package onboarding | [`verideal/models.py`](verideal/models.py) (`DocumentRecord`, `ingest_file`), [`verideal/parsing.py`](verideal/parsing.py), [`verideal/au_ocr.py`](verideal/au_ocr.py), [`verideal/au_package.py`](verideal/au_package.py), [`verideal/market_snapshot.py`](verideal/market_snapshot.py), [`scripts/day1_onboard.py`](scripts/day1_onboard.py) |
-| **Task 2: Multi-Domain Extraction & Diff** | All 8 AU domains (`issuer`, `issue`, `financial`, `valuation`, `market`, `risk`, `objects`, `anchor`), ProofGraph `bbox` coordinates, anchor-book reconciliation, CRISIL rating header parser, deterministic DRHP → RHP version diff | [`verideal/extraction.py`](verideal/extraction.py), [`verideal/anchor.py`](verideal/anchor.py), [`verideal/rating.py`](verideal/rating.py), [`verideal/diff.py`](verideal/diff.py), [`data/mandatory_fields.json`](data/mandatory_fields.json) |
-| **Task 3: Source Hierarchy & Exceptions** | Strict 6-tier source hierarchy (`RHP` → `OFFICIAL_FILING` → `ANCHOR_FILING` → `INVESTMENT_POLICY` → `PUBLIC_SNAPSHOT` → `PREVIOUS_NOTE`), unresolved-conflict metric blocking, 6-category exception queue with mandatory audit rationale | [`verideal/store.py`](verideal/store.py), [`verideal/exceptions.py`](verideal/exceptions.py), [`verideal/pipeline.py`](verideal/pipeline.py) |
-| **Task 4: Decimal Analytics & Policy Engine** | Unrounded Python `Decimal` metric calculations (all 4 IPO multiples: **P/E**, **P/B**, **P/S**, **EV/EBITDA** on Upper Price Band / verified Issue Price basis, never assuming Debt=0 or Cash=0), 7 mandatory AU policy rules + 3 issuer/annual/CME exposure limits, Decimal CME book loader, policy clause verifier, Mainboard/SME templates, automatic conclusion blocker | [`verideal/calc.py`](verideal/calc.py), [`verideal/policy.py`](verideal/policy.py), [`verideal/policy_updater.py`](verideal/policy_updater.py), [`verideal/cme_book.py`](verideal/cme_book.py), [`data/policy_theme2.json`](data/policy_theme2.json), [`data/templates/mainboard.json`](data/templates/mainboard.json), [`data/templates/sme.json`](data/templates/sme.json) |
-| **Task 5: Deliverable Exports & AI Narration** | `.xlsx` IPO Working (9 sheets, **170 live Excel formulas**, portable LibreOffice recalculation), `.docx` + 1-click `.pdf` IC Note tagged `[EXTRACTED]` / `[COMPUTED]` / `[AI NARRATIVE]`, Markdown Exception Report, unified multi-provider guarded LLM narrator | [`verideal/xlsx_export.py`](verideal/xlsx_export.py), [`verideal/recalc.py`](verideal/recalc.py), [`verideal/ic_note.py`](verideal/ic_note.py), [`verideal/llm_narrator.py`](verideal/llm_narrator.py), [`verideal/pipeline.py`](verideal/pipeline.py) |
-| **Task 6: Reviewer UI, RBAC & Audit Trail** | FastAPI + single-page reviewer workspace, ProofGraph cropped-box viewer, slash-ID (`{record_id:path}`) verify/correct routes (**100% verifiable records**: `200/200` local / `195/195` public demo), Maker ≠ Checker sign-off, `VIEWER` confidential masking, SSO reverse-proxy headers (`VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0`), SQLite WAL / PostgreSQL persistence, tamper-evident Internal · Statutory · RBI SHA-256 audit chain | [`verideal/app.py`](verideal/app.py), [`verideal/static/index.html`](verideal/static/index.html), [`verideal/audit.py`](verideal/audit.py), [`verideal/persistence.py`](verideal/persistence.py) |
+On Tonbo, at the verified issue price of ₹700.00: P/E 78.83x, P/B 7.25x, P/S 11.06x, enterprise value ₹40,871.79 mn and EV/EBITDA 39.07x.
 
-### 5 Canonical Output Objects (`verideal/models.py`)
-1. `ExtractedFieldRecord` — Frozen source extraction record (`field_name`, `value`, `unit`, `period`, `source_file`, `page_or_section`, `confidence`, `validation_status`, `domain`, `source_tier`, ProofGraph `bbox`).
-2. `CalculatedMetricRecord` — Unrounded `Decimal` result (`metric`, `result`, `formula`, cited `inputs`, `period`, `unit`, `exception_status`).
-3. `ComplianceTestRecord` — Policy/limit verdict (`rule`, `policy_clause`, `threshold`, `actual_value`, `status`, `reviewer_note`, `system_note`, provenance flags).
-4. `ICNoteSection` — Structured IC Note block (`section_name`, `[EXTRACTED]` `verified_facts`, `[COMPUTED]` `calculated_facts`, `[AI NARRATIVE]` `narrative`, `sources`, `reviewer_status`).
-5. `AuditEvent` — Immutable SHA-256 hash-chained log entry (`user_or_system_action`, `timestamp`, `before_value`, `after_value`, `reason`, `version`, `actor`, `role`, `prev_hash`, `hash`).
+The productivity figure is machine time for the first draft. Including 20 to 30 minutes of maker and checker review, the time saved is about 82 to 91% against 180 to 240 minute baselines, and 64.5 to 90.9% across 90 to 240 minutes using the slowest run (115 s on a 729-page RHP). The manual baselines are assumptions, not a measured trial; `scripts/run_productivity_trial.py` records a timed run.
 
-*(Plus `ReviewerComment` for non-destructive free-text annotations attached to fields, policy rules, or IC Note sections, exported across the 5 deliverable files: `FolioProof_IPO_Working_v1.xlsx`, `FolioProof_IC_Note_Draft_v1.docx`, `FolioProof_IC_Note_Draft_v1.pdf`, `FolioProof_Exception_Report_v1.md`, and `FolioProof_Audit_Trail_v1.csv`.)*
+### Cost per IPO
 
----
+With Gemini 3.5 Flash-Lite, one IPO costs about ₹0.23 in model calls (21,295 tokens). With a local Ollama model or the offline mode it costs nothing. The full table is in `bench/rubric_scorecard.md` (FX assumption: 1 USD = ₹85).
 
-## Verified Benchmark Results (`bench/rubric_scorecard.md`)
+## What is not real yet
 
-Evaluated against the 60-field verified gold set `AU-TONBO-60-v1` built from Tonbo Imaging India Limited's real public filings (10-Oct-2026 554-page RHP, Abridged Prospectus, 14-Oct-2026 Anchor Intimation Letter, approved time-stamped market snapshots, and CRISIL rating header facts).
+AU's internal documents are not public, so two inputs are placeholders and are labelled as such everywhere they appear:
 
-### AU Bank 7-Criteria Evaluation Rubric (100-Point Scorecard)
+- Policy clause references show `PENDING` (`data/policy_theme2.json`).
+- Exposure limits run on a labelled synthetic scenario (`data/synthetic_scenario.json`), not on AU's 30 Sep 2026 capital-market exposure book.
 
-| # | AU Rubric Criterion | Weight | Measured | Target | Points | Status |
-|---|---|---|---|---|---|---|
-| 1 | Extraction Accuracy | 20% | 100.0% (60/60) | >= 95% | 20.00 / 20 | MET |
-| 2 | Numerical Accuracy | 20% | 100.0% (33/33) | 100% (0 errors) | 20.00 / 20 | MET |
-| 3 | Source Traceability | 15% | 100.0% (167/167 records, 70/70 IC facts) | 100% | 15.00 / 15 | MET |
-| 4 | Policy Compliance | 15% | 100.0% (10/10 rules, blocked=True) | 10/10 rules + blocker | 15.00 / 15 | MET |
-| 5 | Output Completeness | 10% | 100.0% (9/9 IC + 9/9 sheets) | >= 90% | 10.00 / 10 | MET |
-| 6 | Productivity (Time Saved) | 10% | 99.55% saved (48.76s cold, 4.08s cached vs 180m manual) | >= 60% time saved | 10.00 / 10 | MET |
-| 7 | Usability & Auditability | 10% | 100.0% (5/5 checks) | 100% (5/5 checks) | 10.00 / 10 | MET |
-| **Total** | **Weighted Score** | **100%** | **7/7 criteria met** | **All targets** | **100.00 / 100** | **ALL MET** |
-
-- **8-Domain Extraction Coverage:** **60/60 (100.0%)** across all 8 AU domains (`anchor` 5/5, `financial` 15/15, `issue` 6/6, `issuer` 10/10, `market` 6/6, `objects` 5/5, `risk` 7/7, `valuation` 6/6).
-- **Tonbo Valuation Multiples & Excel Reconciliation (`₹700.00` verified basis, 170 live Excel formulas, 33/33 MATCH, 0 errors):** **P/E `78.83x`** (`pe_at_issue_price_FY2026_diluted`), **P/B `7.25x`** (`price_to_book_at_issue_FY2026`), **P/S `11.06x`** (`price_to_sales_x`), **Enterprise Value `₹40,871.79 mn`**, **EV/EBITDA `39.07x`** (`ev_to_ebitda_x`). When only a Price Band is disclosed, FolioProof normalizes on the **Upper Price Band** and flags any lower-band Tier 2 filing; if `total_borrowings` or `cash_and_cash_equivalents` is absent, EV and EV/EBITDA stay `MISSING_INPUT` rather than assuming zero.
-- **AU Treasury Webinar Alignment:** Designed directly around AU Bank's DCM / Treasury guidance — **bank-network safe** (`₹0` cloud egress offline / local Ollama mode or in-bank gateway), **QIB-sized & demand-only Anchor Book** (`30/90`-day lock-in awareness, never treated as post-listing performance guarantee), **Internal · Statutory · RBI SHA-256 audit trail**, **100% slash-ID verifiable records**, and **Upper Price Band** valuation normalization.
-- **Productivity Note (Raw Draft vs. Realistic Human-in-the-Loop):**
-  - **Raw automated draft generation:** **99.55% time saved** (`48.76 s` cold parse + deliverable build / `4.08 s` cached warm run vs. `180 min` manual analyst baseline).
-  - **Realistic Human-in-the-Loop (HITL) end-to-end workflow:** **~82–91% total time saved** across 180–240 min baselines (and **64.5–90.9%** across 90–240 min baselines using the slowest `115.15 s` 729-page cold run + 20–30 min human Maker/Checker review; see `bench/rubric_scorecard.md`).
-
-### Per-IPO LLM Token & Cost Efficiency
-
-FX assumption: `1 USD = INR 85.00`. Narration prompt chars = `48,352` across 8 sections; 4-page RHP extraction prompt chars = `24,239`; Gemini token counts from live `usageMetadata` (reproducible via `python bench/run_live_llm_proof.py`).
-
-| Mode / Provider | Model | Workflow | Input Tokens | Output Tokens | Total Tokens | Cost (USD) | Cost (INR) |
-|---|---|---|---|---|---|---|---|
-| gemini | gemini-3.5-flash-lite | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00267 | ₹0.2266 |
-| gemini | gemini-3.5-flash-lite | Hybrid (+ 4-page RHP LLM cross-check) | 26,460 | 3,416 | 29,876 | $0.00401 | ₹0.3411 |
-| openai_compatible | gpt-4o-mini | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00400 | ₹0.3399 |
-| openai_compatible | gpt-4o-mini | Hybrid (+ 4-page RHP LLM cross-check) | 26,460 | 3,416 | 29,876 | $0.00602 | ₹0.5116 |
-| openai_compatible | gpt-4o | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.06664 | ₹5.6644 |
-| ollama (local on-prem) | llama3.1 (on-prem) | Standard (rule extract + 8-sec narration) | 19,508 | 1,787 | 21,295 | $0.00000 | ₹0.0000 |
-| offline_stub | deterministic-template | Air-gapped template (0 LLM tokens) | 0 | 0 | 0 | $0.00000 | ₹0.0000 |
-
----
-
-## Data Honesty & One-Command AU Bank Onboarding
-
-- **Real Public & Licensed Inputs Used:** `data/filings/` (Tonbo 554-page RHP dated 10-Oct-2026, Abridged Prospectus, 14-Oct-2026 Anchor Intimation Letter), `data/snapshots/` (time-stamped NSE/market snapshots), `data/tonbo_reference.json` (Aug 2026 DRHP + portal snapshots), and CRISIL rating action header facts.
-- **Explicitly Labelled Pending / Synthetic Inputs:** `data/policy_theme2.json` carries Theme 2 thresholds with policy clause references marked `PENDING`, and `data/synthetic_scenario.json` carries labelled `SYNTHETIC` CME limits. Because real AU internal policy clauses and the 30-Sep-2026 CME exposure book are not yet supplied, FolioProof deliberately keeps the automated conclusion banner `BLOCKED` (`AUTOMATED CONCLUSION BLOCKED - human review required`).
-- **One-Command AU Package Plug-In:** When AU Bank provides its 13-page scanned Investment Policy and 30-Sep-2026 CME book in `data/au_internal/` (git-ignored & docker-ignored), onboard and verify in a single command with zero code changes:
+Because of this the automated conclusion always stays blocked. When AU's files are placed in `data/au_internal/` (ignored by git and Docker), one command verifies their checksums, loads the exposure book and updates the rules, with no code changes:
 
 ```bash
 python scripts/day1_onboard.py --au-dir data/au_internal \
@@ -158,16 +89,66 @@ python scripts/day1_onboard.py --au-dir data/au_internal \
   --update-sme-template data/templates/sme.json
 ```
 
-Alternatively, point `VERIDEAL_AU_DIR`, `VERIDEAL_POLICY_FILE`, and `VERIDEAL_EXPOSURE_FILE` in `.env` (see `.env.example`).
+The licensed CRISIL rating file is used locally and is not in this repository.
 
----
-
-## Common Commands
+## Running it
 
 ```bash
-python -m pytest -q                       # Full test suite (151 tests, works offline)
-python scripts/eval_gold_set.py           # Recompute 100-point rubric scorecard (--cold for cold timing)
-python scripts/run_productivity_trial.py  # Recompute cold/warm runtime & per-IPO LLM cost table
-python scripts/verify_setup.py --quick    # Verify Python, Tesseract eng+hin, and LibreOffice readiness
-VERIDEAL_STATE_DB=out/verideal_state.db uvicorn verideal.app:app --port 8000  # Persist state across restarts
+python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
+python -m verideal.run_demo            # builds all five files in out/demo/
+uvicorn verideal.app:app --port 8000   # reviewer workspace at http://localhost:8000
 ```
+
+Or with Docker, which includes Tesseract (English and Hindi), LibreOffice and a health check:
+
+```bash
+docker compose up --build
+```
+
+Running without Docker needs Tesseract with the `eng` and `hin` language packs, and LibreOffice for formula recalculation and PDF export. `python scripts/verify_setup.py` checks both.
+
+Other commands:
+
+```bash
+python -m pytest -q                       # 151 tests, run offline
+python scripts/eval_gold_set.py           # recompute the rubric scorecard (--cold for cold timing)
+python scripts/run_productivity_trial.py  # runtimes and per-IPO model cost
+python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp <path to RHP>
+VERIDEAL_STATE_DB=out/verideal_state.db uvicorn verideal.app:app --port 8000   # keep state across restarts
+```
+
+## How it is built
+
+```text
+Filings, dated snapshots, AU policy and exposure book
+        │
+        ▼
+Extraction ── quote must match the cited page; bounding box kept for the page view
+        │
+        ▼
+Calculations ── Python Decimal, six-tier source hierarchy, disputed inputs block metrics
+        │
+        ▼
+Policy engine ── 7 mandatory rules, 3 exposure limits, conclusion blocker
+        │
+        ▼
+Review ── maker and checker are different users; corrections are overlays, originals are kept
+        │
+        ▼
+Audit chain and exports ── .xlsx, .docx, .pdf, .md, .csv
+```
+
+| Area | Main modules |
+|---|---|
+| Ingestion and OCR | `verideal/parsing.py`, `verideal/au_ocr.py`, `verideal/market_snapshot.py`, `verideal/au_package.py` |
+| Extraction and diff | `verideal/extraction.py`, `verideal/icdr_extractor.py`, `verideal/anchor.py`, `verideal/rating.py`, `verideal/diff.py` |
+| Sources and exceptions | `verideal/store.py`, `verideal/exceptions.py`, `verideal/pipeline.py` |
+| Calculations and policy | `verideal/calc.py`, `verideal/policy.py`, `verideal/policy_updater.py`, `verideal/cme_book.py` |
+| Outputs and narration | `verideal/xlsx_export.py`, `verideal/recalc.py`, `verideal/ic_note.py`, `verideal/llm_narrator.py` |
+| Web app, roles and audit | `verideal/app.py`, `verideal/static/index.html`, `verideal/audit.py`, `verideal/persistence.py` |
+
+The web app is a FastAPI service with a single-page reviewer workspace. Roles come from headers, so it can sit behind the bank's single sign-on proxy (`VERIDEAL_ALLOW_DEMO_ROLE_SWITCH=0` turns off the demo role switch). State persists in SQLite (WAL) or PostgreSQL.
+
+The package is still called `verideal`, an earlier working name, so imports and `VERIDEAL_*` settings keep working.
+
+More detail: [AWS deployment](docs/AWS_DEPLOYMENT.md), [demo script](docs/PHASE4_DEMO_SCRIPT.md), [rubric scorecard](bench/rubric_scorecard.md), [install and demo runbook](DEMO_RUNBOOK.md).

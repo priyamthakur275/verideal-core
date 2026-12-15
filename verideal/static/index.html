@@ -3,604 +3,461 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FolioProof · IPO Deal Workbench</title>
+<title>FolioProof</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A192F'/%3E%3Cpath d='M9 8h11l-3 4H13v3h6l-2.6 3.6H13V24H9z' fill='%23fff'/%3E%3Ccircle cx='22.5' cy='21.5' r='3' fill='%23D97706'/%3E%3C/svg%3E">
 <style>
 :root{
-  --canvas:#F6F8FB; --card:#FFFFFF; --line:#E2E8F0; --line-2:#EDF1F6;
-  --navy:#0A192F; --navy-2:#112A4A; --navy-3:#1B3A63;
-  --ink:#0F172A; --slate:#334155; --muted:#64748B; --faint:#94A3B8;
-  --amber:#D97706; --amber-soft:#FEF3C7; --amber-ink:#92400E;
-  --emerald:#059669; --emerald-soft:#D1FAE5; --emerald-ink:#065F46;
-  --crimson:#DC2626; --crimson-soft:#FEE2E2; --crimson-ink:#991B1B;
-  --blue:#2563EB; --blue-soft:#DBEAFE; --blue-ink:#1E40AF;
-  --grey-soft:#F1F5F9;
-  --sans:"Inter","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --display:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --canvas:#F4F5F7; --card:#FFFFFF; --line:#E2E5EA; --line-2:#EEF0F3; --hover:#F7F8FA;
+  --navy:#14213D; --navy-2:#1E2E52; --navy-3:#2B3F6B;
+  --ink:#111827; --slate:#374151; --muted:#6B7280; --faint:#9CA3AF;
+  --amber:#B45309; --amber-soft:#FEF4E2; --amber-ink:#8A4B0B;
+  --emerald:#0F7A4F; --emerald-soft:#E8F4EE; --emerald-ink:#0B5E3D;
+  --crimson:#B42318; --crimson-soft:#FDEDEB; --crimson-ink:#912018;
+  --blue:#2457C5; --blue-soft:#EBF1FC; --blue-ink:#1E4199;
+  --grey-soft:#F1F3F5;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:var(--sans);
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
-  --sh-1:0 1px 2px rgba(15,23,42,.04),0 1px 1px rgba(15,23,42,.03);
-  --sh-2:0 1px 2px rgba(15,23,42,.05),0 4px 12px -2px rgba(15,23,42,.06);
-  --sh-3:0 2px 4px rgba(15,23,42,.05),0 18px 40px -12px rgba(15,23,42,.18);
-  --rail:248px; --rail-c:76px; --top:64px;
+  --r-sm:6px; --r:8px; --r-lg:10px; --r-xl:12px;
+  --sh-1:0 1px 0 rgba(17,24,39,.02);
+  --sh-2:0 1px 2px rgba(17,24,39,.05);
+  --sh-3:0 16px 40px rgba(17,24,39,.18);
+  --rail:236px; --rail-c:64px; --top:56px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--slate);background:var(--canvas);
-  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"cv11","ss01"}
+body{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--slate);background:var(--canvas);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
+h1,h2,h3,h4,h5{color:var(--ink);font-weight:600;letter-spacing:-.005em}
 .num,.tnum{font-variant-numeric:tabular-nums}
-.mono{font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
-.micro{font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px}
+.micro{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .muted{color:var(--muted)} .faint{color:var(--faint)}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-svg.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-svg.ic.sm{width:15px;height:15px}
-::selection{background:#FDE68A}
-:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+svg.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.ic.sm{width:14px;height:14px}
+::selection{background:#DCE6F8}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 
-/* ---------- buttons, pills, inputs ---------- */
-.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
-  background:#fff;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer;box-shadow:var(--sh-1);
-  transition:background .15s,border-color .15s,transform .05s,box-shadow .15s;white-space:nowrap}
-.btn:hover{border-color:#CBD5E1;background:#FBFCFE}
-.btn:active{transform:translateY(1px)}
+/* buttons, pills, inputs */
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--hover);border-color:#CDD2DA}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn.primary:hover{background:var(--navy-2)}
-.btn.gold{background:var(--amber);border-color:var(--amber);color:#fff}
-.btn.gold:hover{background:#C26A05}
-.btn.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--slate)}
+.btn.primary,.btn.gold{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover,.btn.gold:hover{background:var(--navy-2);border-color:var(--navy-2)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--slate)}
 .btn.ghost:hover{background:var(--grey-soft)}
-.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
-.btn.lg{height:46px;padding:0 20px;font-size:14.5px;border-radius:12px}
-.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:650;
-  letter-spacing:.02em;white-space:nowrap;border:1px solid transparent;background:var(--grey-soft);color:var(--slate)}
-.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill.ok{background:var(--emerald-soft);color:var(--emerald-ink)}
-.pill.bad{background:var(--crimson-soft);color:var(--crimson-ink)}
-.pill.warn{background:var(--amber-soft);color:var(--amber-ink)}
-.pill.info{background:var(--blue-soft);color:var(--blue-ink)}
-.pill.navy{background:var(--navy);color:#fff}
-.pill.line{background:#fff;border-color:var(--line);color:var(--slate)}
-.pill.syn{background:repeating-linear-gradient(135deg,#FEE2E2 0 6px,#FFF1F1 6px 12px);color:var(--crimson-ink);border-color:#FCA5A5}
-input.in,select.in,textarea.in{width:100%;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:#fff;
-  font-size:13px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-textarea.in{height:auto;min-height:96px;padding:10px 11px;line-height:1.55;resize:vertical}
-input.in:focus,select.in:focus,textarea.in:focus{outline:none;border-color:#94A3B8;box-shadow:0 0 0 4px rgba(148,163,184,.18)}
+.btn.glass{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.btn.lg{height:36px;padding:0 14px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:500;white-space:nowrap;
+  border:1px solid var(--line);background:#fff;color:var(--slate)}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.pill.ok{background:var(--emerald-soft);border-color:transparent;color:var(--emerald-ink)}
+.pill.bad{background:var(--crimson-soft);border-color:transparent;color:var(--crimson-ink)}
+.pill.warn{background:var(--amber-soft);border-color:transparent;color:var(--amber-ink)}
+.pill.info{background:var(--blue-soft);border-color:transparent;color:var(--blue-ink)}
+.pill.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.pill.line{background:#fff}
+.pill.syn{background:#fff;border:1px dashed #E3A39D;color:var(--crimson-ink)}
+.glass-pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;color:var(--slate);background:var(--grey-soft);border:1px solid var(--line)}
+input.in,select.in,textarea.in{width:100%;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:13px;color:var(--ink)}
+textarea.in{height:auto;min-height:96px;padding:9px 10px;line-height:1.55;resize:vertical}
+input.in:focus,select.in:focus,textarea.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,87,197,.12)}
 input.in[disabled],textarea.in[disabled],select.in[disabled]{background:var(--grey-soft);color:var(--faint)}
-label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--slate);margin:0 0 5px}
-.field{margin-bottom:12px}
+label.fl{display:block;font-size:12px;font-weight:500;color:var(--slate);margin:0 0 4px}
+.field{margin-bottom:10px}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;background:#fff;white-space:nowrap}
 
-/* ---------- cards ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-2)}
-.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 0}
-.card-h h3{margin:0;font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
-.card-h p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
-.card-b{padding:16px 20px 20px}
-.grid{display:grid;gap:16px}
+/* cards & grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 0}
+.card-h h3{margin:0;font-size:14px;font-weight:600}
+.card-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.card-b{padding:12px 16px 16px}
+.grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
-.g7{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6,.g7{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}
-@media (max-width:1280px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1100px){.g4,.g7{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.span2{grid-column:auto}}
+@media (max-width:1100px){.g4,.g6,.g7{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.span2{grid-column:auto}}
 @media (max-width:760px){.g2,.g4,.g6,.g7{grid-template-columns:1fr}}
 
-/* ---------- tables ---------- */
+/* tables */
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-.tbl th{position:sticky;top:0;z-index:1;background:#FAFBFD;text-align:left;font-size:10.5px;font-weight:650;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line)}
-.tbl td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--slate)}
+.tbl th{position:sticky;top:0;z-index:1;background:#F9FAFB;text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--slate)}
 .tbl tr:last-child td{border-bottom:none}
-.tbl tbody tr{transition:background .12s}
 .tbl tbody tr.click{cursor:pointer}
-.tbl tbody tr.click:hover{background:#F8FAFD}
-.tbl tbody tr.sel{background:#FFF8EB}
+.tbl tbody tr.click:hover td{background:var(--hover)}
+.tbl tbody tr.sel td{background:#EEF3FC}
+.tbl tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--blue)}
 .tbl td.r,.tbl th.r{text-align:right}
 .tblwrap{overflow:auto;border-radius:0 0 var(--r-lg) var(--r-lg)}
+@keyframes flash{0%,40%{background:#DCE6F8}100%{background:#EEF3FC}}
+.tbl tbody tr.flash td{animation:flash 1.4s ease}
 
-/* =================== EXECUTIVE DEAL BRIEF =================== */
-#brief{min-height:100vh;background:
-  radial-gradient(1200px 600px at 85% -10%,rgba(217,119,6,.20),transparent 60%),
-  radial-gradient(900px 700px at -10% 110%,rgba(37,99,235,.18),transparent 55%),
-  linear-gradient(160deg,#071327 0%,#0A192F 45%,#0E2440 100%);color:#E2E8F0;position:relative;overflow:hidden}
-#brief .gridbg{position:absolute;inset:0;opacity:.5;pointer-events:none;
-  background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
-  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
-.b-wrap{position:relative;max-width:1320px;margin:0 auto;padding:28px 40px 48px}
-.b-nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
-.brand .wm{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.02em;color:#fff}
-.brand .sub{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8;font-weight:600}
-.b-nav .right{display:flex;align-items:center;gap:10px}
-.glass-pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:600;
-  color:#CBD5E1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
-.pulse{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite}
-.pulse.bad{background:#F87171;box-shadow:0 0 0 0 rgba(248,113,113,.6)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-.b-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:56px}
-.b-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FBBF24}
-.b-eyebrow .bar{width:28px;height:2px;background:#FBBF24;border-radius:2px}
-.b-title{font-family:var(--display);font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.035em;font-weight:800;color:#fff;margin:18px 0 0}
-.b-title em{font-style:normal;background:linear-gradient(90deg,#FCD34D,#F59E0B);-webkit-background-clip:text;background-clip:text;color:transparent}
-.b-lede{font-size:17px;line-height:1.6;color:#B6C2D4;max-width:620px;margin:22px 0 0}
-.b-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.b-meta .glass-pill{height:28px;font-size:11.5px}
-.gov{display:flex;align-items:flex-start;gap:12px;margin-top:26px;padding:14px 16px;border-radius:14px;max-width:640px;
-  background:linear-gradient(90deg,rgba(220,38,38,.20),rgba(217,119,6,.12));border:1px solid rgba(248,113,113,.35)}
-.gov .t{font-weight:800;letter-spacing:.04em;font-size:12.5px;color:#FECACA}
-.gov .s{font-size:12.5px;color:#E2E8F0;opacity:.85;margin-top:2px}
-.b-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn.glass{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#fff;box-shadow:none}
-.btn.glass:hover{background:rgba(255,255,255,.12)}
-.b-panel{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);
-  border-radius:24px;padding:24px;backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
-.b-panel h4{margin:0;font-family:var(--display);font-size:14px;color:#fff;font-weight:700}
-.b-panel .cap{font-size:12px;color:#94A3B8;margin-top:2px}
-.b-gauge{display:flex;align-items:center;gap:22px;margin-top:16px}
-.b-crit{flex:1;display:grid;gap:7px}
-.b-crit .row{display:grid;grid-template-columns:1fr 44px;gap:10px;align-items:center;font-size:11.5px;color:#CBD5E1}
-.b-crit .trk{height:5px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
-.b-crit .trk i{display:block;height:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:5px}
-.b-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:56px}
-.b-stat{padding:18px 18px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
-.b-stat .v{font-family:var(--display);font-size:34px;font-weight:800;color:#fff;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.b-stat .v small{font-size:16px;color:#94A3B8;font-weight:700}
-.b-stat .l{font-size:12px;color:#94A3B8;margin-top:2px}
-.b-stat .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:12px;overflow:hidden}
-.b-stat .bar i{display:block;height:100%;border-radius:4px}
-.b-sec{margin-top:52px}
-.b-sec .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:16px}
-.b-sec h2{font-family:var(--display);font-size:24px;letter-spacing:-.02em;margin:0;color:#fff;font-weight:800}
-.b-sec .hd p{margin:4px 0 0;color:#94A3B8;font-size:13.5px;max-width:720px}
-.ipo-card{border-radius:16px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);position:relative;cursor:pointer;transition:transform .14s ease,border-color .14s ease,background .14s ease}
-.ipo-card:hover,.ipo-card:focus-visible{transform:translateY(-2px);border-color:rgba(251,191,36,.55);background:rgba(255,255,255,.09);outline:none}
-.ipo-card.blind{background:linear-gradient(180deg,rgba(217,119,6,.22),rgba(217,119,6,.06));border-color:rgba(251,191,36,.45)}
-.ipo-card.blind:hover,.ipo-card.blind:focus-visible{border-color:rgba(251,191,36,.85);background:linear-gradient(180deg,rgba(217,119,6,.30),rgba(217,119,6,.10))}
-.ipo-mini{padding:14px;border-radius:12px;border:1px solid var(--line);background:#FBFCFE;cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
-.ipo-mini:hover,.ipo-mini:focus-visible{transform:translateY(-2px);border-color:#94A3B8;box-shadow:var(--sh-2);outline:none}
-.ipo-mini.blind{border-color:#FCD34D;background:linear-gradient(180deg,#FFFBEB,#fff)}
-.ipo-mini.blind:hover,.ipo-mini.blind:focus-visible{border-color:#D97706}
-.audit-modal{width:min(700px,94vw);max-height:86vh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:20px;box-shadow:0 30px 80px -20px rgba(10,25,47,.5);border:1px solid var(--line);padding:24px;color:var(--slate)}
-.audit-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-.audit-kpi{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#FAFBFD}
-.audit-kpi .v{font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
-@media (max-width:720px){.audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ipo-card .role{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8}
-.ipo-card.blind .role{color:#FCD34D}
-.ipo-card .nm{font-family:var(--display);font-weight:700;color:#fff;font-size:14.5px;margin-top:6px}
-.ipo-card .sc{font-size:11.5px;color:#94A3B8;margin-top:1px;min-height:17px}
-.ipo-card .big{font-family:var(--display);font-size:30px;font-weight:800;color:#fff;letter-spacing:-.03em;margin-top:12px;font-variant-numeric:tabular-nums}
-.ipo-card .unit{font-size:11px;color:#94A3B8}
-.ipo-card .trk{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin:10px 0 10px;overflow:hidden}
-.ipo-card .trk i{display:block;height:100%;border-radius:4px;background:#34D399}
-.ipo-card.blind .trk i{background:#FBBF24}
-.ipo-card .ft{font-size:11px;color:#CBD5E1;display:flex;flex-direction:column;gap:2px}
-.ipo-card .note{font-size:10.5px;color:#94A3B8;margin-top:8px;line-height:1.45}
-.b-foot{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:#64748B}
-.b-principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.b-pr{padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.b-pr .ix{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(251,191,36,.12);color:#FBBF24}
-.b-pr h5{margin:12px 0 4px;color:#fff;font-size:13.5px;font-family:var(--display)}
-.b-pr p{margin:0;font-size:12.5px;color:#94A3B8;line-height:1.5}
-@media (max-width:1100px){.b-hero{grid-template-columns:1fr}.b-stats,.b-principles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* =================== APP SHELL =================== */
-#app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .2s ease}
+/* app shell */
+#app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
 #app.collapsed{grid-template-columns:var(--rail-c) minmax(0,1fr)}
 .rail{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
-.rail-top{height:var(--top);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 18px;border-bottom:1px solid var(--line-2)}
-.rail .brand .wm{color:var(--navy)}
-.rail .brand .sub{color:var(--muted)}
-.rail-toggle{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
-.rail-toggle:hover{color:var(--ink)}
-.nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1}
-.nav .grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:12px 12px 6px}
-.nav a{position:relative;display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:10px;text-decoration:none;
-  color:var(--slate);font-weight:550;font-size:13.5px;transition:background .12s,color .12s;white-space:nowrap}
+.rail-top{height:var(--top);display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 16px;border-bottom:1px solid var(--line-2)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .wm{font-weight:650;font-size:15px;color:var(--ink);letter-spacing:-.01em}
+.brand .sub{font-size:11px;color:var(--muted)}
+.rail-toggle{width:26px;height:26px;border-radius:6px;border:1px solid transparent;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--faint)}
+.rail-toggle:hover{background:var(--grey-soft);color:var(--ink)}
+.nav{padding:10px 8px;display:flex;flex-direction:column;gap:1px;overflow:auto;flex:1}
+.nav .grp{font-size:11px;font-weight:600;color:var(--faint);padding:12px 10px 4px}
+.nav a{position:relative;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;text-decoration:none;color:var(--slate);font-size:13px;white-space:nowrap}
 .nav a:hover{background:var(--grey-soft);color:var(--ink)}
-.nav a.on{background:#FFF7EB;color:var(--ink);font-weight:650}
-.nav a.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--amber)}
-.nav a.on svg{color:var(--amber)}
-.nav a .cnt{margin-left:auto;font-size:11px;font-weight:650;color:var(--muted);background:var(--grey-soft);border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
-.nav a .cnt.alert{background:var(--crimson-soft);color:var(--crimson-ink)}
-.nav a .cnt.warn{background:var(--amber-soft);color:var(--amber-ink)}
-.trust{margin:10px;padding:16px;border-radius:16px;color:#E2E8F0;
-  background:radial-gradient(240px 140px at 100% 0,rgba(217,119,6,.35),transparent 70%),linear-gradient(160deg,#0A192F,#13305A)}
-.trust .hd{display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#FCD34D}
-.trust .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-top:12px}
-.trust .kv b{display:block;font-family:var(--display);font-size:18px;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.trust .kv span{font-size:10.5px;color:#94A3B8}
-.trust .lk{display:flex;gap:6px;margin-top:12px}
-.trust .lk a{flex:1;text-align:center;font-size:11px;font-weight:600;color:#E2E8F0;text-decoration:none;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);cursor:pointer}
-.trust .lk a:hover{background:rgba(255,255,255,.14)}
-#app.collapsed .nav a span.lbl,#app.collapsed .nav a .cnt,#app.collapsed .nav .grp,#app.collapsed .trust,#app.collapsed .rail .brand .txt{display:none}
+.nav a.on{background:#EDF1F8;color:var(--ink);font-weight:550}
+.nav a.on svg{color:var(--navy)}
+.nav a .step{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);flex:none;background:#fff}
+.nav a.on .step{background:var(--navy);border-color:var(--navy);color:#fff}
+.nav a .cnt{margin-left:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav a .cnt.alert{color:var(--crimson);font-weight:600}
+.nav a .cnt.warn{color:var(--amber);font-weight:600}
+.sys{margin:8px;padding:12px;border-top:1px solid var(--line-2);font-size:12px;color:var(--muted);display:grid;gap:5px}
+.sys .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sys .row b{font-weight:500;color:var(--slate);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.sys .ok-dot,.sys .bad-dot,.sys .warn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.sys .ok-dot{background:var(--emerald)} .sys .bad-dot{background:var(--crimson)} .sys .warn-dot{background:var(--amber)}
+.sys a{color:var(--blue);text-decoration:none} .sys a:hover{text-decoration:underline}
+#app.collapsed .nav a .lbl,#app.collapsed .nav a .cnt,#app.collapsed .nav .grp,#app.collapsed .sys,#app.collapsed .brand .txt,#app.collapsed .nav a .step{display:none}
 #app.collapsed .nav a{justify-content:center;padding:0}
-#app.collapsed .rail-top{padding:0 10px;justify-content:center;flex-direction:column;gap:6px;height:auto;min-height:var(--top);padding-top:10px;padding-bottom:10px}
-
+#app.collapsed .rail-top{padding:0;justify-content:center;flex-direction:column;gap:4px;height:auto;min-height:var(--top);padding:8px 0}
 .main{min-width:0;display:flex;flex-direction:column}
-.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;gap:12px;padding:0 24px;
-  background:rgba(246,248,251,.82);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
-.deal{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 6px;border-radius:12px;border:1px solid var(--line);background:#fff;box-shadow:var(--sh-1);min-width:0;cursor:pointer}
-.deal .lg{width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;font-family:var(--display);flex:none}
-.deal .t{font-weight:700;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.deal .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--slate);white-space:nowrap}
-.search{flex:1;max-width:380px;min-width:230px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--faint);cursor:text;font-size:13px}
+.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;gap:12px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+.deal{display:flex;flex-direction:column;min-width:0;cursor:pointer;line-height:1.25}
+.deal .t{font-weight:600;color:var(--ink);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deal .s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{display:flex;align-items:center;gap:8px;height:32px;width:260px;padding:0 8px 0 10px;border-radius:6px;border:1px solid var(--line);background:var(--canvas);color:var(--faint);cursor:text;font-size:13px;white-space:nowrap;overflow:hidden}
 .search .ph{overflow:hidden;text-overflow:ellipsis}
-.search kbd,.kbd{white-space:nowrap;font-family:var(--sans);font-size:10.5px;font-weight:650;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:#FAFBFD;margin-left:auto}
-.seg{display:inline-flex;padding:3px;border-radius:11px;background:#EBEFF5;border:1px solid var(--line)}
-.seg button{white-space:nowrap;height:28px;padding:0 11px;border:0;border-radius:8px;background:transparent;font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--muted);cursor:pointer}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+.search .kbd{margin-left:auto}
+.seg{display:inline-flex;padding:2px;border-radius:7px;background:var(--grey-soft);border:1px solid var(--line)}
+.seg button{height:26px;padding:0 10px;border:0;border-radius:5px;background:transparent;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.08)}
 .seg button[disabled]{cursor:not-allowed;opacity:.6}
-.actor{width:118px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-family:var(--mono)}
+.seg.dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.seg.dark button{color:#CBD5E1} .seg.dark button.on{background:#fff;color:var(--ink)}
+.actor{width:108px;height:32px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-family:var(--mono)}
 .top .sp{flex:1}
-@media (max-width:1360px){.deal{min-width:180px}.search{min-width:150px}}
-@media (max-width:1180px){.search .ph{display:none}.search{flex:0 0 auto;min-width:0}}
-@media (max-height:860px){
-  .nav{padding:8px 10px;gap:1px}
-  .nav .grp{padding:7px 12px 3px}
-  .nav a{height:32px;font-size:13px}
-  .trust{margin:8px 10px;padding:12px 14px}
-  .trust .kv{margin-top:8px;gap:6px 8px}
-  .trust .kv b{font-size:16px}
-  .netpill{margin-top:8px;padding:8px 10px}
-  .trust .lk{margin-top:8px}
-  .auditnote{margin-top:6px}
-}
-
-.view{padding:26px 28px 56px;max-width:1500px;width:100%;margin:0 auto}
-.ph-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px;flex-wrap:wrap}
-.ph-h h1{margin:0;font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
-.ph-h p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:760px}
+.role-lbl{font-size:12px;color:var(--muted)}
+@media (max-width:1240px){.search .ph{display:none}.search{width:auto}}
+.view{padding:24px 28px 56px;max-width:1440px;width:100%;margin:0 auto}
+.ph-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ph-h h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-.015em}
+.ph-h p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:780px}
 .ph-h .acts{display:flex;gap:8px;flex-wrap:wrap}
 
-/* governance hero (overview) */
-.ghero{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:26px 28px;color:#E2E8F0;
-  background:radial-gradient(700px 320px at 100% 0,rgba(217,119,6,.28),transparent 65%),linear-gradient(135deg,#0A192F 0%,#12305A 100%);box-shadow:var(--sh-3)}
-.ghero .gridbg{position:absolute;inset:0;opacity:.35;background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
-.ghero .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
-.ghero h2{margin:8px 0 0;font-family:var(--display);font-size:30px;line-height:1.1;letter-spacing:-.03em;color:#fff;font-weight:800}
-.ghero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ghero .acts{display:flex;flex-direction:column;gap:8px;min-width:240px}
-.blockpill{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border-radius:10px;margin-top:16px;
-  background:rgba(220,38,38,.18);border:1px solid rgba(248,113,113,.45);color:#FECACA;font-size:12px;font-weight:800;letter-spacing:.04em}
-.blockpill.ok{background:rgba(16,185,129,.18);border-color:rgba(52,211,153,.45);color:#A7F3D0}
-@media (max-width:1000px){.ghero .in{grid-template-columns:1fr}.ghero .acts{flex-direction:row;flex-wrap:wrap}}
-
-/* KPI */
-.kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-height:150px}
-.kpi .top-r{display:flex;align-items:center;justify-content:space-between}
-.kpi .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--grey-soft);color:var(--navy)}
-.kpi .v{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px}
-.kpi .v small{font-size:16px;color:var(--faint);font-weight:700}
-.kpi .l{font-size:12.5px;color:var(--muted)}
-.kpi .viz{margin-top:auto;padding-top:8px}
-.prog{height:6px;border-radius:6px;background:var(--grey-soft);overflow:hidden;display:flex}
+/* overview */
+.deal-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.deal-head h1{margin:0;font-size:23px;font-weight:600;letter-spacing:-.02em}
+.deal-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.deal-meta b{font-weight:500;color:var(--slate)}
+.decision{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--crimson);background:#fff;border-radius:var(--r-lg);margin-bottom:16px;flex-wrap:wrap}
+.decision.ok{border-left-color:var(--emerald)}
+.decision .t{font-weight:600;color:var(--ink)}
+.decision .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.decision ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--slate);columns:2;column-gap:28px}
+.decision li{margin-bottom:3px;break-inside:avoid}
+@media (max-width:900px){.decision ul{columns:1}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;overflow:hidden;margin-bottom:16px}
+@media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stp{padding:12px 14px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);cursor:pointer;min-width:0;text-decoration:none;display:block}
+.stp:hover{background:var(--hover)}
+.stp .h{display:flex;align-items:center;gap:8px}
+.stp .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:600;border:1px solid var(--line);color:var(--muted);flex:none}
+.stp.done .n{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.stp.attn .n{background:var(--amber-soft);border-color:#E9C27A;color:var(--amber-ink)}
+.stp .nm{font-weight:600;color:var(--ink);font-size:13px}
+.stp .st{font-size:12px;color:var(--muted);margin-top:4px;padding-left:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv-list{display:grid;gap:0}
+.kv-list .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.kv-list .r:last-child{border-bottom:0}
+.kv-list .r span{color:var(--muted)}
+.kv-list .r b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.kv-list .r b.na{font-weight:500;color:var(--faint)}
+.note{font-size:12px;color:var(--muted);line-height:1.55}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--slate);margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.prog{height:6px;border-radius:3px;background:var(--grey-soft);overflow:hidden;display:flex}
 .prog i{display:block;height:100%}
-
-/* evidence workspace */
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--slate);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.chip b{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.chip.on b{color:#CBD5E1}
-.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);gap:16px;align-items:start}
-@media (max-width:1200px){.split{grid-template-columns:1fr}}
-.sticky{position:sticky;top:calc(var(--top) + 16px)}
-.vbox{border-radius:12px;border:1px solid var(--line);background:#F8FAFC;min-height:220px;display:grid;place-items:center;overflow:hidden;position:relative}
-.vbox img{display:block;max-width:100%;height:auto;cursor:zoom-in}
-.quote{border-left:3px solid var(--amber);background:#FFFBF2;padding:10px 12px;border-radius:0 10px 10px 0;font-size:12.5px;color:var(--slate);word-break:break-word}
-.kvl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;font-size:12.5px}
-.kvl dt{color:var(--muted)} .kvl dd{margin:0;color:var(--ink);word-break:break-word}
-.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
-.empty svg{width:34px;height:34px;color:var(--faint);margin-bottom:8px}
-
-/* policy cards */
-.rule{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.rule .id{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.rule h4{margin:0;font-size:14px;color:var(--ink);font-family:var(--display)}
-.rule .row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;font-size:12.5px}
-.rule .row span:nth-child(odd){color:var(--muted)}
-.statebar{height:4px;border-radius:4px}
-
-/* exceptions */
-.grp-h{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#FAFBFD;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13px;position:sticky;top:var(--top);z-index:2}
-.grp-h:first-child{border-radius:16px 16px 0 0}
-.exc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line-2);align-items:start}
-.exc:last-child{border-bottom:0}
-.sev{width:8px;height:8px;border-radius:50%;margin-top:7px}
-.exc .sub{font-weight:650;color:var(--ink);font-size:13px}
-.exc .msg{font-size:12.5px;color:var(--slate);margin-top:2px}
-.exc .ev{margin-top:8px;display:flex;flex-direction:column;gap:5px}
-.evopt{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12px;cursor:pointer;background:#fff}
-.evopt:hover{border-color:#CBD5E1}
-.evopt input{margin-top:2px;accent-color:var(--navy)}
-.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--grey-soft)}
+.stack{display:flex;height:8px;border-radius:3px;overflow:hidden;background:var(--grey-soft)}
 .stack i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--slate);margin-top:12px}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-
-/* IC note */
-.sec{padding:20px 22px}
-.sec h3{margin:0;font-family:var(--display);font-size:17px;color:var(--ink);letter-spacing:-.01em}
-.fact{display:flex;gap:9px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line-2);color:var(--slate);word-break:break-word}
-.fact:last-child{border-bottom:0}
-.tag{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;height:18px;margin-top:1px}
-.tag.ex{background:var(--emerald-soft);color:var(--emerald-ink)}
-.tag.cp{background:var(--blue-soft);color:var(--blue-ink)}
-.tag.ai{background:#EDE9FE;color:#5B21B6}
-
-/* audit */
-.chain{position:relative;padding-left:26px}
-.chain::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line),var(--line))}
-.ev-i{position:relative;padding:12px 16px;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-1)}
-.ev-i::before{content:"";position:absolute;left:-22px;top:16px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--navy)}
-.ev-i.sys::before{border-color:var(--faint)}
-.ev-i.chk::before{border-color:var(--emerald)}
-.hash{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:7px;background:var(--grey-soft);color:var(--slate);border:1px solid var(--line);cursor:pointer}
-.hash:hover{border-color:#CBD5E1}
-
-/* outputs */
-.dl{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
-.dl:hover{border-color:#CBD5E1;box-shadow:var(--sh-2)}
-.dl .fi{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;flex:none}
-.dl .n{font-weight:650;color:var(--ink);font-size:13px}
-.dl .d{font-size:12px;color:var(--muted)}
-.wf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0 4px}
-.wf .st{position:relative;padding:0 8px;text-align:center;font-size:12px}
-.wf .st .c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;border:2px solid var(--line);background:#fff;color:var(--faint);font-weight:800;position:relative;z-index:1}
-.wf .st.done .c{background:var(--emerald);border-color:var(--emerald);color:#fff}
-.wf .st:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line)}
-.wf .st.done:not(:last-child)::after{background:var(--emerald)}
-
-/* overlays */
-.scrim{position:fixed;inset:0;background:rgba(10,25,47,.42);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
-.scrim.center{align-items:center;padding:24px}
-.pal{width:min(640px,92vw);background:#fff;border-radius:16px;box-shadow:0 30px 80px -20px rgba(10,25,47,.45);border:1px solid var(--line);overflow:hidden}
-.pal input{width:100%;height:54px;border:0;border-bottom:1px solid var(--line);padding:0 18px 0 48px;font-size:15px;outline:none;background:transparent}
-.pal .wrap{position:relative}
-.pal .wrap svg{position:absolute;left:17px;top:18px;color:var(--faint)}
-.pal ul{list-style:none;margin:0;padding:6px;max-height:52vh;overflow:auto}
-.pal li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px}
-.pal li.on{background:#FFF7EB}
-.pal li .k{margin-left:auto;font-size:11px;color:var(--faint)}
-.pal .ft{display:flex;gap:14px;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#FAFBFD}
-#zoom{position:fixed;inset:0;z-index:90;background:rgba(10,25,47,.85);display:flex;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
-#zoom img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
-#toasts{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:8px}
-.toast{min-width:260px;max-width:420px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#E2E8F0;font-size:13px;box-shadow:var(--sh-3);display:flex;gap:10px;align-items:flex-start;animation:tin .2s ease}
-.toast.err{background:#7F1D1D}
-.toast.ok svg{color:#34D399}
-@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.tip{position:fixed;z-index:95;pointer-events:none;background:var(--navy);color:#E2E8F0;font-size:12px;padding:9px 11px;border-radius:10px;box-shadow:var(--sh-3);max-width:280px;line-height:1.45}
-.tip b{color:#fff}
-.skeleton{background:linear-gradient(90deg,#EEF2F7 25%,#F6F8FB 50%,#EEF2F7 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
-@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
-.fadein{animation:fi .25s ease}
-@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
-.spin{width:28px;height:28px;border-radius:50%;border:3px solid #E2E8F0;border-top-color:var(--amber);animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.divider{height:1px;background:var(--line-2);margin:14px 0}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);font-size:13px}
+.empty svg{width:28px;height:28px;color:var(--faint);margin-bottom:6px}
 .row-flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.copy-ok{color:var(--emerald)!important}
+.divider{height:1px;background:var(--line-2);margin:12px 0}
+.quote{border-left:2px solid #C9D3E3;background:#F8FAFC;padding:8px 10px;border-radius:0 6px 6px 0;font-size:12.5px;color:var(--slate);word-break:break-word}
+.kvl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:7px 12px;font-size:12.5px}
+.kvl dt{color:var(--muted)} .kvl dd{margin:0;color:var(--ink);word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--slate);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip b{font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:#CDD2DA}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.on b{color:#C7D0E0}
+.fpills{display:inline-flex;padding:2px;border-radius:7px;background:var(--grey-soft);border:1px solid var(--line)}
+.fpills button{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border:0;border-radius:5px;background:transparent;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.fpills button b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--faint)}
+.fpills button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.08)}
+.fpills button.on b{color:var(--slate)}
 
-/* ===== Phase 2: studio, redline, ledger, policy, triage ===== */
-.studio{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:16px;align-items:start}
+/* evidence studio */
+.studio{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:14px;align-items:start}
 @media (max-width:1060px){.studio{grid-template-columns:minmax(0,1fr)}}
-.studio-scroll{max-height:calc(100vh - 250px)}
-.studio-side{max-height:calc(100vh - var(--top) - 32px);overflow:auto;border-radius:var(--r-lg)}
-.studio-card{overflow:hidden}
-.tbl tbody tr.sel td{background:#FFF8EB}
-.tbl tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
-@keyframes flash{0%,40%{background:#FDE68A}100%{background:#FFF8EB}}
-.tbl tbody tr.flash td{animation:flash 1.6s ease}
-.vtool{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#FAFBFD}
-.vport{border:1px solid var(--line);border-radius:0 0 12px 12px;background:#EEF2F7;min-height:200px;max-height:440px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:12px}
+.sticky{position:sticky;top:calc(var(--top) + 14px)}
+.studio-scroll{max-height:calc(100vh - 240px)}
+.studio-side{max-height:calc(100vh - var(--top) - 28px);overflow:auto;border-radius:var(--r-lg)}
+.vtool{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:#F9FAFB}
+.vport{border:1px solid var(--line);border-radius:0 0 8px 8px;background:#EEF0F3;min-height:200px;max-height:440px;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:10px}
 .vport.crop{max-height:300px;min-height:120px;align-items:center}
-.vport img{display:block;max-width:none;width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(15,23,42,.12);cursor:zoom-in;transition:width .15s ease}
+.vport img{display:block;max-width:none;width:100%;height:auto;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.15);cursor:zoom-in}
 .vport .empty{margin:auto}
-.lightbox{position:fixed;inset:0;z-index:95;background:rgba(6,14,28,.92);display:flex;flex-direction:column;animation:fi .15s ease}
-.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
-.lb-body{flex:1;overflow:auto;padding:24px}
-.seg.dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
-.seg.dark button{color:#CBD5E1}
-.seg.dark button.on{background:#fff;color:var(--ink)}
+.lightbox{position:fixed;inset:0;z-index:95;background:rgba(17,24,39,.88);display:flex;flex-direction:column}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.lb-body{flex:1;overflow:auto;padding:20px}
+.lightbox .btn.glass{background:transparent;border-color:rgba(255,255,255,.25);color:#fff}
 .tipwrap{display:inline-flex;cursor:not-allowed}
 .tipwrap .btn[disabled]{pointer-events:none}
-.dpill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dpill.up{background:var(--emerald-soft);color:var(--emerald-ink)}
-.dpill.down{background:var(--crimson-soft);color:var(--crimson-ink)}
-.dpill.new{background:var(--blue-soft);color:var(--blue-ink)}
-.dpill.flat{background:var(--grey-soft);color:var(--muted)}
-.redline th,.redline td{padding:10px 10px}
-.redline td.old{color:var(--faint);white-space:nowrap}
-.redline td.new{color:var(--ink);font-weight:750;white-space:nowrap}
-.redline td.old .faint,.redline td.new .faint{white-space:normal;max-width:185px;margin-left:auto;line-height:1.35}
-.redline .strike{text-decoration:line-through;text-decoration-color:#F87171;text-decoration-thickness:1.5px}
-.redline tr.rl-changed td{background:#FFFBF5}
-.redline tr.rl-unchanged td.new{font-weight:600;color:var(--slate)}
-.recon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;padding:18px 22px;border-left:4px solid var(--emerald)}
-.recon-big .v{font-family:var(--display);font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
-.recon-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:center}
-.recon-note{grid-column:1/-1;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
-@media (max-width:900px){.recon{grid-template-columns:1fr}.recon-stats{grid-template-columns:1fr 1fr}}
-.ledger tr.grp td{background:#F5F7FB;font-size:10.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 14px}
-code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--navy-3);background:#F1F5FB;border:1px solid #E3E9F3;border-radius:7px;padding:4px 7px;max-width:300px;white-space:normal;word-break:break-word;line-height:1.5}
-.inp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:11.5px;padding:2px 0}
-.inp .k{color:var(--slate);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.inp .tnum{color:var(--ink);font-weight:650;text-align:right}
-.inp .tnum.bad{color:var(--crimson)}
-.inp .src{grid-column:1/-1;color:var(--faint);font-size:10.5px;word-break:break-word}
-.callout{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 20px;margin-bottom:16px;border-radius:var(--r-lg);background:linear-gradient(180deg,#F5F8FF,#fff);border:1px solid #DCE5F5;box-shadow:var(--sh-1)}
-.callout .ci{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue-ink)}
-.callout p{margin:4px 0 0;font-size:13px;color:var(--slate);line-height:1.6}
-.tally{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;text-align:center}
-.tally b{display:block;font-family:var(--display);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.tally span{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-@media (max-width:1150px){.callout{grid-template-columns:auto minmax(0,1fr)}.tally{grid-column:1/-1;justify-content:start}}
-.drawer{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.drawer-h{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 12px;border:0;background:#FAFBFD;font-size:12.5px;font-weight:650;color:var(--slate);cursor:pointer;text-align:left}
-.drawer-h b{font-size:11px;background:var(--grey-soft);border-radius:999px;padding:1px 8px;color:var(--muted)}
-.drawer-h svg{transition:transform .15s}
-.drawer.open .drawer-h svg{transform:rotate(90deg)}
-.drawer-b{display:none;padding:10px 12px;border-top:1px solid var(--line)}
-.drawer.open .drawer-b{display:block}
-.cmt{padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#FBFCFE;font-size:12.5px}
-.fpills{display:inline-flex;padding:4px;gap:4px;border-radius:12px;background:#EBEFF5;border:1px solid var(--line)}
-.fpills button{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:650;color:var(--muted);cursor:pointer;white-space:nowrap}
-.fpills button b{font-size:11px;font-weight:750;padding:1px 7px;border-radius:999px;background:rgba(15,23,42,.06);font-variant-numeric:tabular-nums}
-.fpills button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
-.fpills button.on b{background:var(--navy);color:#fff}
-.res-panel{margin-top:10px;padding:12px;border:1px solid #DCE5F5;border-radius:12px;background:linear-gradient(180deg,#F8FAFF,#fff);animation:fi .15s ease}
-.exc.done{opacity:.85}
-.viewer-banner{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-bottom:16px;border-radius:12px;background:#F1F5F9;border:1px solid var(--line);color:var(--slate);font-size:13px}
-.viewer-banner b{color:var(--ink)}
-.toast.guard{background:linear-gradient(135deg,#0A192F,#1B3A63);border:1px solid rgba(251,191,36,.45)}
-.toast.guard svg{color:#FBBF24}
-.toast .tt{font-weight:750;color:#fff}
-.toast .ts{font-size:12.5px;color:#CBD5E1;margin-top:1px}
-.netpill{margin-top:12px;padding:10px 11px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.35);font-size:11px;line-height:1.45;color:#D1FAE5}
-.netpill.warn{background:rgba(217,119,6,.14);border-color:rgba(251,191,36,.4);color:#FEF3C7}
-.netpill.bad{background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.45);color:#FECACA}
-.netpill b{display:flex;align-items:center;gap:6px;color:#fff;font-size:11.5px;margin-bottom:2px}
-.netpill .live{display:block;margin-top:4px;color:#A7F3D0;font-weight:650}
-.auditnote{margin-top:8px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#94A3B8;text-align:center}
 .conf{display:flex;align-items:center;gap:8px}
-.conf .bar{flex:1;height:6px;border-radius:6px;background:var(--grey-soft);overflow:hidden;max-width:140px}
-.conf .bar i{display:block;height:100%;border-radius:6px}
-.basis{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:16px 20px;margin-bottom:16px;border-radius:var(--r-lg);border:1px solid #F3D9A6;background:linear-gradient(180deg,#FFFBF2,#fff);box-shadow:var(--sh-1)}
-.basis .bi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--amber-soft);color:var(--amber-ink)}
-.mult{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.mult .v{font-family:var(--display);font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.mult.na .v{font-size:15px;color:var(--faint);font-weight:700}
-.alloc{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:12.5px;padding:5px 0}
+.conf .bar{flex:1;height:5px;border-radius:3px;background:var(--grey-soft);overflow:hidden;max-width:120px}
+.conf .bar i{display:block;height:100%}
 
-/* ===== Phase 3: memo, deal room, ledger, mobile drawer ===== */
-.spin.sm{width:14px;height:14px;border-width:2px;display:inline-block}
-.ribbon{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;font-size:12.5px;line-height:1.45;color:#FEE2E2;
-  background:linear-gradient(90deg,#7F1D1D,#0A192F 70%);box-shadow:var(--sh-2);margin-bottom:12px}
-.ribbon b{color:#fff;letter-spacing:.03em}
-.ribbon svg{color:#FCA5A5;flex:none}
-.ribbon.ok{background:linear-gradient(90deg,#065F46,#0A192F 70%);color:#D1FAE5}
-.memo-toc{position:sticky;top:calc(var(--top) + 8px);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px;margin-bottom:16px;border-radius:14px;
-  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:var(--sh-1);scrollbar-width:thin}
-.memo-toc a{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 6px;border-radius:999px;font-size:12px;font-weight:600;color:var(--slate);text-decoration:none;white-space:nowrap;border:1px solid transparent}
-.memo-toc a .n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:var(--grey-soft);color:var(--muted)}
+/* diff */
+.dpill{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dpill.up{color:var(--emerald)} .dpill.down{color:var(--crimson)} .dpill.new{color:var(--blue)} .dpill.flat{color:var(--faint);font-weight:500}
+.redline th,.redline td{padding:9px 10px}
+.redline td.old{color:var(--faint);white-space:nowrap}
+.redline td.new{color:var(--ink);font-weight:600;white-space:nowrap}
+.redline td.old .faint,.redline td.new .faint{white-space:normal;max-width:185px;margin-left:auto;line-height:1.35}
+.redline .strike{text-decoration:line-through;text-decoration-color:#E3A39D}
+.redline tr.rl-unchanged td.new{font-weight:500;color:var(--slate)}
+
+/* calculations */
+.basis{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff}
+.basis .bi{display:none}
+.mult{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff}
+.mult .v{font-size:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.mult.na .v{font-size:14px;color:var(--faint);font-weight:500}
+.recon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;padding:14px 16px}
+.recon-big .v{font-size:24px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.recon-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:center}
+.recon-note{grid-column:1/-1;font-size:12px;color:var(--muted);border-top:1px solid var(--line-2);padding-top:10px}
+@media (max-width:900px){.recon{grid-template-columns:1fr}.recon-stats{grid-template-columns:1fr 1fr}}
+.ledger tr.grp td{background:#F9FAFB;font-size:11.5px;font-weight:600;color:var(--muted);padding:7px 12px}
+code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--slate);background:var(--grey-soft);border-radius:4px;padding:3px 6px;max-width:300px;white-space:normal;word-break:break-word;line-height:1.5}
+.inp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:12px;padding:2px 0}
+.inp .k{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inp .tnum{color:var(--ink);font-weight:500;text-align:right}
+.inp .tnum.bad{color:var(--crimson)}
+.inp .src{grid-column:1/-1;color:var(--faint);font-size:11px;word-break:break-word}
+.alloc{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:12.5px;padding:5px 0}
+
+/* policy */
+.callout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding:14px 16px;margin-bottom:14px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line)}
+.callout .ci{display:none}
+.callout p{margin:4px 0 0;font-size:13px;color:var(--slate);line-height:1.6}
+.tally{display:grid;grid-template-columns:repeat(4,auto);gap:2px 18px;text-align:center}
+.tally b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.tally span{font-size:11px;color:var(--muted)}
+@media (max-width:1150px){.callout{grid-template-columns:1fr}.tally{justify-content:start}}
+.rule{padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.rule .id{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.rule h4{margin:0;font-size:13.5px}
+.rule .row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 10px;font-size:12.5px}
+.rule .row span:nth-child(odd){color:var(--muted)}
+.statebar{height:3px}
+.drawer{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.drawer-h{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border:0;background:#F9FAFB;font-size:12.5px;color:var(--slate);cursor:pointer;text-align:left}
+.drawer-h b{font-size:11.5px;font-weight:500;color:var(--muted)}
+.drawer-h svg{transition:transform .12s}
+.drawer.open .drawer-h svg{transform:rotate(90deg)}
+.drawer-b{display:none;padding:10px;border-top:1px solid var(--line)}
+.drawer.open .drawer-b{display:block}
+.cmt{padding:7px 9px;border:1px solid var(--line-2);border-radius:6px;margin-bottom:6px;background:#FBFCFD;font-size:12.5px}
+
+/* exceptions */
+.grp-h{display:flex;align-items:center;gap:10px;padding:9px 16px;background:#F9FAFB;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink);font-size:12.5px}
+.grp-h:first-child{border-radius:10px 10px 0 0}
+.exc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-2);align-items:start}
+.exc:last-child{border-bottom:0}
+.exc.done{opacity:.8}
+.sev{width:7px;height:7px;border-radius:50%;margin-top:7px}
+.exc .sub{font-weight:600;color:var(--ink);font-size:13px}
+.exc .msg{font-size:12.5px;color:var(--slate);margin-top:1px}
+.exc .ev{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.evopt{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;cursor:pointer;background:#fff}
+.evopt:hover{border-color:#CDD2DA}
+.evopt input{margin-top:2px;accent-color:var(--navy)}
+.res-panel{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#FAFBFC}
+
+/* IC note */
+.ribbon{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--crimson-ink);background:var(--crimson-soft);border:1px solid #F3C9C4;margin-bottom:12px}
+.ribbon b{color:var(--crimson-ink);font-weight:600}
+.ribbon.ok{color:var(--emerald-ink);background:var(--emerald-soft);border-color:#BFE0CF}
+.ribbon.ok b{color:var(--emerald-ink)}
+.memo-toc{position:sticky;top:calc(var(--top) + 8px);z-index:5;display:flex;gap:4px;overflow-x:auto;padding:6px;margin-bottom:14px;border-radius:8px;background:#fff;border:1px solid var(--line);scrollbar-width:thin}
+.memo-toc a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;border-radius:5px;font-size:12.5px;color:var(--slate);text-decoration:none;white-space:nowrap}
+.memo-toc a .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:600;background:var(--grey-soft);color:var(--muted)}
 .memo-toc a:hover{background:var(--grey-soft)}
-.memo-toc a.on{background:var(--navy);color:#fff}
-.memo-toc a.on .n{background:var(--amber);color:#fff}
-.memo{max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-2);padding:40px 52px 28px}
-@media (max-width:900px){.memo{padding:24px 20px}}
-.memo-head{padding-bottom:22px;border-bottom:2px solid var(--navy);margin-bottom:8px}
-.memo-head h1{margin:8px 0 2px;font-family:var(--display);font-size:32px;letter-spacing:-.03em;color:var(--ink);font-weight:800;line-height:1.1}
-.memo-sub{font-size:13.5px;color:var(--muted)}
-.memo-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:16px;font-size:12px}
-.memo-meta span{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:650}
-.memo-meta b{color:var(--ink);font-weight:650;word-break:break-word}
-.memo-sec{padding:26px 0 22px;border-bottom:1px solid var(--line-2);scroll-margin-top:150px}
+.memo-toc a.on{background:#EDF1F8;color:var(--ink);font-weight:550}
+.memo-toc a.on .n{background:var(--navy);color:#fff}
+.memo{max-width:840px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:36px 48px 24px}
+@media (max-width:900px){.memo{padding:22px 18px}}
+.memo-head{padding-bottom:18px;border-bottom:1px solid var(--ink);margin-bottom:6px}
+.memo-head h1{margin:6px 0 2px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-family:Georgia,"Times New Roman",serif}
+.memo-sub{font-size:13px;color:var(--muted)}
+.memo-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-top:14px;font-size:12.5px}
+.memo-meta span{display:block;color:var(--muted);font-size:11px}
+.memo-meta b{color:var(--ink);font-weight:500;word-break:break-word}
+.memo-sec{padding:22px 0 18px;border-bottom:1px solid var(--line-2);scroll-margin-top:140px}
 .memo-sec:last-child{border-bottom:0}
-.memo-sec header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.memo-sec .num{font-family:var(--display);font-size:13px;font-weight:800;color:var(--amber);letter-spacing:.04em}
-.memo-sec h2{margin:0;font-family:var(--display);font-size:20px;letter-spacing:-.02em;color:var(--ink);font-weight:750}
-.memo-narr p{margin:0;font-size:14.5px;line-height:1.75;color:#1E293B}
-.memo-note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.55;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A}
-.memo-note.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+.memo-sec header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.memo-sec .num{font-size:12px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums}
+.memo-sec h2{margin:0;font-size:17px;font-weight:600;font-family:Georgia,"Times New Roman",serif}
+.memo-narr p{margin:0;font-size:14px;line-height:1.75;color:#1F2937}
+.memo-note{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:6px;margin-bottom:10px;font-size:12.5px;line-height:1.55;background:#F5F8FD;border:1px solid #DCE5F5;color:#26406F}
+.memo-note.warn{background:#FFF8EC;border-color:#F1DDB3;color:#6E430D}
 .memo-note svg{flex:none;margin-top:2px}
-.memo-facts{margin-top:14px;padding:12px 14px;border-radius:12px;background:#FAFBFD;border:1px solid var(--line-2)}
+.memo-facts{margin-top:12px;padding:10px 12px;border-radius:6px;background:#FAFBFC;border:1px solid var(--line-2)}
 .memo-facts .micro{margin-bottom:4px}
+.fact{display:flex;gap:9px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line-2);color:var(--slate);word-break:break-word}
+.fact:last-child{border-bottom:0}
 .memo-facts .fact{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center}
-.fact .fk{color:var(--slate);font-weight:600}
-.fact .fv{color:var(--ink);font-weight:650;text-align:right;word-break:break-word}
-.cite{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin:0 2px;border-radius:6px;font-size:10.5px;font-weight:750;letter-spacing:.02em;white-space:nowrap;vertical-align:1px;
-  background:#FFF7EB;color:var(--amber-ink);border:1px solid #F5D7A1;cursor:pointer;font-family:var(--sans)}
-.cite:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
+.fact .fk{color:var(--slate)}
+.fact .fv{color:var(--ink);font-weight:500;text-align:right;word-break:break-word}
+.tag{flex:none;font-size:10px;font-weight:600;letter-spacing:.03em;padding:1px 5px;border-radius:3px;height:17px;line-height:15px}
+.tag.ex{background:var(--emerald-soft);color:var(--emerald-ink)}
+.tag.cp{background:var(--blue-soft);color:var(--blue-ink)}
+.tag.ai{background:#F1EEFA;color:#4B3A8C}
+.cite{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin:0 2px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;vertical-align:1px;
+  background:#EEF3FC;color:var(--blue-ink);border:1px solid #D3DEF4;cursor:pointer;font-family:var(--sans)}
+.cite:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .cite.off{background:var(--grey-soft);color:var(--muted);border-color:var(--line);cursor:help}
-.dsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden}
+
+/* sources & export */
+.dsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:1100px){.dsteps{grid-template-columns:1fr}}
-.dstep{position:relative;padding:18px 20px;border-right:1px solid var(--line-2)}
+.dstep{position:relative;padding:14px 16px;border-right:1px solid var(--line-2)}
 .dstep:last-child{border-right:0}
-.dstep::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
+.dstep::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--line-2)}
 .dstep.done::before{background:var(--emerald)} .dstep.active::before{background:var(--amber)}
-.dstep.active{background:linear-gradient(180deg,#FFFBF2,#fff)}
-.dstep-h{display:flex;gap:12px;align-items:flex-start}
-.dstep .dot{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;border:2px solid var(--line);color:var(--muted);background:#fff}
+.dstep-h{display:flex;gap:10px;align-items:flex-start}
+.dstep .dot{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:12px;border:1px solid var(--line);color:var(--muted);background:#fff}
 .dstep.done .dot{background:var(--emerald);border-color:var(--emerald);color:#fff}
-.dstep.active .dot{border-color:var(--amber);color:var(--amber-ink)}
-.dstep .t{font-weight:750;color:var(--ink);font-size:13.5px;line-height:1.3;margin-top:1px}
-.dstep .s{font-size:12px;color:var(--muted);margin-top:3px}
-.dstep-b{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
-.up{padding:18px 20px}
-.up-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
-.up-h h3{margin:0;font-family:var(--display);font-size:15px;color:var(--ink)}
-.up-h p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
-.dz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 16px;border:2px dashed #CBD5E1;border-radius:14px;background:#FAFBFD;cursor:pointer;transition:border-color .15s,background .15s}
-.dz:hover,.dz:focus-visible{border-color:var(--amber);background:#FFFBF2;outline:none}
-.dz.over{border-color:var(--amber);background:#FEF3C7}
-.dz.has{border-style:solid;border-color:var(--emerald);background:#F0FDF4}
-.dz-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--navy)}
-.dz-t{font-weight:700;color:var(--ink);font-size:13px}
+.dstep.active .dot{border-color:var(--amber);color:var(--amber)}
+.dstep .t{font-weight:600;color:var(--ink);font-size:13px;line-height:1.3}
+.dstep .s{font-size:12px;color:var(--muted);margin-top:2px}
+.dstep-b{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.up{padding:14px 16px}
+.up-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.up-h h3{margin:0;font-size:14px}
+.up-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.up-h .pill{display:none}
+.dz{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:18px 14px;border:1px dashed #C9CFD8;border-radius:8px;background:#FAFBFC;cursor:pointer}
+.dz:hover,.dz:focus-visible{border-color:var(--blue);background:#F6F9FE;outline:none}
+.dz.over{border-color:var(--blue);background:#EEF3FC}
+.dz.has{border-style:solid;border-color:#9FCDB5;background:#F3FAF6}
+.dz-ic{color:var(--muted)}
+.dz-t{font-weight:500;color:var(--ink);font-size:13px}
 .dz-file{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap;justify-content:center}
-.dz-file b{color:var(--ink)}
-.ialert{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:10px;font-size:12.5px;margin:0 0 10px;line-height:1.5}
-.ialert b{color:inherit}
+.dz-file b{color:var(--ink);font-weight:500}
+.ialert{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:6px;font-size:12.5px;margin:0 0 10px;line-height:1.5}
+.ialert b{font-weight:600}
 .ialert svg{flex:none;margin-top:2px}
-.ialert.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
-.ialert.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
-.ialert.bad{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
-.delivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.deliv{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:box-shadow .15s,border-color .15s;min-width:0}
-.deliv:hover{border-color:#CBD5E1;box-shadow:var(--sh-2)}
-.deliv .n{font-weight:750;color:var(--ink);font-size:13.5px}
-.deliv .d{font-size:12px;color:var(--muted);margin-top:2px}
-.fbadge{width:46px;height:54px;border-radius:9px;flex:none;display:grid;place-items:end center;padding-bottom:7px;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#fff;position:relative;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
-.fbadge::before{content:"";position:absolute;top:0;right:0;width:14px;height:14px;background:linear-gradient(225deg,var(--canvas) 50%,rgba(255,255,255,.35) 50%);border-radius:0 9px 0 4px}
-.ledger-banner{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:var(--r-lg);color:#E2E8F0;background:linear-gradient(135deg,#064E3B,#0A192F 75%);box-shadow:var(--sh-3)}
-.ledger-banner.bad{background:linear-gradient(135deg,#7F1D1D,#0A192F 75%)}
-.ledger-banner .lb-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(52,211,153,.18);color:#6EE7B7;flex:none}
-.ledger-banner .t{font-family:var(--display);font-weight:800;color:#fff;font-size:15.5px;letter-spacing:.01em}
-.ledger-banner .pill.line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#E2E8F0}
-.ledger-banner .hash{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#E2E8F0}
-.ledger-banner .micro{color:#94A3B8}
+.ialert.ok{background:var(--emerald-soft);color:var(--emerald-ink)}
+.ialert.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.ialert.bad{background:var(--crimson-soft);color:var(--crimson-ink)}
+.delivs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.deliv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+.deliv .n{font-weight:600;color:var(--ink);font-size:13px}
+.deliv .d{font-size:12px;color:var(--muted);margin-top:1px}
+.fbadge{width:38px;height:44px;border-radius:5px;flex:none;display:grid;place-items:end center;padding-bottom:6px;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff}
+.doc-tier{display:inline-grid;place-items:center;width:26px;height:20px;border-radius:4px;font-size:11px;font-weight:600;color:#fff}
+
+/* audit log */
+.ledger-banner{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);border-left:3px solid var(--emerald)}
+.ledger-banner.bad{border-left-color:var(--crimson)}
+.ledger-banner .lb-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--emerald-soft);color:var(--emerald);flex:none}
+.ledger-banner.bad .lb-ic{background:var(--crimson-soft);color:var(--crimson)}
+.ledger-banner .t{font-weight:600;color:var(--ink);font-size:14px}
 .ledger-t td{vertical-align:middle}
-.menu-btn{display:none}
-.nav-scrim{display:none}
+.hash{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:var(--grey-soft);color:var(--slate);border:1px solid var(--line);cursor:pointer}
+.hash:hover{border-color:#CDD2DA}
+.copy-ok{color:var(--emerald)!important}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.scrim.center{align-items:center;padding:24px}
+.pal{width:min(620px,92vw);background:#fff;border-radius:10px;box-shadow:var(--sh-3);border:1px solid var(--line);overflow:hidden}
+.pal input{width:100%;height:48px;border:0;border-bottom:1px solid var(--line);padding:0 16px 0 42px;font-size:14px;outline:none;background:transparent}
+.pal .wrap{position:relative}
+.pal .wrap svg{position:absolute;left:15px;top:16px;color:var(--faint)}
+.pal ul{list-style:none;margin:0;padding:4px;max-height:52vh;overflow:auto}
+.pal li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+.pal li.on{background:#EDF1F8}
+.pal li .k{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.pal .ft{display:flex;gap:14px;padding:8px 12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);background:#F9FAFB}
+.audit-modal{width:min(680px,94vw);max-height:86vh;overflow-y:auto;background:#fff;border-radius:10px;box-shadow:var(--sh-3);border:1px solid var(--line);padding:20px 22px;color:var(--slate)}
+.audit-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.audit-kpi{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#FAFBFC}
+.audit-kpi .v{font-size:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+@media (max-width:720px){.audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{min-width:260px;max-width:420px;padding:10px 12px;border-radius:8px;background:#1F2937;color:#E5E7EB;font-size:13px;box-shadow:var(--sh-3);display:flex;gap:10px;align-items:flex-start}
+.toast.err{background:#7A1E16}
+.toast.ok svg{color:#6EE7B7}
+.toast.guard{background:#1F2937;border-left:3px solid #F0B455}
+.toast.guard svg{color:#F0B455}
+.toast .tt{font-weight:600;color:#fff}
+.toast .ts{font-size:12.5px;color:#C9CED6;margin-top:1px}
+.tip{position:fixed;z-index:95;pointer-events:none;background:#1F2937;color:#E5E7EB;font-size:12px;padding:8px 10px;border-radius:6px;box-shadow:var(--sh-3);max-width:280px;line-height:1.45}
+.tip b{color:#fff}
+.skeleton{background:linear-gradient(90deg,#EEF0F3 25%,#F6F7F9 50%,#EEF0F3 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+.spin{width:24px;height:24px;border-radius:50%;border:2px solid #E2E5EA;border-top-color:var(--navy);animation:sp .8s linear infinite}
+.spin.sm{width:13px;height:13px;border-width:2px;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.viewer-banner{display:flex;align-items:center;gap:10px;padding:9px 14px;margin-bottom:14px;border-radius:8px;background:var(--grey-soft);border:1px solid var(--line);color:var(--slate);font-size:12.5px}
+.viewer-banner b{color:var(--ink);font-weight:600}
+.menu-btn,.nav-scrim{display:none}
 @media (max-width:900px){
   #app,#app.collapsed{grid-template-columns:minmax(0,1fr)}
   .rail{position:fixed;left:0;top:0;bottom:0;z-index:70;width:var(--rail);transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--sh-3)}
   body.nav-open .rail{transform:none}
-  #app.collapsed .nav a span.lbl,#app.collapsed .nav a .cnt,#app.collapsed .nav .grp,#app.collapsed .trust,#app.collapsed .rail .brand .txt{display:revert}
-  #app.collapsed .nav a{justify-content:flex-start;padding:0 12px}
+  #app.collapsed .nav a .lbl,#app.collapsed .nav a .cnt,#app.collapsed .nav .grp,#app.collapsed .sys,#app.collapsed .brand .txt,#app.collapsed .nav a .step{display:revert}
+  #app.collapsed .nav a{justify-content:flex-start;padding:0 10px}
   .rail-toggle{display:none}
-  body.nav-open .nav-scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(10,25,47,.4)}
-  .menu-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
+  body.nav-open .nav-scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(17,24,39,.35)}
+  .menu-btn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
   .top{padding:0 12px;gap:8px}
-  .top .status,.top .actor,.deal .s{display:none}
-  .view{padding:18px 14px 48px}
+  .top .actor,.deal .s,.role-lbl{display:none}
+  .view{padding:16px 14px 48px}
 }
 @media print{.rail,.top{display:none}#app{display:block}}
 </style>
 </head>
 <body>
-<div id="brief" class="hidden"></div>
-<div id="app" class="hidden">
+<div id="app">
   <aside class="rail" aria-label="Primary">
     <div class="rail-top">
       <a class="brand" href="#/overview" aria-label="FolioProof home">
         <span id="emblem-rail"></span>
-        <span class="txt"><div class="wm">FolioProof</div><div class="sub">AU · DCM Desk</div></span>
+        <span class="txt"><div class="wm">FolioProof</div><div class="sub">IPO review</div></span>
       </a>
       <button class="rail-toggle" id="railToggle" title="Collapse navigation" aria-label="Collapse navigation"></button>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="trust" id="trust"></div>
+    <div class="sys" id="trust"></div>
   </aside>
   <div class="main">
     <header class="top" id="top"></header>
@@ -746,11 +603,11 @@ async function act(path, form, okMsg, after){
 function errToast(e){
   if (e && e.status === 403){
     const m = e.message || "";
-    if (/approve own work/i.test(m)) return toast(["Governance Guard (HTTP 403): Maker cannot self-approve — switch role to CHECKER", `${ui.user} prepared this package; a different user with the CHECKER role must approve it.`], "guard");
+    if (/approve own work/i.test(m)) return toast(["Approval blocked: the maker can't approve their own package", `${ui.user} prepared it, so a different user signed in as Checker has to approve. (HTTP 403)`], "guard");
     const r = /role (\w+) cannot/i.exec(m);
-    if (r) return toast([`Governance Guard (HTTP 403): ${r[1]} cannot do this`, r[1]==="VIEWER" ? "VIEWER is read-only. Switch role to MAKER or CHECKER in the top bar." : "This action belongs to the other role. Switch role in the top bar."], "guard");
-    if (/confidential/i.test(m)) return toast(["Governance Guard (HTTP 403): confidential source", "VIEWER cannot open pages from confidential documents."], "guard");
-    return toast(["Governance Guard (HTTP 403)", m], "guard");
+    if (r) return toast([`Not available to a ${r[1].toLowerCase()}`, r[1]==="VIEWER" ? "Viewers are read-only. Switch to Maker or Checker in the top bar." : "This step belongs to the other role. Switch role in the top bar."], "guard");
+    if (/confidential/i.test(m)) return toast(["Confidential source", "Viewers can't open pages from confidential documents."], "guard");
+    return toast(["Not allowed", m], "guard");
   }
   toast(e && e.message ? e.message : String(e), "err");
 }
@@ -802,14 +659,13 @@ function D(){
 /* LLM mode from the server's own readiness strip: never assume bank-network safety, read it. */
 function llmMode(){
   const p = ((ST && ST.readiness && ST.readiness.llm_provider) || "offline_stub").toLowerCase();
-  if (p.startsWith("offline_stub")) return {safe:true, label:"Offline mode · ₹0 cloud egress", detail:"No LLM call leaves the machine; narratives use the deterministic template."};
-  if (p.startsWith("ollama")) return {safe:true, label:"Local Ollama · on-prem", detail:"Narration runs on a local open-source model; no cloud call."};
-  if (p.startsWith("openai_compatible")) return {safe:null, label:"OpenAI-compatible gateway", detail:"Safe only if the endpoint is an in-bank gateway (e.g. in front of Azure OpenAI)."};
-  return {safe:false, label:"Cloud LLM configured: " + p, detail:"Not bank-network safe. Switch VERIDEAL_LLM_PROVIDER to offline_stub, ollama or an in-bank gateway."};
+  if (p.startsWith("offline_stub")) return {safe:true, short:"Offline", label:"Offline, no model calls", detail:"No call leaves the machine; narratives use the deterministic template."};
+  if (p.startsWith("ollama")) return {safe:true, short:"Local model", label:"Local Ollama model", detail:"Narration runs on a local open-source model; nothing is sent to the cloud."};
+  if (p.startsWith("openai_compatible")) return {safe:null, short:"Gateway", label:"OpenAI-compatible gateway", detail:"Only appropriate if the endpoint is an in-bank gateway, for example in front of Azure OpenAI."};
+  return {safe:false, short:"Cloud model", label:"Cloud model: " + p, detail:"Not suitable on the bank network. Set VERIDEAL_LLM_PROVIDER to offline_stub, ollama or an in-bank gateway."};
 }
-const SEV_COLOR = {CRITICAL:"#DC2626", HIGH:"#F97316", MEDIUM:"#D97706", LOW:"#94A3B8", INFO:"#94A3B8"};
-const CAT_COLOR = {CONFLICTING_VALUE:"#DC2626", POLICY_BREACH:"#B91C1C", MISSING_FIELD:"#F97316", UNSUPPORTED_CALCULATION:"#D97706",
-  STALE_MARKET_DATA:"#2563EB", LOW_CONFIDENCE:"#94A3B8"};
+const SEV_COLOR = {CRITICAL:"#B42318", HIGH:"#D9622B", MEDIUM:"#C98A1B", LOW:"#9CA3AF", INFO:"#9CA3AF"};
+const CAT_COLOR = {CONFLICTING_VALUE:"#B42318", POLICY_BREACH:"#8E2A2A", MISSING_FIELD:"#D9622B", UNSUPPORTED_CALCULATION:"#C98A1B", STALE_MARKET_DATA:"#2457C5", LOW_CONFIDENCE:"#9CA3AF"};
 const catLabel = c => ({CONFLICTING_VALUE:"Conflicting value", POLICY_BREACH:"Policy breach", MISSING_FIELD:"Missing field",
   UNSUPPORTED_CALCULATION:"Unsupported calculation", STALE_MARKET_DATA:"Stale market data", LOW_CONFIDENCE:"Low confidence"}[c] || prettyField(c||"").toLowerCase());
 function statusPill(st){
@@ -853,7 +709,7 @@ function miniBars(vals, w=120, hgt=34, color="#0A192F"){
 
 function finSeries(includeQ){
   const periods = ["FY2024","FY2025","FY2026"].concat(includeQ ? ["Q1FY2027"] : []);
-  const defs = [["revenue_from_operations","Revenue from operations","#0A192F"],["ebitda","EBITDA","#D97706"],["restated_profit","Restated profit (PAT)","#059669"]];
+  const defs = [["revenue_from_operations","Revenue from operations","#14213D"],["ebitda","EBITDA","#7C93B8"],["restated_profit","Restated profit","#5E9C80"]];
   const series = defs.map(([f,label,color]) => ({f,label,color, pts: periods.map(p => {
     const recs = ST.fields.filter(x=>x.field_name===f && x.period===p);
     const used = recs.find(x=>x.use==="USED");
@@ -874,7 +730,7 @@ function finChart(includeQ){
   const gw = (W-L-R)/periods.length, bw = Math.min(30, (gw-26)/3);
   const svg = s("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Restated revenue, EBITDA and profit by period"});
   svg.appendChild(s("defs",{}, s("pattern",{id:"hatch",width:"6",height:"6",patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},
-    s("rect",{width:"6",height:"6",fill:"#FEF2F2"}), s("line",{x1:"0",y1:"0",x2:"0",y2:"6",stroke:"#F87171","stroke-width":"2"}))));
+    s("rect",{width:"6",height:"6",fill:"#FDEDEB"}), s("line",{x1:"0",y1:"0",x2:"0",y2:"6",stroke:"#E3A39D","stroke-width":"2"}))));
   for (let v=min; v<=max+1e-9; v+=step){
     svg.appendChild(s("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v===0?"#94A3B8":"#EEF2F7","stroke-width":v===0?1:1}));
     svg.appendChild(s("text",{x:L-8,y:y(v)+4,"text-anchor":"end","font-size":"10.5",fill:"#94A3B8","font-variant-numeric":"tabular-nums"}, fmtN(v,0)));
@@ -886,13 +742,13 @@ function finChart(includeQ){
       const pt = sr.pts[i]; if (pt.v==null) return;
       const x = gx + j*(bw+4), y0 = y(0), y1 = y(pt.v), top = Math.min(y0,y1), hh = Math.max(1.5, Math.abs(y1-y0));
       const r = s("rect",{x, y:top, width:bw, height:hh, rx:3, fill: pt.conflict ? "url(#hatch)" : sr.color,
-        stroke: pt.conflict ? "#DC2626" : "none", "stroke-dasharray": pt.conflict ? "3 2" : null, style:"cursor:pointer;transition:opacity .15s"});
+        stroke: pt.conflict ? "#B42318" : "none", "stroke-dasharray": pt.conflict ? "3 2" : null, style:"cursor:pointer;transition:opacity .15s"});
       r.addEventListener("mouseenter", ev => { r.setAttribute("opacity",".8"); tipShow(ev, tipFin(sr, pt)); });
       r.addEventListener("mousemove", tipMove);
       r.addEventListener("mouseleave", () => { r.removeAttribute("opacity"); tipHide(); });
       r.addEventListener("click", () => { const rec = pt.used || pt.recs[0]; if (rec) openEvidence(rec.record_id); });
       svg.appendChild(r);
-      if (pt.conflict) svg.appendChild(s("text",{x:x+bw/2,y:top-5,"text-anchor":"middle","font-size":"9.5","font-weight":"700",fill:"#DC2626"},"conflict"));
+      if (pt.conflict) svg.appendChild(s("text",{x:x+bw/2,y:top-5,"text-anchor":"middle","font-size":"9.5","font-weight":"700",fill:"#B42318"},"conflict"));
     });
   });
   return svg;
@@ -911,7 +767,7 @@ function finTable(includeQ){
 }
 function tipFin(sr, pt){
   const out = [h("div",{style:"font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;font-weight:700"}, periodLabel(pt.p)), h("b",{}, sr.label)];
-  if (pt.used){ out.push(h("div",{style:"font-size:18px;font-weight:800;color:#fff;margin:2px 0;font-variant-numeric:tabular-nums"}, "₹ " + fmtN(pt.used.value) + " mn"),
+  if (pt.used){ out.push(h("div",{style:"font-size:16px;font-weight:600;color:#fff;margin:2px 0;font-variant-numeric:tabular-nums"}, "₹ " + fmtN(pt.used.value) + " mn"),
     h("div",{}, `${shortSrc(pt.used.source_file)} · ${pt.used.page_or_section}`), h("div",{style:"color:#94A3B8"}, `Tier ${pt.used.tier} · click to open the page`)); }
   else { out.push(h("div",{style:"color:#FCA5A5;font-weight:700;margin:3px 0"}, "Sources disagree: no value used until a checker picks one"));
     pt.recs.slice(0,4).forEach(r => out.push(h("div",{style:"font-variant-numeric:tabular-nums"}, `${fmtN(r.value)} · ${shortSrc(r.source_file)}, tier ${r.tier}`))); }
@@ -920,132 +776,41 @@ function tipFin(sr, pt){
 function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
 const shortSrc = f => (f||"").replace(/\.(pdf|html?|json|csv)$/i,"").replace(/_/g," ").slice(0,38);
 
-/* ================= EXECUTIVE DEAL BRIEF ================= */
-function renderBrief(){
-  const root = $("#brief");
-  if (!ST){ root.replaceChildren(h("div",{class:"gridbg"}), h("div",{class:"b-wrap"}, briefNav(), h("div",{style:"display:grid;place-items:center;min-height:60vh"}, h("div",{class:"spin"})))); return; }
-  const d = D(), rs = d.rs, open = d.openEx.length, blocked = ST.conclusion && ST.conclusion.blocked;
-  const stats = [
-    {v: ST.fields.length, l:"cited field records across all 8 AU domains", bar:100, c:"#FBBF24"},
-    {v: d.metricsOK, s:`/${ST.metrics.length}`, l:"core metrics computed in Python Decimal", bar:pct(d.metricsOK, ST.metrics.length), c:"#60A5FA"},
-    {v: open, l:"open exceptions routed to a human checker", bar:100, c:"#F87171"},
-    d.trace ? {v: pct(d.trace.n, d.trace.d), s:"%", l:`source traceability (${d.trace.n}/${d.trace.d} records)`, bar:pct(d.trace.n,d.trace.d), c:"#34D399"} : {v:ST.readiness.traceability_count, l:"records with a verbatim quote", bar:100, c:"#34D399"}
-  ];
-  const bms = benchList(), blind = bms.find(b=>b.blind);
-  root.replaceChildren(h("div",{class:"gridbg"}), h("div",{class:"b-wrap fadein"},
-    briefNav(),
-    h("section",{class:"b-hero"},
-      h("div",{},
-        h("div",{class:"b-eyebrow"}, h("span",{class:"bar"}), "AU Small Finance Bank · DCM desk · Deal brief"),
-        h("h1",{class:"b-title"}, d.issuer.replace(/ Limited$/," "), h("em",{}, /Limited$/.test(d.issuer) ? "Limited" : "")),
-        h("p",{class:"b-lede"}, "Every figure in this IPO working is cited to its page in the SEBI filing. Python does the arithmetic, AU's rules run as code, and a human checker signs off. The model only reads and drafts."),
-        h("div",{class:"b-meta"},
-          h("span",{class:"glass-pill"}, d.board),
-          d.rhp ? h("span",{class:"glass-pill"}, icon("doc","ic sm"), `${d.rhp.type}${d.pages ? " · "+d.pages+" pages" : ""}`) : null,
-          d.cin ? h("span",{class:"glass-pill mono"}, "CIN " + d.cin) : null,
-          h("span",{class:"glass-pill"}, "Policy " + (ST.policy_version || "—")),
-          (m => h("span",{class:"glass-pill",title:m.detail,style:m.safe===false?"border-color:rgba(248,113,113,.6);color:#FECACA":"border-color:rgba(52,211,153,.45);color:#A7F3D0"}, icon("lock","ic sm"), m.safe===false ? m.label : "Bank-network safe · " + m.label))(llmMode()),
-          h("span",{class:"glass-pill"}, icon("audit","ic sm"), "Internal · Statutory · RBI audit trail")),
-        h("div",{class:"gov"}, icon("lock"),
-          h("div",{}, h("div",{class:"t"}, blocked ? "AUTOMATED CONCLUSION BLOCKED" : "CONCLUSION RELEASED BY CHECKER"),
-            h("div",{class:"s"}, blocked ? `${(ST.conclusion.reasons||[]).length} blockers need human and AU policy review. FolioProof never recommends or executes an investment decision.` : "All blockers cleared by a human checker."))),
-        h("div",{class:"b-cta"},
-          h("button",{class:"btn gold lg",onclick:()=>go("overview")}, "Enter Live Deal Workbench", icon("arrow")),
-          h("button",{class:"btn glass lg",onclick:()=>go("evidence")}, icon("evidence"), "Open ProofGraph Studio"))),
-      h("div",{class:"b-panel"},
-        h("h4",{}, "Verified Rubric Scorecard"),
-        h("div",{class:"cap"}, rs ? `AU's 7 Theme 2 criteria · gold set ${rs.gold_set_id} · measured on this deal's filings` : "Scorecard not available in this build"),
-        rs ? h("div",{class:"b-gauge"}, gauge(rs.weighted_score.score, rs.weighted_score.max_score, 150, true, "AU rubric"),
-          h("div",{class:"b-crit"}, rubricRows(rs).map(r=>h("div",{class:"row"},
-            h("div",{}, h("div",{}, r.label), h("div",{class:"trk"}, h("i",{style:`width:${Math.min(100,r.pct)}%`}))),
-            h("div",{style:"text-align:right;font-weight:700;color:#fff;font-variant-numeric:tabular-nums"}, Math.round(r.pct)+"%"))))) : null,
-        rs ? h("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"},
-          h("span",{class:"glass-pill"}, `${rs.runtime.cold_total_s.toFixed(1)} s cold · ${rs.runtime.warm_total_s.toFixed(1)} s cached`),
-          d.cost ? h("span",{class:"glass-pill"}, `₹${d.cost.cost_inr.toFixed(2)} LLM cost per note`) : null) : null)),
-    h("section",{class:"b-stats"}, stats.map(x=>h("div",{class:"b-stat"},
-      h("div",{class:"v"}, String(x.v), x.s ? h("small",{}, x.s) : null), h("div",{class:"l"}, x.l),
-      h("div",{class:"bar"}, h("i",{style:`width:${x.bar}%;background:${x.c}`}))))),
-    h("section",{class:"b-sec"},
-      h("div",{class:"hd"}, h("div",{}, h("h2",{}, "Measured on seven real SEBI filings"),
-        h("p",{}, `Same code across all seven. ${blind ? `Travelstack Tech (${blind.score}/${blind.of}, 95%) froze its gold set and code on 0d2eaae before the first run; Carlsberg India's true blind run scored 10/20 on 9df5cc7 and reached 20/20 after 4 generic Ind-AS/SEBI fixes.` : ""} Carlsberg's blind run accepted 6 wrong values from JV/reclassification note tables; after generic fixes, all 7 runs accept 0 wrong values on the current code, with 0 Excel formula errors.`)),
-        h("span",{class:"glass-pill"}, "Click any IPO for its Audit Sheet")),
-      h("div",{class:"grid g7"}, bms.map(b=>h("div",{class:"ipo-card"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:`Open Verified Audit Sheet (${b.src})`,
-        onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
-        h("div",{class:"role"}, b.role), h("div",{class:"nm"}, b.name), h("div",{class:"sc"}, b.sector),
-        h("div",{class:"big"}, `${b.score}/${b.of}`), h("div",{class:"unit"}, b.unit),
-        h("div",{class:"trk"}, h("i",{style:`width:${pct(b.score,b.of)}%`})),
-        h("div",{class:"ft"}, h("span",{}, "0 wrong values accepted"), h("span",{}, "0 formula errors")),
-        h("div",{class:"note"}, b.note),
-        h("div",{style:"margin-top:8px;font-size:11px;font-weight:700;color:#FCD34D"}, "Audit sheet →"))))),
-    h("section",{class:"b-sec"},
-      h("div",{class:"hd"}, h("div",{}, h("h2",{}, "How it stays auditable"), h("p",{}, "Four controls a credit committee can check for itself."))),
-      h("div",{class:"b-principles"},
-        principle("evidence","Verbatim-quote guard","A value is accepted only if its quote appears word for word on the cited page."),
-        principle("calc","Math the model cannot touch","Decimal arithmetic on unrounded inputs; the workbook ships with live Excel formulas."),
-        principle("exceptions","Conflicts block metrics","When sources disagree, no value enters a calculation until a checker picks one and logs why."),
-        principle("audit","Maker is not checker","Self-approval is refused; every action lands on a SHA-256 hash chain."))),
-    h("footer",{class:"b-foot"}, h("span",{}, "FolioProof · Team AuditCraft · AUreka 2026, Theme 2 · Decision support only"),
-      h("span",{}, `Policy clauses stay PENDING and exposure inputs stay ${ST.badges && ST.badges.exposure_label || "SYNTHETIC"} until AU's files are loaded.`))));
-}
-function principle(ic, t, p){ return h("div",{class:"b-pr"}, h("div",{class:"ix"}, icon(ic,"ic sm")), h("h5",{}, t), h("p",{}, p)); }
-function briefNav(){
-  const ok = ST ? ST.audit_valid : true;
-  return h("header",{class:"b-nav"},
-    h("a",{class:"brand",href:"#brief"}, emblem(34,false), h("span",{}, h("div",{class:"wm"},"FolioProof"), h("div",{class:"sub"},"Auditable IPO notes"))),
-    h("div",{class:"right"},
-      ST ? h("span",{class:"glass-pill"}, h("span",{class:"pulse"+(ok?"":" bad")}), ok ? "Hash chain verified" : "Hash chain broken") : null,
-      ST ? h("span",{class:"glass-pill"}, icon("db","ic sm"), ST.readiness.persistence) : null,
-      h("button",{class:"btn glass",onclick:()=>go("overview")}, "Workbench", icon("arrow","ic sm"))));
-}
 
 /* ================= APP SHELL ================= */
 const NAV = [
-  ["Deal", [["overview","Overview","overview"],["evidence","ProofGraph Studio","evidence"],["diff","Version diff","diff"],["calc","Calculations","calc"]]],
-  ["Governance", [["policy","Policy checks","policy"],["exceptions","Exceptions","exceptions"],["icnote","IC note","icnote"]]],
-  ["Delivery", [["outputs","Ingest & outputs","outputs"],["audit","Audit trail","audit"]]]
+  ["", [["overview","Overview","overview"]]],
+  ["Deal workflow", [["sources","Sources","upload",1],["evidence","Extracted data","evidence",2],["diff","Version diff","diff",3],["calc","Calculations","calc",4],
+    ["policy","Policy checks","policy",5],["exceptions","Exceptions","exceptions",6],["icnote","IC note","icnote",7],["outputs","Sign-off & export","outputs",8]]],
+  ["Records", [["audit","Audit log","audit"]]]
 ];
+const ROUTE_NAMES = Object.fromEntries(NAV.flatMap(g=>g[1]).map(x=>[x[0], x[1]]));
 function navCount(id){
   if (!ST) return null;
   switch(id){
+    case "sources": return [ST.documents.length];
     case "evidence": return [ST.fields.length];
     case "diff": return DIFF && DIFF.available ? [DIFF.counts.CHANGED, DIFF.counts.CHANGED ? "warn" : ""] : null;
     case "calc": return [`${ST.metrics.filter(m=>m.status==="OK").length}/${ST.metrics.length}`];
     case "policy": { const n = ST.tests.filter(t=>t.status!=="PASS").length; return [n, n ? "warn" : ""]; }
     case "exceptions": { const n = ST.exceptions.filter(e=>!e.resolved).length; return [n, n ? "alert" : ""]; }
-    case "icnote": return [ST.sections.length];
     case "audit": return [ST.audit.length];
   } return null;
 }
 function renderNav(){
-  $("#nav").replaceChildren(...NAV.flatMap(([g, items]) => [h("div",{class:"grp"}, g), ...items.map(([id,label,ic]) => {
+  $("#nav").replaceChildren(...NAV.flatMap(([g, items]) => [g ? h("div",{class:"grp"}, g) : null, ...items.map(([id,label,ic,step]) => {
     const c = navCount(id);
-    return h("a",{href:"#/"+id, class: ui.route===id ? "on" : "", title: label}, icon(ic), h("span",{class:"lbl"}, label),
-      c && c[0] !== undefined ? h("span",{class:"cnt "+(c[1]||"")}, String(c[0])) : null);
-  })]));
-  const d = ST ? D() : null, bms = benchList();
-  $("#trust").replaceChildren(
-    h("div",{class:"hd"}, icon("policy","ic sm"), "Verified benchmark"),
-    h("div",{class:"kv"},
-      h("div",{}, h("b",{}, String(bms.length)), h("span",{}, "real SEBI IPOs")),
-      h("div",{}, h("b",{}, blindRunsLabel(bms)), h("span",{}, "true blind runs")),
-      h("div",{}, h("b",{}, "0"), h("span",{}, "wrong values (current code)")),
-      h("div",{}, h("b",{}, d && d.cost ? `₹${d.cost.cost_inr.toFixed(2)}` : "—"), h("span",{}, "LLM cost / IPO"))),
-    netPill(),
-    h("div",{class:"lk"}, h("a",{href:"/health",target:"_blank",rel:"noopener"}, "/health"), h("a",{href:"#/audit"}, "Audit chain")),
-    h("div",{class:"auditnote"}, "Internal · Statutory · RBI audit trail"));
-}
-function blindRunsLabel(bms){
-  const out = [];
-  const t = bms.find(b=>b.blind); if (t) out.push(`${t.score}/${t.of}`);
-  bms.forEach(b=>{ const m = /(\d+)\/(\d+) matched/.exec(b.historical_blind_note || ""); if (m && b.key === "carlsberg") out.push(`${m[1]}/${m[2]}`); });
-  return out.length ? out.join(" · ") : "—";
-}
-function netPill(){
-  const m = ST ? llmMode() : {safe:true,label:"…",detail:""};
-  return h("div",{class:"netpill"+(m.safe===false?" bad":m.safe===null?" warn":""),title:m.detail},
-    h("b",{}, icon(m.safe===false?"exceptions":"lock","ic sm"), "Bank-network safe by design"),
-    "Deterministic Python does every number; narration runs offline, on local Ollama, or via an in-bank OpenAI-compatible gateway.",
-    h("span",{class:"live"}, "Live: " + m.label));
+    return h("a",{href:"#/"+id, class: ui.route===id ? "on" : "", title: label},
+      step ? h("span",{class:"step"}, String(step)) : icon(ic),
+      h("span",{class:"lbl"}, label), c && c[0] !== undefined ? h("span",{class:"cnt "+(c[1]||"")}, String(c[0])) : null);
+  })]).filter(Boolean));
+  const m = ST ? llmMode() : null;
+  $("#trust").replaceChildren(...(ST ? [
+    h("div",{class:"row"}, "Audit chain", h("b",{}, h("span",{class:ST.audit_valid?"ok-dot":"bad-dot"}), ST.audit_valid ? "Verified" : "Broken")),
+    h("div",{class:"row"}, "Storage", h("b",{title:ST.readiness.persistence}, ST.readiness.persistence.replace(/\s*\(.*\)/,""))),
+    h("div",{class:"row",title:m.detail}, "Narration", h("b",{}, h("span",{class:m.safe===false?"bad-dot":m.safe===null?"warn-dot":"ok-dot"}), m.short)),
+    h("div",{class:"row"}, "Policy set", h("b",{}, ST.policy_version || "—")),
+    h("div",{class:"row"}, h("a",{href:"/health",target:"_blank",rel:"noopener"}, "Service health"), h("a",{href:"#/audit"}, "Audit log"))] : []));
 }
 function renderTop(){
   const d = ST ? D() : null;
@@ -1054,18 +819,16 @@ function renderTop(){
     onchange: async e => { ui.user = e.target.value.trim() || DEFAULT_ACTOR[ui.role]; await load(); render(); }});
   $("#top").replaceChildren(
     h("button",{class:"menu-btn","aria-label":"Open navigation",onclick:()=>document.body.classList.add("nav-open")}, icon("layers","ic sm")),
-    h("div",{class:"deal",onclick:()=>go("brief"),title:"Open the executive deal brief"},
-      h("div",{class:"lg"}, d ? d.issuer.slice(0,1) : "·"),
-      h("div",{style:"min-width:0"}, h("div",{class:"t"}, d ? d.issuer : "Loading deal…"),
-        h("div",{class:"s"}, d ? [d.board, d.rhp ? d.rhp.type.replace("Red Herring Prospectus","RHP") + (d.pages ? ` · ${d.pages}p` : "") : null].filter(Boolean).join(" · ") : ""))),
-    ST ? h("div",{class:"status",title:`${ST.readiness.persistence} · audit chain ${ST.audit_valid?"verified":"BROKEN"}`},
-      h("span",{class:"pulse"+(ST.audit_valid?"":" bad")}), ST.readiness.db_backend === "in_memory" ? "In-memory" : (ST.readiness.db_backend||"").toUpperCase(), h("span",{class:"faint"},"·"), ST.audit_valid ? "Chain verified" : "Chain broken") : null,
-    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0","aria-label":"Quick search"}, icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, exceptions…"), h("span",{class:"kbd"}, navigator.platform.includes("Mac") ? "⌘K" : "Ctrl K")),
+    h("div",{class:"deal",onclick:()=>go("overview"),title:"Deal overview"},
+      h("div",{class:"t"}, d ? d.issuer : "Loading…"),
+      h("div",{class:"s"}, d ? [d.board, d.rhp ? `RHP ${d.rhp.version_or_date || ""}`.trim() + (d.pages ? `, ${d.pages} pages` : "") : null].filter(Boolean).join(" · ") : "")),
     h("div",{class:"sp"}),
-    h("div",{class:"seg",role:"group","aria-label":"Role"}, ["MAKER","CHECKER","VIEWER"].map(r=>h("button",{class:ui.role===r?"on":"",disabled:!demo,title:demo?`Act as ${r}`:"Role is set by SSO headers",
-      onclick: async ()=>{ if (ui.role===r) return; ui.role = r; ui.user = DEFAULT_ACTOR[r]; await load(); render(); toast(`Now acting as ${ui.user} (${r})`); }}, r))),
-    actor,
-    h("button",{class:"btn ghost sm",onclick:()=>go("brief"),title:"Executive deal brief"}, icon("brief","ic sm"), "Brief"));
+    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0","aria-label":"Search",onkeydown:e=>{ if (e.key==="Enter") openPalette(); }},
+      icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, pages"), h("span",{class:"kbd"}, /Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K")),
+    h("span",{class:"role-lbl"}, "Role"),
+    h("div",{class:"seg",role:"group","aria-label":"Role"}, ["MAKER","CHECKER","VIEWER"].map(r=>h("button",{class:ui.role===r?"on":"",disabled:!demo,title:demo?`Act as ${r.toLowerCase()}`:"Role is set by single sign-on",
+      onclick: async ()=>{ if (ui.role===r) return; ui.role = r; ui.user = DEFAULT_ACTOR[r]; await load(); render(); toast(`Acting as ${ui.user} (${r.toLowerCase()})`); }}, r[0] + r.slice(1).toLowerCase()))),
+    actor);
 }
 function setRailCollapsed(c, persist){
   $("#app").classList.toggle("collapsed", c);
@@ -1075,131 +838,154 @@ function setRailCollapsed(c, persist){
 
 /* ================= ROUTER ================= */
 const VIEWS = {};
-function go(r){ location.hash = r === "brief" ? "#brief" : "#/" + r; }
-function routeFromHash(){ const m = /^#\/?([a-z]+)/.exec(location.hash || ""); return m && (m[1]==="brief" || VIEWS[m[1]]) ? m[1] : "brief"; }
+function go(r){ location.hash = "#/" + (r === "brief" ? "overview" : r); }
+function routeFromHash(){ const m = /^#\/?([a-z]+)/.exec(location.hash || ""); return m && VIEWS[m[1]] ? m[1] : "overview"; }
 function render(){
   ui.route = routeFromHash(); document.body.classList.remove("nav-open");
-  const brief = ui.route === "brief";
-  $("#brief").classList.toggle("hidden", !brief); $("#app").classList.toggle("hidden", brief);
-  if (brief){ renderBrief(); document.title = "FolioProof · Deal brief"; return; }
   renderNav(); renderTop();
   const v = $("#view");
-  if (!ST){ v.replaceChildren(h("div",{}, h("div",{class:"skeleton",style:"height:150px;border-radius:22px"}), h("div",{class:"grid g4",style:"margin-top:16px"}, [1,2,3,4].map(()=>h("div",{class:"skeleton",style:"height:140px;border-radius:16px"}))),
-    h("div",{class:"grid g2",style:"margin-top:16px"}, [1,2].map(()=>h("div",{class:"skeleton",style:"height:320px;border-radius:16px"}))))); return; }
+  if (!ST){ v.replaceChildren(h("div",{}, h("div",{class:"skeleton",style:"height:64px"}), h("div",{class:"skeleton",style:"height:110px;margin-top:14px"}),
+    h("div",{class:"grid g2",style:"margin-top:14px"}, [1,2].map(()=>h("div",{class:"skeleton",style:"height:300px"}))))); return; }
   const y = scrollY, same = v.dataset.route === ui.route;
   const content = VIEWS[ui.route]();
-  if (!same) content.classList.add("fadein");
   v.replaceChildren(...(ui.role === "VIEWER" ? [h("div",{class:"viewer-banner",role:"note"}, icon("lock","ic sm"),
-    h("div",{}, h("b",{}, "Read-only VIEWER session. "), "Confidential values are masked and every action is disabled. Switch role to MAKER or CHECKER in the top bar to work on the package."))] : []), content);
+    h("div",{}, h("b",{}, "Read-only. "), "You are signed in as a viewer: confidential values are masked and actions are off. Switch to Maker or Checker to work on the package."))] : []), content);
   v.dataset.route = ui.route;
   scrollTo(0, same ? y : 0);
-  document.title = "FolioProof · " + (NAV.flatMap(g=>g[1]).find(x=>x[0]===ui.route)||[,""])[1];
+  document.title = `${ROUTE_NAMES[ui.route] || "FolioProof"} · FolioProof`;
 }
 function pageHead(title, sub, ...acts){ return h("div",{class:"ph-h"}, h("div",{}, h("h1",{}, title), sub ? h("p",{}, sub) : null), acts.length ? h("div",{class:"acts"}, acts) : null); }
 function card(title, sub, body, extra){ return h("section",{class:"card"+(extra&&extra.cls?" "+extra.cls:""), style:extra&&extra.style},
   title ? h("div",{class:"card-h"}, h("div",{}, h("h3",{}, title), sub ? h("p",{}, sub) : null), extra && extra.right) : null,
   h("div",{class:"card-b"}, body)); }
+function segOn(e){ [...e.currentTarget.parentNode.children].forEach(b=>b.classList.remove("on")); e.currentTarget.classList.add("on"); }
+function progress(parts, total){ return h("div",{class:"prog"}, parts.filter(p=>p[0]>0).map(([n,c])=>h("i",{style:`width:${pct(n,total)}%;background:${c}`}))); }
 
 /* ================= OVERVIEW ================= */
+function workflowSteps(){
+  const docs = ST.documents.length, t1 = ST.documents.filter(x=>x.tier===1).length;
+  const ok = ST.metrics.filter(m=>m.status==="OK").length, blocked = ST.metrics.filter(m=>m.status==="UNRESOLVED_CONFLICT").length;
+  const by = s => ST.tests.filter(t=>t.status===s).length;
+  const open = ST.exceptions.filter(e=>!e.resolved), crit = open.filter(e=>e.severity==="CRITICAL").length;
+  const drafted = ST.sections.filter(s=>!/^(\[AI NARRATIVE\]\s*)?Not yet drafted/i.test(s.narrative||"")).length;
+  const wf = ST.workflow || {}, lr = lastRegen();
+  return [
+    ["sources", 1, "Sources", `${docs} documents · ${t1} offer document`, docs ? "done" : ""],
+    ["evidence", 2, "Extracted data", `${ST.fields.length} records · ${ST.readiness.traceability_count} quoted`, ST.fields.length ? "done" : ""],
+    ["diff", 3, "Version diff", DIFF && DIFF.available ? `${DIFF.counts.CHANGED} changed · ${DIFF.counts.NEW_PERIOD} new period` : "No draft prospectus", DIFF && DIFF.available ? (DIFF.counts.CHANGED ? "attn" : "done") : ""],
+    ["calc", 4, "Calculations", `${ok}/${ST.metrics.length} computed${blocked ? ` · ${blocked} blocked` : ""}`, blocked ? "attn" : "done"],
+    ["policy", 5, "Policy checks", `${by("PASS")} pass · ${by("CONDITIONAL")} conditional · ${by("FAIL")} fail · ${by("MANUAL_REVIEW")} manual`, by("FAIL") || by("MANUAL_REVIEW") ? "attn" : "done"],
+    ["exceptions", 6, "Exceptions", open.length ? `${open.length} open${crit ? ` · ${crit} critical` : ""}` : "All resolved", open.length ? "attn" : "done"],
+    ["icnote", 7, "IC note", `${drafted}/${ST.sections.length} sections drafted`, drafted === ST.sections.length ? "done" : drafted ? "attn" : ""],
+    ["outputs", 8, "Sign-off & export", wf.approved_by ? `Approved by ${wf.approved_by}` : wf.prepared_by ? `Prepared by ${wf.prepared_by}, awaiting checker` : lr ? `Pack v${lr.version} generated, not signed off` : "Not prepared", wf.approved_by ? "done" : wf.prepared_by || lr ? "attn" : ""]
+  ];
+}
+function blindSummary(bms){
+  const t = bms.find(b=>b.blind), c = bms.find(b=>b.key==="carlsberg");
+  const cm = c && /(\d+)\/(\d+) matched, (\d+) wrong/.exec(c.historical_blind_note || "");
+  const parts = [];
+  if (t) parts.push(`${t.name} scored ${t.score}/${t.of} with ${t.wrong_values_accepted ?? 0} wrong values`);
+  if (cm) parts.push(`${c.name} scored ${cm[1]}/${cm[2]} and accepted ${cm[3]} wrong values from joint-venture and reclassification note tables; the generic fix that followed brought it to ${c.score}/${c.of} with 0 wrong values`);
+  return parts.length ? `Two runs were true blind tests, with the gold set and code frozen first: ${parts.join("; ")}.` : "";
+}
 VIEWS.overview = () => {
-  const d = D(), rs = d.rs, blocked = ST.conclusion.blocked;
-  const sevCounts = ["CRITICAL","HIGH","MEDIUM","LOW"].map(sv=>[sv, d.openEx.filter(e=>e.severity===sv).length]);
-  const hero = h("section",{class:"ghero"}, h("div",{class:"gridbg"}), h("div",{class:"in"},
-    h("div",{},
-      h("div",{class:"micro",style:"color:#FCD34D"}, `${ST.template} · deal workbench`),
-      h("h2",{}, d.issuer),
-      h("div",{class:"meta"},
-        d.rhp ? h("span",{class:"glass-pill"}, icon("doc","ic sm"), `${d.rhp.type}${d.pages?" · "+d.pages+" pages":""}`) : null,
-        d.rhp ? h("span",{class:"glass-pill mono",title:d.rhp.checksum}, "SHA-256 " + short(d.rhp.checksum,12) + "…") : null,
-        h("span",{class:"glass-pill"}, `Data as of ${(ST.as_of||"").slice(0,10)}`),
-        h("span",{class:"glass-pill"}, `Package v${ST.version}`)),
-      h("div",{class:"blockpill"+(blocked?"":" ok")}, icon(blocked?"lock":"check","ic sm"),
-        blocked ? `AUTOMATED CONCLUSION BLOCKED — ${(ST.conclusion.reasons||[]).length} items need human & AU policy review` : "CONCLUSION RELEASED BY CHECKER")),
-    h("div",{class:"acts"},
-      h("button",{class:"btn gold",onclick:()=>go("evidence")}, icon("evidence","ic sm"), "Open ProofGraph Studio"),
-      h("button",{class:"btn glass",onclick:()=>{ui.excFilter="OPEN"; go("exceptions");}}, icon("exceptions","ic sm"), `Review ${d.openEx.length} open exceptions`),
-      h("button",{class:"btn glass",onclick:exportPack}, icon("outputs","ic sm"), "Export 5-file IC pack"))));
+  const d = D(), rs = d.rs, blocked = ST.conclusion.blocked, reasons = ST.conclusion.reasons || [];
+  const head = h("div",{class:"deal-head"},
+    h("div",{style:"min-width:0"}, h("div",{class:"micro"}, ST.template), h("h1",{}, d.issuer),
+      h("div",{class:"deal-meta"},
+        d.rhp ? h("span",{}, h("b",{}, d.rhp.type), d.rhp.version_or_date ? ` dated ${d.rhp.version_or_date}` : "", d.pages ? `, ${d.pages} pages` : "") : null,
+        d.cin ? h("span",{}, "CIN ", h("b",{class:"mono"}, d.cin)) : null,
+        h("span",{}, "Data as of ", h("b",{}, (ST.as_of||"").slice(0,10))),
+        h("span",{}, "Package ", h("b",{}, "v"+ST.version)))),
+    h("div",{class:"row-flex"},
+      h("button",{class:"btn",onclick:()=>{ ui.excFilter="OPEN"; ui.excCat="ALL"; go("exceptions"); }}, "Review exceptions"),
+      h("button",{class:"btn primary",onclick:()=>go("outputs")}, "Sign-off & export")));
 
-  const kpis = h("div",{class:"grid g4"},
-    kpi("evidence", ST.fields.length, null, "Cited field records", h("div",{}, miniBars(ST.domains.map(x=>x.count), 160, 30, "#0A192F"), h("div",{class:"micro",style:"margin-top:4px"}, "All 8 domains")), ()=>go("evidence")),
-    kpi("calc", d.metricsOK, `/${ST.metrics.length}`, "Core financial metrics computed", h("div",{}, progress([[d.metricsOK,"#059669"],[ST.metrics.filter(m=>m.status==="UNRESOLVED_CONFLICT").length,"#DC2626"],[ST.metrics.filter(m=>!["OK","UNRESOLVED_CONFLICT"].includes(m.status)).length,"#D97706"]], ST.metrics.length),
-      h("div",{class:"micro",style:"margin-top:6px"}, `${ST.metrics.filter(m=>m.status==="UNRESOLVED_CONFLICT").length} wait on a checker's pick`)), ()=>go("calc")),
-    kpi("exceptions", d.openEx.length, null, "Open exceptions", h("div",{}, progress(sevCounts.map(([sv,n])=>[n,SEV_COLOR[sv]]), Math.max(1,d.openEx.length)),
-      h("div",{class:"micro",style:"margin-top:6px"}, sevCounts.filter(x=>x[1]).map(([sv,n])=>`${n} ${sv.toLowerCase()}`).join(" · "))), ()=>go("exceptions")),
-    d.trace ? kpi("link", d.trace.n, `/${d.trace.d}`, `Traceability score · ${pct(d.trace.n,d.trace.d)}%`, h("div",{}, progress([[d.trace.n,"#059669"]], d.trace.d),
-      h("div",{class:"micro",style:"margin-top:6px"}, `${ST.readiness.traceability_count} records carry a verbatim PDF quote`)), ()=>go("evidence"))
-      : kpi("link", ST.readiness.traceability_count, null, "Records with a verbatim PDF quote", progress([[1,"#059669"]],1)));
+  const listBtn = h("button",{class:"btn ghost sm",onclick:()=>{ ul.classList.toggle("hidden"); listBtn.textContent = ul.classList.contains("hidden") ? `Show all ${reasons.length}` : "Hide"; }}, `Show all ${reasons.length}`);
+  const ul = h("ul",{class:"hidden"}, reasons.map(r=>h("li",{}, r)));
+  const decision = h("section",{class:"decision"+(blocked?"":" ok")},
+    h("div",{style:"min-width:0;flex:1"},
+      h("div",{class:"t"}, blocked ? "Not ready for the investment committee" : "Released by the checker"),
+      h("div",{class:"s"}, blocked ? `${reasons.length} items need a checker's decision or AU policy input. FolioProof does not recommend or execute an investment decision.` : `Approved by ${ST.workflow.approved_by}.`),
+      blocked ? ul : null),
+    blocked && reasons.length ? listBtn : null);
 
-  const rubric = rs ? card("Verified Rubric Scorecard", `AU's 7 Theme 2 criteria, measured on gold set ${rs.gold_set_id}`,
-    h("div",{style:"display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center"},
-      gauge(rs.weighted_score.score, rs.weighted_score.max_score, 168),
-      h("div",{style:"display:grid;gap:11px"}, rubricRows(rs).map(r=>h("div",{},
-        h("div",{style:"display:flex;justify-content:space-between;gap:8px;font-size:12.5px"},
-          h("span",{style:"color:var(--ink);font-weight:600"}, r.label, h("span",{class:"faint",style:"font-weight:500"}, ` · ${r.w}%`)),
-          r.met ? h("span",{class:"pill ok",style:"height:19px;font-size:10px"}, "TARGET MET") : h("span",{class:"pill bad",style:"height:19px;font-size:10px"}, "BELOW TARGET")),
-        h("div",{class:"prog",style:"margin-top:5px;height:7px"}, h("i",{style:`width:${Math.min(100,r.pct)}%;background:linear-gradient(90deg,#10B981,#059669)`})),
-        h("div",{class:"faint",style:"font-size:11.5px;margin-top:3px"}, r.disp))))),
-    {right: h("span",{class:"pill ok"}, `${rs.weighted_score.criteria_met}/${rs.weighted_score.criteria_total} met`)})
-    : card("Verified Rubric Scorecard","Not available in this build", h("div",{class:"empty"},"bench/rubric_scorecard.json not found"));
+  const steps = h("nav",{class:"steps","aria-label":"Deal workflow"}, workflowSteps().map(([id,n,name,st,cls])=>
+    h("a",{class:"stp "+cls,href:"#/"+id}, h("div",{class:"h"}, h("span",{class:"n"}, cls==="done" ? icon("check","ic sm") : String(n)), h("span",{class:"nm"}, name)), h("div",{class:"st",title:st}, st))));
 
   let incQ = false; const chartHost = h("div",{});
-  const drawChart = () => chartHost.replaceChildren(finChart(incQ), legendEl, finTable(incQ));
-  const legendEl = h("div",{class:"legend"},
-      [["#0A192F","Revenue from operations"],["#D97706","EBITDA"],["#059669","Restated profit (PAT)"]].map(([c,l])=>h("span",{}, h("i",{style:`background:${c}`}), l)),
-      h("span",{}, h("i",{style:"background:repeating-linear-gradient(45deg,#FEF2F2 0 2px,#F87171 2px 4px);border:1px dashed #DC2626"}), "Conflict, not used"));
+  const drawChart = () => chartHost.replaceChildren(finChart(incQ), finLegend(), finTable(incQ));
   drawChart();
-  const fin = card("Financial snapshot", "Restated figures in ₹ mn, as extracted and cited. Hover for the source; click to open the page.", chartHost,
-    {right: h("div",{class:"seg"}, h("button",{class:"on",onclick:e=>{incQ=false; segOn(e); drawChart();}}, "Annual"), h("button",{onclick:e=>{incQ=true; segOn(e); drawChart();}}, "+ Q1 FY27"))});
+  const fin = card("Restated financials", "₹ million, consolidated. Hover a bar for its source; click to open the page.", chartHost,
+    {right: h("div",{class:"seg"}, h("button",{class:"on",onclick:e=>{incQ=false; segOn(e); drawChart();}}, "Annual"), h("button",{onclick:e=>{incQ=true; segOn(e); drawChart();}}, "With Q1 FY27"))});
 
-  const ipo = card("Cross-sector generalisation", "Same code on seven real SEBI filings · click any IPO card to inspect its verified audit sheet",
-    h("div",{class:"grid g7"}, benchList().map(b=>h("div",{class:"ipo-mini"+(b.blind?" blind":""),role:"button",tabindex:"0","aria-label":`Open audit sheet for ${b.name}`,title:b.note+" ("+b.src+")",
-      onclick:()=>openIpoAuditModal(b),onkeydown:e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openIpoAuditModal(b); } }},
-      h("div",{class:"micro",style:b.blind?"color:var(--amber-ink)":""}, b.role),
-      h("div",{style:"font-weight:700;color:var(--ink);margin-top:4px;font-size:13.5px"}, b.name),
-      h("div",{class:"faint",style:"font-size:11px;min-height:16px"}, b.sector),
-      h("div",{style:"display:flex;align-items:baseline;gap:6px;margin-top:10px"}, h("span",{style:"font-family:var(--display);font-weight:800;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em"}, `${b.score}/${b.of}`),
-        b.blind ? h("span",{class:"pill warn",style:"height:19px;font-size:10px"}, `${pct(b.score,b.of)}%`) : null),
-      h("div",{class:"faint",style:"font-size:11px"}, b.unit),
-      h("div",{class:"prog",style:"margin:9px 0 8px;height:5px"}, h("i",{style:`width:${pct(b.score,b.of)}%;background:${b.blind?"#D97706":"#059669"}`})),
-      h("div",{style:"font-size:11px;color:var(--emerald-ink);font-weight:600"}, "0 wrong values · 0 formula errors"),
-      h("div",{style:"font-size:11px;color:var(--amber-ink);font-weight:700;margin-top:6px"}, "Audit sheet →")))));
+  const vb = ST.valuation_basis || {}, byName = n => ST.metrics.find(m=>m.metric===n);
+  const MULT = [["P/E, diluted FY26", ST.metrics.find(m=>/^pe_at_issue/.test(m.metric)), "x"], ["P/B, FY26", ST.metrics.find(m=>/^price_to_book/.test(m.metric)), "x"],
+    ["P/S, FY26", byName("price_to_sales_x"), "x"], ["EV/EBITDA, FY26", byName("ev_to_ebitda_x"), "x"], ["Enterprise value", byName("enterprise_value_inr_mn"), "₹ mn"], ["Post-issue market cap", byName("post_issue_market_cap"), "₹ mn"]];
+  const basisLabel = {upper_price_band:"Upper end of the price band", issue_price_verified:"Verified issue price", upper_price_band_conflict:"Price band conflict", issue_price_conflict:"Issue price conflict"}[vb.valuation_price_basis] || "Not resolved";
+  const val = card("Valuation", null, h("div",{},
+    h("div",{class:"kv-list"},
+      h("div",{class:"r"}, h("span",{}, "Price basis"), h("b",{}, vb.price_inr ? `₹${fmtN(vb.price_inr,2)} · ${basisLabel}` : basisLabel)),
+      MULT.map(([l,m,u])=>{ const ok = m && m.result!=="UNAVAILABLE";
+        return h("div",{class:"r",title:m && !ok ? (m.note||"") : ""}, h("span",{}, l), ok ? h("b",{}, fmtN(m.result,2) + " " + u) : h("b",{class:"na"}, "Not computed")); })),
+    h("p",{class:"note",style:"margin:10px 0 0"}, vb.source_file ? `Price from ${vb.source_file}, ${vb.page_or_section} (tier ${vb.source_tier}). ` : "",
+      "AU values IPOs on the upper end of the price band; a band figure is used when the filings carry one, otherwise the verified issue price. Missing debt or cash leaves EV uncomputed rather than assumed."),
+    anchorSignal()),
+    {right: h("a",{class:"btn ghost sm",href:"#/calc"}, "All calculations")});
 
-  const byCat = Object.entries(d.openEx.reduce((a,e)=>(a[e.category]=(a[e.category]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
-  const exc = card("Theme 2 exception distribution", `${d.openEx.length} open of ${ST.exceptions.length} raised · click a category to filter`,
-    h("div",{}, h("div",{class:"stack",style:"height:14px"}, byCat.map(([c,n])=>h("i",{style:`width:${pct(n,d.openEx.length)}%;background:${CAT_COLOR[c]||"#94A3B8"}`,title:`${catLabel(c)}: ${n}`}))),
-      h("div",{style:"display:grid;gap:8px;margin-top:16px"}, byCat.map(([c,n])=>h("div",{class:"row-flex",style:"cursor:pointer;justify-content:space-between",onclick:()=>{ui.excFilter="OPEN"; ui.excCat=c; go("exceptions");}},
-        h("span",{class:"row-flex",style:"gap:9px"}, h("i",{style:`width:10px;height:10px;border-radius:3px;background:${CAT_COLOR[c]||"#94A3B8"}`}), h("span",{style:"font-size:13px;color:var(--ink)"}, catLabel(c))),
-        h("span",{class:"row-flex",style:"gap:10px;flex:1;justify-content:flex-end"}, h("span",{class:"prog",style:"width:42%;height:6px"}, h("i",{style:`width:${pct(n,byCat[0][1])}%;background:${CAT_COLOR[c]||"#94A3B8"}`})),
-          h("b",{class:"tnum",style:"width:28px;text-align:right;color:var(--ink)"}, String(n))))))));
+  const bms = benchList();
+  const valid = card("Validation record", `Same extraction code on ${bms.length} SEBI filings. ${blindSummary(bms)}`,
+    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+      h("thead",{}, h("tr",{}, h("th",{},"Issuer"), h("th",{},"Sector"), h("th",{},"Test"), h("th",{class:"r"},"Result"), h("th",{class:"r"},"Wrong values"), h("th",{class:"r"},"Formula errors"), h("th",{}))),
+      h("tbody",{}, bms.map(b=>{ const cm = /(\d+)\/(\d+) matched, (\d+) wrong/.exec(b.historical_blind_note || "");
+        return h("tr",{class:"click",onclick:()=>openIpoAuditModal(b)},
+          h("td",{}, h("div",{style:"font-weight:500;color:var(--ink)"}, b.name), b.blind ? h("div",{class:"faint",style:"font-size:11.5px"}, "Gold set frozen before the run") : null),
+          h("td",{}, b.sector),
+          h("td",{}, b.blind ? h("span",{class:"pill info"}, "True blind") : b.key==="apar" ? h("span",{class:"pill line"}, "SME check") : b.key==="tonbo" ? h("span",{class:"pill line"}, "Reference") : h("span",{class:"pill line"}, "Development"),
+            cm ? h("div",{class:"faint",style:"font-size:11.5px;margin-top:3px"}, `Blind run: ${cm[1]}/${cm[2]}, ${cm[3]} wrong`) : null),
+          h("td",{class:"r tnum",style:"color:var(--ink);font-weight:500"}, `${b.score}/${b.of}`, h("div",{class:"faint",style:"font-size:11.5px;font-weight:400"}, b.unit)),
+          h("td",{class:"r tnum"}, String(b.wrong_values_accepted ?? 0)),
+          h("td",{class:"r tnum"}, b.workbook_formula_errors != null ? String(b.workbook_formula_errors) : "0"),
+          h("td",{class:"r"}, h("span",{class:"faint",style:"font-size:12px"}, "Details")));
+      })))));
 
-  const tiers = [1,2,3,4,5,6].map(t=>[t, ST.documents.filter(x=>x.tier===t)]).filter(([t,d])=>t<=5||d.length);
-  /* tier names follow verideal/models.py SourceTier exactly */
-  const TIER_NAME = {1:"SEBI offer document (RHP)",2:"Official filings: exchange, issuer, lead manager",3:"Anchor allocation filing",4:"AU Investment Policy",5:"Dated public snapshots & aggregators",6:"Previous notes (format only, never evidence)"};
-  const src = card("Source hierarchy", "Conflict precedence: SEBI offer documents (T1) and NSE / BSE, issuer and lead-manager filings (T2) outrank secondary aggregators such as Chittorgarh (T5). The higher tier is pre-selected; a checker confirms it with a logged rationale.",
-    h("div",{style:"display:grid;gap:10px"}, tiers.map(([t,docs])=>h("div",{style:"display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start"},
-      h("div",{style:`width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:${["#0A192F","#1B3A63","#2E5584","#64748B","#94A3B8","#CBD5E1"][t-1]}`}, "T"+t),
-      h("div",{}, h("div",{style:"font-size:12.5px;font-weight:650;color:var(--ink)"}, TIER_NAME[t], h("span",{class:"faint",style:"font-weight:500"}, ` · ${docs.length} document${docs.length===1?"":"s"}`)),
-        h("div",{class:"row-flex",style:"gap:6px;margin-top:5px"}, docs.length ? docs.map(x=>h("span",{class:"hash",title:`${x.file_name}\n${x.checksum}`,onclick:e=>copy(x.checksum,e.currentTarget)},
-          x.confidentiality==="CONFIDENTIAL" ? icon("lock","ic sm") : null, x.document_id, h("span",{class:"faint"}, /^NOT_COMPUTED/.test(x.checksum) ? "no file held" : short(x.checksum,8)))) : h("span",{class:"faint",style:"font-size:12px"},"none ingested")))))));
+  const rubric = rs ? card("Verified Rubric Scorecard", `AU's seven evaluation criteria, measured on the Tonbo filings (gold set ${rs.gold_set_id})`,
+    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+      h("thead",{}, h("tr",{}, h("th",{},"Criterion"), h("th",{class:"r"},"Weight"), h("th",{},"Measured"), h("th",{},"Target"), h("th",{}))),
+      h("tbody",{}, rubricRows(rs).map(r=>({...r, disp: String(r.disp).replace(/, ?blocked=True/,", conclusion blocked").replace(/blocked=True/,"conclusion blocked").replace(/(\d)s /g,"$1 s ").replace("9/9 IC + 9/9 sheets","9/9 note sections, 9/9 sheets")})).map(r=>h("tr",{},
+        h("td",{style:"color:var(--ink)"}, r.label), h("td",{class:"r tnum"}, r.w+"%"), h("td",{}, r.disp), h("td",{class:"faint"}, r.target),
+        h("td",{}, r.met ? h("span",{class:"pill ok"}, "Met") : h("span",{class:"pill bad"}, "Below")))),
+        h("tr",{}, h("td",{style:"font-weight:600;color:var(--ink)"}, "Weighted score"), h("td",{}), h("td",{style:"font-weight:600;color:var(--ink)"}, `${rs.weighted_score.score} / ${rs.weighted_score.max_score}`),
+          h("td",{class:"faint"}, `${rs.runtime.cold_total_s.toFixed(1)} s cold, ${rs.runtime.warm_total_s.toFixed(1)} s cached`), h("td",{})))))) : null;
 
-  const rd = ST.readiness;
-  const strip = h("section",{class:"card",style:"padding:14px 18px"}, h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px"},
-    readi("db", "Persistence", rd.persistence), readi("cpu","LLM provider", rd.llm_provider), readi("calc","Workbook", rd.formulas_note),
-    readi("audit","Audit chain", rd.audit_valid ? `${ST.audit.length} events · verified` : "BROKEN"), readi("diff","DRHP → RHP", rd.version_diff_counts ? `${rd.version_diff_counts.total} rows · ${rd.version_diff_counts.CHANGED} changed` : "—")));
+  const open = ST.exceptions.filter(e=>!e.resolved);
+  const byCat = Object.entries(open.reduce((a,e)=>(a[e.category]=(a[e.category]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
+  const exc = card("Open exceptions", `${open.length} of ${ST.exceptions.length} raised`,
+    h("div",{style:"display:grid;gap:9px"}, byCat.length ? byCat.map(([c,n])=>h("a",{href:"#/exceptions",onclick:()=>{ui.excFilter="OPEN"; ui.excCat=c;},style:"display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;text-decoration:none;font-size:12.5px"},
+      h("span",{style:"color:var(--ink)"}, catLabel(c)), h("span",{class:"prog"}, h("i",{style:`width:${pct(n,byCat[0][1])}%;background:${CAT_COLOR[c]||"#9CA3AF"}`})), h("b",{class:"tnum",style:"text-align:right;font-weight:500;color:var(--ink)"}, String(n))))
+      : h("div",{class:"empty"}, "No open exceptions.")));
 
-  return h("div",{}, hero, h("div",{style:"height:16px"}), kpis, h("div",{style:"height:16px"}),
-    h("div",{class:"grid g2"}, rubric, fin), h("div",{style:"height:16px"}), ipo, h("div",{style:"height:16px"}),
-    h("div",{class:"grid g2"}, exc, src), h("div",{style:"height:16px"}), strip);
+  return h("div",{}, head, decision, steps, h("div",{class:"grid",style:"grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"}, fin, val),
+    h("div",{style:"height:14px"}), valid, h("div",{style:"height:14px"}), h("div",{class:"grid",style:"grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)"}, rubric, exc));
 };
-function segOn(e){ [...e.currentTarget.parentNode.children].forEach(b=>b.classList.remove("on")); e.currentTarget.classList.add("on"); }
-function kpi(ic, v, sub, label, viz, onclick){
-  return h("section",{class:"card kpi",style:onclick?"cursor:pointer":"",onclick},
-    h("div",{class:"top-r"}, h("div",{class:"ico"}, icon(ic,"ic sm")), onclick ? h("span",{class:"faint"}, icon("arrow","ic sm")) : null),
-    h("div",{class:"v"}, String(v), sub ? h("small",{}, sub) : null), h("div",{class:"l"}, label), h("div",{class:"viz"}, viz));
+function finLegend(){ return h("div",{class:"legend"}, [["#14213D","Revenue from operations"],["#7C93B8","EBITDA"],["#5E9C80","Restated profit"]].map(([c,l])=>h("span",{}, h("i",{style:`background:${c}`}), l)),
+  h("span",{}, h("i",{style:"background:repeating-linear-gradient(45deg,#FDEDEB 0 2px,#E3A39D 2px 4px)"}), "Sources disagree, not used")); }
+
+function anchorSignal(){
+  const sec = ST.sections.find(x=>/anchor/i.test(x.section_name)); if (!sec) return null;
+  const pick = k => { for (const f of sec.calculated_facts||[]){ const m = new RegExp("\\] "+k+" = ([\\d.,-]+)").exec(f); if (m) return m[1]; } return null; };
+  const amt = pick("anchor_amount_computed"), dmf = pick("anchor_dmf_share_pct"), ins = pick("anchor_insurer_share_pct"), top5 = pick("anchor_top5_allocation_pct"), oth = pick("anchor_other_investor_share_pct");
+  if (!amt && !dmf) return null;
+  return h("div",{style:"margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2)"},
+    h("div",{class:"row-flex",style:"justify-content:space-between"}, h("span",{style:"font-weight:600;color:var(--ink);font-size:13px"}, "Anchor book"), h("a",{class:"btn ghost sm",href:"#/icnote"}, "In the IC note")),
+    h("div",{class:"kv-list"},
+      amt ? h("div",{class:"r"}, h("span",{}, "Allotted to anchors"), h("b",{}, "₹" + amt + " mn")) : null,
+      dmf ? h("div",{class:"r"}, h("span",{}, "Domestic mutual funds"), h("b",{}, dmf + "%")) : null,
+      ins ? h("div",{class:"r"}, h("span",{}, "Life insurers"), h("b",{}, ins + "%")) : null,
+      oth ? h("div",{class:"r"}, h("span",{}, "Other investors"), h("b",{}, oth + "%")) : null,
+      top5 ? h("div",{class:"r"}, h("span",{}, "Five largest allocations"), h("b",{}, top5 + "%")) : null),
+    h("p",{class:"note",style:"margin:8px 0 0"}, "Read as a demand signal only. AU bids in the QIB portion, not as an anchor investor, because of the 30 and 90-day lock-ins."));
 }
-function progress(parts, total){ return h("div",{class:"prog"}, parts.filter(p=>p[0]>0).map(([n,c])=>h("i",{style:`width:${pct(n,total)}%;background:${c}`}))); }
-function readi(ic, k, v){ return h("div",{class:"row-flex",style:"gap:10px;flex-wrap:nowrap"}, h("div",{class:"ico",style:"width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--grey-soft);color:var(--navy)"}, icon(ic,"ic sm")),
-  h("div",{}, h("div",{class:"micro"}, k), h("div",{style:"font-size:12.5px;color:var(--ink);font-weight:600"}, v))); }
 </script>
 <script>
 "use strict";
@@ -1245,7 +1031,7 @@ function openIpoAuditModal(b){
           h("div",{class:"row-flex",style:"gap:8px"},
             h("span",{class:"pill "+(b.blind?"warn":"navy")}, b.role),
             h("span",{class:"pill line mono"}, b.src)),
-          h("h2",{style:"margin:8px 0 2px;font-family:var(--display);font-size:22px;color:var(--ink);font-weight:800"}, b.issuer || b.name),
+          h("h2",{style:"margin:8px 0 2px;font-family:var(--display);font-size:22px;color:var(--ink);font-weight:600"}, b.issuer || b.name),
           h("div",{class:"muted",style:"font-size:13px"}, b.sector)),
         h("button",{class:"btn sm",onclick:close,"aria-label":"Close audit sheet"}, icon("x","ic sm"), "Esc")),
       h("div",{class:"audit-kpis"},
@@ -1359,7 +1145,7 @@ VIEWS.evidence = () => {
         h("div",{class:"row-flex",style:"gap:6px;flex-wrap:nowrap"}, h("span",{class:"kbd",title:"Keyboard: ↑ ↓ move through rows"}, "↑ ↓"), f.use==="USED" ? statusPill("USED") : f.use==="CONFLICT" ? statusPill("CONFLICT") : statusPill(f.validation_status))),
       h("div",{class:"card-b"},
         h("div",{class:"row-flex",style:"justify-content:space-between;align-items:baseline"},
-          h("div",{style:"font-family:var(--display);font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:break-word"}, fmtVal(f), h("span",{class:"faint",style:"font-size:14px;font-weight:600;margin-left:8px"}, f.unit)),
+          h("div",{style:"font-family:var(--display);font-size:28px;font-weight:600;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:break-word"}, fmtVal(f), h("span",{class:"faint",style:"font-size:14px;font-weight:600;margin-left:8px"}, f.unit)),
           h("span",{class:"pill line"}, `${shortSrc(f.source_file)} · ${f.page_or_section}`)),
         f.original_value !== f.value && !masked ? h("div",{class:"pill info",style:"margin-top:6px"}, `Corrected · original extracted value ${f.original_value}`) : null,
         h("div",{style:"margin-top:12px"}, viewport(f)),
@@ -1384,7 +1170,7 @@ VIEWS.evidence = () => {
   fillRows(); fillDetail();
   if (ui.flash){ const id = ui.flash; ui.flash = null; requestAnimationFrame(()=>{ const r = tbody.querySelector(`tr[data-id="${CSS.escape(id)}"]`); if (r){ r.scrollIntoView({block:"center"}); r.classList.add("flash"); } }); }
   return h("div",{},
-    pageHead("ProofGraph Studio", "Every extracted value with its source page, tier and verbatim quote. ↑ ↓ moves through the filtered rows; the cited box follows.",
+    pageHead("Extracted data", "Every value with the page it came from and the quote it matched. Use ↑ and ↓ to step through rows; the page view follows.",
       h("span",{class:"pill ok"}, icon("check","ic sm"), `${ST.readiness.traceability_count} records with a verbatim quote`)),
     h("div",{style:"margin-bottom:14px"}, chips),
     h("div",{class:"studio"},
@@ -1419,7 +1205,7 @@ VIEWS.diff = () => {
   const docCard = (d, lbl, accent) => h("div",{class:"card",style:`padding:16px 18px;border-top:3px solid ${accent};min-width:0`},
     h("div",{class:"micro"}, lbl), h("div",{style:"font-weight:700;color:var(--ink);margin-top:4px"}, d.type), h("div",{class:"faint",style:"font-size:12px;word-break:break-word"}, `${d.file_name} · ${d.version_or_date} · tier ${d.tier}`));
   return h("div",{},
-    pageHead("Version diff", "Redline of the draft prospectus against the RHP, with page citations on both sides. Inspect any row to open its cited RHP page with the box drawn."),
+    pageHead("Version diff", "What changed between the draft prospectus and the RHP, with the page on each side."),
     h("div",{style:"display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:16px"},
       docCard(DIFF.earlier_document,"Earlier filing · DRHP","#94A3B8"), h("div",{style:"color:var(--amber)"}, icon("arrow")), docCard(DIFF.later_document,"Latest filing · RHP","#D97706")),
     h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:14px"},
@@ -1436,7 +1222,7 @@ VIEWS.diff = () => {
           h("td",{class:"r tnum new"}, r.later_display || "—", r.later_page ? h("div",{class:"faint",style:"font-size:11px;font-weight:500"}, r.later_page) : null),
           h("td",{class:"r"}, deltaPill(r), r.status==="CHANGED" && r.delta_abs ? h("div",{class:"faint tnum",style:"font-size:11px;margin-top:3px"}, r.delta_abs) : null),
           h("td",{}, h("span",{class:"pill "+mc}, ml)),
-          h("td",{class:"r"}, h("button",{class:"btn sm",disabled:!can,onclick:()=>openEvidence(target),title:"Open the cited RHP page with its box highlighted"}, "Inspect in ProofGraph", icon("arrow","ic sm"))));
+          h("td",{class:"r"}, h("button",{class:"btn sm",disabled:!can,onclick:()=>openEvidence(target),title:"Open the cited RHP page with its box highlighted"}, "Open page", icon("arrow","ic sm"))));
       }))))));
 };
 
@@ -1467,14 +1253,14 @@ VIEWS.calc = () => {
   const basisCls = vb.valuation_price_basis === "upper_price_band" ? "ok" : vb.valuation_price_basis === "issue_price_verified" ? "navy" : "warn";
   const basis = h("section",{class:"basis"}, h("div",{class:"bi"}, icon("gauge","ic sm")),
     h("div",{style:"min-width:0"},
-      h("div",{class:"row-flex",style:"gap:8px"}, h("span",{style:"font-weight:800;color:var(--ink);font-size:14px"}, "Valuation & sizing basis"),
-        h("span",{class:"pill "+basisCls,"data-testid":"valuation-basis-badge"}, `valuation_price_basis: ${vb.valuation_price_basis || "unavailable"}`),
+      h("div",{class:"row-flex",style:"gap:8px"}, h("span",{style:"font-weight:600;color:var(--ink);font-size:13.5px"}, "Price basis for valuation"),
+        h("span",{class:"pill "+basisCls,"data-testid":"valuation-basis-badge"}, ({upper_price_band:"Upper end of price band", issue_price_verified:"Verified issue price"})[vb.valuation_price_basis] || "Not resolved"),
         vb.price_inr ? h("span",{class:"pill navy"}, `Price ₹${fmtN(vb.price_inr,2)}`) : h("span",{class:"pill warn"}, "Price not resolved"),
         vb.price_band_lower_inr && vb.price_band_upper_inr ? h("span",{class:"pill line"}, `Band ₹${fmtN(vb.price_band_lower_inr,2)}–₹${fmtN(vb.price_band_upper_inr,2)}`) : null,
         vb.lower_band_flagged ? h("span",{class:"pill bad"}, `Lower-band ₹${fmtN(vb.lower_band_exchange_value,2)} flagged & normalized`) : null,
         vb.source_file ? h("span",{class:"pill line"}, `${vb.source_file}, ${vb.page_or_section}`) : null),
       h("p",{style:"margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--slate)"},
-        vb.normalization_note || "AU Treasury evaluates valuation, sizing and multiples on the upper end of the price band.")));
+        vb.normalization_note || "AU values IPOs on the upper end of the price band.", " AU values IPOs on the upper end of the price band; a band figure is used whenever the filings carry one.")));
   const MULT = [
     ["P/E (diluted, FY26)", pe, "x"],
     ["P/B (FY26)", pb, "x"],
@@ -1494,14 +1280,14 @@ VIEWS.calc = () => {
   const ALLOC = [["Bank holding (% of post-issue equity)","proposed_holding_pct_of_post_issue_equity",1],["Issuer limit used","issuer_utilisation_after_investment",100],["Annual IPO limit used","annual_ipo_utilisation_after_investment",100],["Capital market exposure used","cme_utilisation_after_investment",100]];
   const alloc = ALLOC.map(([l,n,cap])=>[l,byName(n),cap]).filter(x=>x[1]);
   const allocCard = alloc.length ? h("section",{class:"card",style:"padding:16px 18px;margin-bottom:16px"},
-    h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:6px"}, h("span",{style:"font-weight:750;color:var(--ink)"}, "Capital allocation after the proposed investment"),
+    h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:6px"}, h("span",{style:"font-weight:600;color:var(--ink)"}, "Capital allocation after the proposed investment"),
       h("span",{class:"pill syn"}, (ST.badges&&ST.badges.exposure_label)||"SYNTHETIC inputs")),
     alloc.map(([l,m,cap])=>{ const v = Number(String(m.result).replace(/,/g,"")); const w = Math.max(0, Math.min(100, v/cap*100));
       return h("div",{class:"alloc"}, h("span",{style:"color:var(--slate)"}, l), h("div",{class:"prog",style:"height:8px"}, h("i",{style:`width:${w}%;background:${w>=90?"#DC2626":w>=75?"#D97706":"#059669"}`})),
         h("b",{class:"tnum",style:"text-align:right;color:var(--ink)"}, isFinite(v) ? fmtN(v,2)+"%" : "—")); }),
     h("div",{class:"faint",style:"font-size:11.5px;margin-top:6px"}, "Utilisation is computed in Decimal against AU limits on labelled synthetic exposure inputs until the 30-Sep-2026 CME book is onboarded.")) : null;
   return h("div",{},
-    pageHead("Calculations", "Python Decimal on unrounded, cited inputs. A metric whose inputs conflict shows UNAVAILABLE, in the app and in Excel, until a checker picks the source."),
+    pageHead("Calculations", "Computed in Python on unrounded, cited inputs. If an input is disputed, the metric stays unavailable here and in Excel until a checker picks the source."),
     basis, mults, recon, h("div",{style:"height:16px"}), allocCard,
     h("div",{class:"chips",style:"margin:16px 0 12px"}, filters.map(([id,l,n])=>h("button",{class:"chip"+(ui.calcFilter===id?" on":""),onclick:()=>{ui.calcFilter=id; render();}}, l, h("b",{}, String(n))))),
     h("section",{class:"card"}, h("div",{class:"tblwrap"}, h("table",{class:"tbl ledger"},
@@ -1513,11 +1299,11 @@ VIEWS.calc = () => {
           h("td",{}, h("code",{class:"fx"}, m.formula)),
           h("td",{style:"min-width:220px"}, Object.entries(m.inputs||{}).map(([k,v])=>{ const mm = /^(.*?)\s\[(.*)\]$/.exec(String(v)); const val = mm ? mm[1] : String(v);
             return h("div",{class:"inp"}, h("span",{class:"k"}, k.replace(/@/," · ")), h("span",{class:"tnum "+(/CONFLICT/.test(val)?"bad":"")}, /CONFLICT/.test(val) ? "CONFLICT" : fmtN(val,4)), mm ? h("span",{class:"src"}, mm[2]) : null); })),
-          h("td",{class:"r tnum",style:"white-space:nowrap"}, na ? h("span",{class:"faint",style:"font-weight:700"}, "UNAVAILABLE") : [h("span",{style:"font-weight:750;color:var(--ink);font-size:14px"}, fmtN(m.result,4)), h("span",{class:"faint",style:"margin-left:5px;font-size:11.5px"}, m.unit)]),
+          h("td",{class:"r tnum",style:"white-space:nowrap"}, na ? h("span",{class:"faint",style:"font-weight:700"}, "UNAVAILABLE") : [h("span",{style:"font-weight:600;color:var(--ink);font-size:14px"}, fmtN(m.result,4)), h("span",{class:"faint",style:"margin-left:5px;font-size:11.5px"}, m.unit)]),
           h("td",{}, m.status==="OK" ? h("span",{class:"pill ok"}, icon("check","ic sm"), "COMPUTED") : m.status==="UNRESOLVED_CONFLICT" ? h("span",{class:"pill bad"}, h("span",{class:"dot"}), "BLOCKED · CONFLICT") : statusPill(m.status)));
       })])))))) ;
 };
-function rstat(v, l){ return h("div",{}, h("div",{style:"font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums"}, String(v)), h("div",{class:"faint",style:"font-size:12px"}, l)); }
+function rstat(v, l){ return h("div",{}, h("div",{style:"font-family:var(--display);font-size:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums"}, String(v)), h("div",{class:"faint",style:"font-size:12px"}, l)); }
 
 /* ================= POLICY CHECKS ================= */
 const ruleTitle = r => prettyField(r.replace(/^[RL]\d+_/,"")).toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase()).replace(/\bMcap\b/,"Market Cap").replace(/\b3y\b/i,"(3 Years)");
@@ -1526,13 +1312,12 @@ VIEWS.policy = () => {
   const COLOR = {PASS:"#059669",FAIL:"#DC2626",CONDITIONAL:"#D97706",MANUAL_REVIEW:"#2563EB"};
   const pend = ST.tests.filter(t=>t.clause_pending || /^PENDING/i.test(t.policy_clause||"")).length, syn = ST.tests.filter(t=>t.is_synthetic).length;
   return h("div",{},
-    pageHead("Policy checks", `${ST.tests.length} AU checks as code (7 mandatory rules + 3 prudential limits) · policy ${ST.policy_version}.`),
+    pageHead("Policy checks", `${ST.tests.length} checks: 7 mandatory rules and 3 exposure limits (policy set ${ST.policy_version}).`),
     h("section",{class:"callout"},
       h("div",{class:"ci"}, icon("info")),
       h("div",{style:"min-width:0"},
-        h("div",{style:"font-weight:750;color:var(--ink);font-size:14px"}, "External RHP × Internal AU Policy & RBI Guardrails Bridge"),
-        h("div",{style:"font-size:12.5px;color:var(--muted);margin-top:2px"}, "Awaiting AU's 13-page Investment Policy PDF & 30-Sep-2026 CME book · zero mocked clauses · 1-command onboarding via scripts/day1_onboard.py"),
-        h("p",{}, "Marrying the filing data with AU's Board-approved policy, internal limits and CME book is the step this tab automates. Both AU inputs are internal to the bank. FolioProof does not invent clause text or exposure figures: clause references stay ", h("b",{},"PENDING"),
+        h("div",{style:"font-weight:600;color:var(--ink);font-size:13.5px"}, "AU's investment policy and exposure book are not loaded yet"),
+        h("p",{}, "These checks join the filing data to AU's board-approved limits, so they need two internal files: the investment policy and the 30 Sep 2026 capital-market exposure book. Until those arrive, clause references show ", h("b",{},"PENDING"),
           ` and exposure inputs run on the labelled ${b.exposure_label || "SYNTHETIC-SCENARIO-A"} set. When AU's files are placed in `, h("span",{class:"mono"},"data/au_internal/"), ", ",
           h("span",{class:"mono"},"scripts/day1_onboard.py"), " verifies their checksums, loads the CME book with Decimal math and updates the rule set only from a verified policy scan; every rule then re-runs unchanged."),
         h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, h("span",{class:"pill warn"}, `${pend} clause refs PENDING`), h("span",{class:"pill syn"}, `${syn} rules on SYNTHETIC inputs`), h("span",{class:"pill line"}, `Policy provenance ${b.policy_provenance||"—"}`))),
@@ -1594,7 +1379,7 @@ VIEWS.exceptions = () => {
   const openN = all.filter(e=>!e.resolved).length, conflictsOpen = all.filter(e=>e.category==="CONFLICTING_VALUE" && !e.resolved).length;
   const sevOpen = SEV_ORDER.map(s=>[s, all.filter(e=>!e.resolved && e.severity===s).length]).filter(x=>x[1]);
   return h("div",{},
-    pageHead("Exceptions triage", "Every Theme 2 exception, routed to a human. Conflicting sources block each metric that uses them until a checker selects a value and logs why; nothing is estimated."),
+    pageHead("Exceptions", "Everything the system could not settle on its own. A disputed value blocks every metric that uses it until a checker picks a source and records why."),
     h("section",{class:"card",style:"padding:16px 18px;margin-bottom:16px"},
       h("div",{class:"row-flex",style:"justify-content:space-between"},
         h("div",{class:"fpills",role:"tablist"}, [["ALL","All",all.length],["OPEN","Open",openN],["RESOLVED","Resolved",all.length-openN],["CONFLICTS","Conflicts",all.filter(e=>e.category==="CONFLICTING_VALUE").length]]
@@ -1706,8 +1491,8 @@ function narrativeNodes(text){
 VIEWS.icnote = () => {
   const d = D(), isMaker = ui.role==="MAKER", blocked = ST.conclusion.blocked, wf = ST.workflow||{};
   const ribbon = h("div",{class:"ribbon"+(blocked?"":" ok"),role:"status"}, icon(blocked?"lock":"check","ic sm"),
-    blocked ? h("span",{}, h("b",{}, "DRAFT FOR AU INVESTMENT COMMITTEE — AUTOMATED CONCLUSION BLOCKED"), " (Apply / Skip decision requires Checker sign-off & AU Policy onboarding)")
-            : h("span",{}, h("b",{}, "DRAFT FOR AU INVESTMENT COMMITTEE — CONCLUSION RELEASED BY CHECKER"), ` (approved by ${wf.approved_by})`));
+    blocked ? h("span",{}, h("b",{}, "Draft for AU's Investment Committee. "), "No conclusion yet: the apply or skip decision needs checker sign-off and AU's policy files.")
+            : h("span",{}, h("b",{}, "Draft for AU's Investment Committee. "), `Released by the checker (${wf.approved_by}).`));
   const toc = h("nav",{class:"memo-toc","aria-label":"IC note sections"}, ST.sections.map((s,i)=>h("a",{href:"#sec-"+i,"data-i":i,class:i===0?"on":"",
     onclick:e=>{ e.preventDefault(); const el = document.getElementById("sec-"+i); if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 150, behavior:"smooth"}); }},
     h("span",{class:"n"}, String(i+1)), s.section_name.replace(/ \(human decision only\)/,""))));
@@ -1741,7 +1526,7 @@ VIEWS.icnote = () => {
         .map(([k,v])=>h("div",{}, h("span",{}, k), h("b",{}, v)))),
     h("div",{class:"faint",style:"font-size:12px;margin-top:10px"}, "Decision support only. Chips such as ", h("span",{class:"cite off"}, "RHP p.263"), " open the cited page with its box, without leaving this note."));
   const view = h("div",{class:"memo-wrap"},
-    pageHead("IC note", "Executive draft for AU's Investment Committee. Every number is cited or computed by code; the model only drafts prose from those facts.",
+    pageHead("IC note", "Every number is either quoted from a filing or computed in code. The model only writes the prose around them.",
       h("button",{class:"btn",disabled:!isMaker,onclick:async()=>{ const r = await act("/api/draft-narratives",{}, "Narratives drafted from cited facts; every draft passed the guard"); }}, icon("spark","ic sm"), "Draft narratives"),
       h("button",{class:"btn primary",onclick:()=>download("ic_note_pdf","IC note PDF")}, icon("outputs","ic sm"), "Download IC note PDF")),
     ribbon, toc, h("div",{class:"memo"}, head, secs));
@@ -1757,11 +1542,11 @@ VIEWS.icnote = () => {
 
 /* ================= DEAL ROOM (ingest & outputs) ================= */
 const FILES = [
-  {k:"ipo_working", n:"IPO Working Model", ext:"XLSX", c:"#047857", file:v=>`FolioProof_IPO_Working_v${v}.xlsx`, d:"Live Excel formulas, Decimal-reconciled; 0 formula errors in the benchmark recalculation"},
-  {k:"ic_note", n:"IC Note Draft", ext:"DOCX", c:"#1E3A8A", file:v=>`FolioProof_IC_Note_Draft_v${v}.docx`, d:"Word draft with tagged CITED / COMPUTED / AI DRAFT facts"},
-  {k:"ic_note_pdf", n:"IC Note Executive PDF", ext:"PDF", c:"#B91C1C", file:v=>`FolioProof_IC_Note_Draft_v${v}.pdf`, d:"Print-ready committee copy"},
-  {k:"exception_report", n:"Exception Report", ext:"MD", c:"#B45309", file:v=>`FolioProof_Exception_Report_v${v}.md`, d:"Every open governance item with its required action"},
-  {k:"audit_trail", n:"Cryptographic Audit Trail", ext:"CSV", c:"#334155", file:v=>`FolioProof_Audit_Trail_v${v}.csv`, d:"SHA-256 hash-chained ledger · Internal · Statutory · RBI audit trail"}];
+  {k:"ipo_working", n:"IPO Working Model", ext:"XLSX", c:"#047857", file:v=>`FolioProof_IPO_Working_v${v}.xlsx`, d:"Working model with live formulas that match the Python figures"},
+  {k:"ic_note", n:"IC Note Draft", ext:"DOCX", c:"#1E3A8A", file:v=>`FolioProof_IC_Note_Draft_v${v}.docx`, d:"Editable draft; each fact marked as cited, computed or drafted"},
+  {k:"ic_note_pdf", n:"IC Note Executive PDF", ext:"PDF", c:"#B91C1C", file:v=>`FolioProof_IC_Note_Draft_v${v}.pdf`, d:"Committee copy for printing"},
+  {k:"exception_report", n:"Exception Report", ext:"MD", c:"#B45309", file:v=>`FolioProof_Exception_Report_v${v}.md`, d:"Every open item and what is needed to close it"},
+  {k:"audit_trail", n:"Cryptographic Audit Trail", ext:"CSV", c:"#334155", file:v=>`FolioProof_Audit_Trail_v${v}.csv`, d:"Hash-chained log of every action, for internal, statutory and RBI audit"}];
 function lrBeforeApproval(lr){ const ap = [...ST.audit].reverse().find(e=>e.user_or_system_action==="APPROVE_PACKAGE"); return Boolean(lr && ap && new Date(lr.timestamp) < new Date(ap.timestamp)); }
 function lastRegen(){ return [...ST.audit].reverse().find(e=>e.user_or_system_action==="REGENERATE_OUTPUTS") || null; }
 function dropzone(accept, label, hint, onFile){
@@ -1781,14 +1566,14 @@ function confirmModal(title, body, okLabel, onOk){
   const close = () => sc.remove();
   const sc = h("div",{class:"scrim",onclick:e=>{ if (e.target===sc) close(); }},
     h("div",{class:"pal",style:"padding:22px 22px 18px",role:"dialog","aria-modal":"true"},
-      h("div",{style:"font-family:var(--display);font-weight:800;font-size:17px;color:var(--ink)"}, title),
+      h("div",{style:"font-family:var(--display);font-weight:600;font-size:17px;color:var(--ink)"}, title),
       h("div",{style:"font-size:13px;color:var(--slate);margin-top:8px;line-height:1.6"}, body),
       h("div",{class:"row-flex",style:"justify-content:flex-end;margin-top:18px"}, h("button",{class:"btn",onclick:close}, "Cancel"), h("button",{class:"btn gold",onclick:()=>{ close(); onOk(); }}, okLabel))));
   document.body.appendChild(sc); sc.querySelector(".btn.gold").focus();
 }
 function inlineAlert(kind, title, msg){ return h("div",{class:"ialert "+kind,role:kind==="bad"?"alert":"status"}, icon(kind==="ok"?"check":kind==="warn"?"exceptions":"x","ic sm"), h("div",{}, h("b",{}, title), msg ? h("div",{}, msg) : null)); }
 const ISO_TZ = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/;
-VIEWS.outputs = () => {
+function dealRoomParts(){
   const wf = ST.workflow || {}, isMaker = ui.role==="MAKER", isChecker = ui.role==="CHECKER", canGen = ui.role!=="VIEWER";
   const lr = lastRegen(), genV = ui.outputs ? (lastRegen()||{}).version : lr && lr.version;
   const openConf = ST.exceptions.filter(e=>!e.resolved && e.category==="CONFLICTING_VALUE").length, openAll = ST.exceptions.filter(e=>!e.resolved).length;
@@ -1797,17 +1582,17 @@ VIEWS.outputs = () => {
   const step = (n, done, active, title, sub, body) => h("div",{class:"dstep"+(done?" done":active?" active":"")},
     h("div",{class:"dstep-h"}, h("div",{class:"dot"}, done ? icon("check","ic sm") : String(n)), h("div",{style:"min-width:0"}, h("div",{class:"micro"}, `Step ${n}`), h("div",{class:"t"}, title), h("div",{class:"s"}, sub))), body);
   const stepper = h("section",{class:"card dsteps"},
-    step(1, s1, !s1, "Automated extraction & External × Internal policy check", `${ST.template} · ${ST.fields.length} cited records · ${ST.tests.length} AU checks run`,
+    step(1, s1, !s1, "Extraction and policy checks", `${ST.template} · ${ST.fields.length} cited records · ${ST.tests.length} AU checks run`,
       h("div",{class:"dstep-b"}, h("span",{class:"pill "+(ST.template_id==="SME"?"warn":"navy")}, ST.template_id==="SME" ? "SME IPO" : "Mainboard IPO"),
         h("span",{class:"pill line"}, `${ST.metrics.filter(m=>m.status==="OK").length}/${ST.metrics.length} metrics`), h("span",{class:"pill "+(ST.conclusion.blocked?"bad":"ok")}, ST.conclusion.blocked ? `${ST.conclusion.reasons.length} blockers` : "No blockers"))),
-    step(2, s2, s1 && !s2, "Checker exception & conflict sign-off", "Maker ≠ Checker enforced (self-approval returns HTTP 403)",
+    step(2, s2, s1 && !s2, "Checker sign-off", "Must be a different user from the maker",
       h("div",{class:"dstep-b",style:"display:grid;gap:8px"},
         h("div",{class:"row-flex",style:"gap:6px"}, h("span",{class:"pill "+(openConf?"bad":"ok")}, `${openConf} open conflicts`), h("span",{class:"pill line"}, `${openAll} open exceptions`),
           h("span",{class:"pill "+(wf.prepared_by?"info":"line")}, wf.prepared_by ? `Prepared by ${wf.prepared_by}` : "Not prepared"), h("span",{class:"pill "+(wf.approved_by?"ok":"line")}, wf.approved_by ? `Approved by ${wf.approved_by}` : "Not approved")),
         h("div",{style:"display:grid;gap:6px"},
           h("div",{class:"row-flex",style:"gap:6px"}, guardWrap(h("button",{class:"btn sm",disabled:!isMaker,onclick:()=>act("/api/prepare",{},"Package marked prepared by "+ui.user)}, "Mark prepared"), isMaker?null:"MAKER action")),
           h("div",{class:"row-flex",style:"flex-wrap:nowrap;gap:6px"}, apReason, guardWrap(h("button",{class:"btn primary sm",disabled:!isChecker,onclick:()=>{ if(!apReason.value.trim()) return toast("A reason is required","err"); act("/api/approve",{reason:apReason.value},"Package approved by checker "+ui.user); }}, "Approve"), isChecker?null:"CHECKER action"))))),
-    step(3, s3 && s2 && !lrBeforeApproval(lr), (s2 && !s3) || (s3 && (!s2 || lrBeforeApproval(lr))), "Regenerate & download the 5-file IC pack",
+    step(3, s3 && s2 && !lrBeforeApproval(lr), (s2 && !s3) || (s3 && (!s2 || lrBeforeApproval(lr))), "Generate the IC pack",
       lr ? `Last generated at v${lr.version} by ${lr.actor} · ${(lr.timestamp||"").slice(0,16).replace("T"," ")} UTC${!s2 || lrBeforeApproval(lr) ? " · before checker sign-off: regenerate after approval for the final pack" : ""}` : "Not generated on this server yet",
       h("div",{class:"dstep-b"}, regenBtn(false))));
 
@@ -1831,9 +1616,9 @@ VIEWS.outputs = () => {
       confirmModal(`Switch to the ${l} template?`, [`This starts a new ${l} package (${sub}) and clears the current deal's records, comments and approvals from this session. The audit log of the current package is not carried over.`,
         h("div",{style:"margin-top:8px"}, ref ? "The Tonbo reference filings are reloaded." : "The SME package starts empty: ingest the SME RHP next.")], `Start ${l} package`,
         async()=>{ try { await api("/api/reset",{template:id, reference:ref}); ui.outputs=null; IMG.clear(); toast(`New ${l} package started`,"ok"); await load(); render(); } catch(e){ errToast(e); } }); }},
-      h("div",{style:"font-weight:750"}, l), h("div",{style:"font-size:10.5px;font-weight:550;opacity:.8"}, sub)); }));
+      h("div",{style:"font-weight:600"}, l), h("div",{style:"font-size:10.5px;font-weight:550;opacity:.8"}, sub)); }));
   const cardA = h("section",{class:"card up"},
-    h("div",{class:"up-h"}, h("div",{}, h("h3",{}, "RHP / DRHP upload & template"), h("p",{}, "AU's mandate covers both Mainboard and SME IPOs; the same pipeline runs on either.")), h("span",{class:"pill line"}, "/api/ingest")),
+    h("div",{class:"up-h"}, h("div",{}, h("h3",{}, "Add a filing"), h("p",{}, "RHP, DRHP, abridged prospectus or anchor letter, as a PDF. Pick the board first: Mainboard and SME use different templates.")), h("span",{class:"pill line"}, "/api/ingest")),
     h("div",{class:"field"}, h("label",{class:"fl"}, "Deal template"), tplSeg),
     dropzone(".pdf", "Drop a SEBI filing PDF here, or click to browse", "PDF only · SHA-256 and 8 metadata fields recorded on ingest", f=>{ pdfFile = f; if (!pf.id.value) pf.id.value = f.name.replace(/\.pdf$/i,"").replace(/[^A-Za-z0-9]+/g,"-").toUpperCase().slice(0,24); pdfAlert.replaceChildren(); }),
     h("div",{class:"grid g2",style:"gap:10px;margin-top:12px"}, fld("Document ID", pf.id), fld("Document type", pf.type), fld("Source tier", pf.tier), fld("Version or date", pf.ver)), fld("Confidentiality", pf.conf),
@@ -1866,7 +1651,7 @@ VIEWS.outputs = () => {
     } catch(e){ if (e.status===403) errToast(e); snapAlert.replaceChildren(inlineAlert("bad", e.status===422 ? "Snapshot rejected (HTTP 422)" : `Upload failed (HTTP ${e.status||"?"})`, e.message)); snapBtn.disabled = false; }
   }}, icon("upload","ic sm"), "Upload snapshot");
   const cardB = h("section",{class:"card up"},
-    h("div",{class:"up-h"}, h("div",{}, h("h3",{}, "Market snapshot upload"), h("p",{}, "Price band, subscription or listing data from NSE / BSE or an aggregator, stored as a dated Tier-5 snapshot.")), h("span",{class:"pill line"}, "/api/ingest-snapshot")),
+    h("div",{class:"up-h"}, h("div",{}, h("h3",{}, "Add market data"), h("p",{}, "Price band, subscription or listing data from NSE, BSE or an aggregator. Saved as a dated tier-5 snapshot.")), h("span",{class:"pill line"}, "/api/ingest-snapshot")),
     dropzone(".html,.htm,.json,.csv", "Drop an HTML, JSON or CSV snapshot here", "Source and both timestamps are mandatory", f=>{ snapFile = f; snapAlert.replaceChildren(); }),
     h("div",{class:"grid g2",style:"gap:10px;margin-top:12px"}, fld("Source name", sf.src), fld("Document ID", sf.id), fld("Retrieved at (UTC)", sf.ret), fld("Data as of (UTC)", sf.asof)),
     fresh, snapAlert, h("div",{id:"snapResult"}), guardWrap(snapBtn, isMaker?null:"Switch role to MAKER to upload"));
@@ -1878,8 +1663,8 @@ VIEWS.outputs = () => {
     const v = lr ? lr.version : null, fname = ui.outputs && ui.outputs[F.k] ? ui.outputs[F.k] : (v ? F.file(v) : null);
     const ready = F.k==="ic_note_pdf" ? Boolean(lr) || null : Boolean(fname);
     const state = F.k==="ic_note_pdf"
-      ? (lr ? h("span",{class:"pill ok"}, "Ready · serves the latest PDF") : h("span",{class:"pill warn"}, "Needs one regenerate on this server"))
-      : (fname ? h("span",{class:"pill "+(stale?"warn":"ok")}, stale ? `v${v} · package now v${ST.version}` : `Ready · v${v}`) : h("span",{class:"pill warn"}, "Needs Regenerate"));
+      ? (lr ? h("span",{class:"pill ok"}, "Ready · serves the latest PDF") : h("span",{class:"pill warn"}, "Available after the first generate"))
+      : (fname ? h("span",{class:"pill "+(stale?"warn":"ok")}, stale ? `v${v} · package now v${ST.version}` : `Ready · v${v}`) : h("span",{class:"pill warn"}, "Not generated yet"));
     return h("div",{class:"deliv"}, h("div",{class:"fbadge",style:`background:${F.c}`}, F.ext),
       h("div",{style:"min-width:0;flex:1"}, h("div",{class:"n"}, F.n), h("div",{class:"d"}, F.d), h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, state,
         fname || F.k==="ic_note_pdf" ? h("span",{class:"mono faint",style:"font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"}, F.k==="ic_note_pdf" ? "/api/download/ic_note_pdf" : fname) : null)),
@@ -1887,21 +1672,20 @@ VIEWS.outputs = () => {
   });
   const deliver = h("section",{class:"card",style:"padding:18px 20px"},
     h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:14px"},
-      h("div",{}, h("h3",{style:"margin:0;font-family:var(--display);font-size:16px;color:var(--ink)"}, "5-file IC pack"),
+      h("div",{}, h("h3",{style:"margin:0;font-family:var(--display);font-size:16px;color:var(--ink)"}, "IC pack"),
         h("p",{style:"margin:3px 0 0;font-size:12.5px;color:var(--muted)"}, lr ? (stale ? `Files are from v${lr.version}; the package has changed since (now v${ST.version}). Regenerate to export the current version.` : `Generated at the current version v${lr.version}.`)
-          : "The .xlsx, .docx, .md and .csv files need one click on Regenerate; the PDF needs one regenerate on a fresh server, then always serves the latest.")),
+          : "Nothing generated on this server yet. One click builds all five files from the current package.")),
       regenBtn(true)),
     h("div",{class:"delivs"}, files));
-  return h("div",{}, pageHead("Deal room", "Maker → Checker → Export. Every step below reads live deal state from the server."),
-    stepper, h("div",{style:"height:16px"}), h("div",{class:"grid g2"}, cardA, cardB), h("div",{style:"height:16px"}), deliver);
+  return {stepper, cardA, cardB, deliver};
 };
 function regenBtn(big){
   const canGen = ui.role!=="VIEWER";
   return guardWrap(h("button",{class:"btn "+(big?"gold lg":"gold sm"),disabled:!canGen||ui.regenerating,onclick:exportPack},
-    ui.regenerating ? [h("span",{class:"spin sm"}), "Regenerating…"] : [icon("refresh","ic sm"), "Regenerate all 5 deliverables"]), canGen ? null : "VIEWER is read-only");
+    ui.regenerating ? [h("span",{class:"spin sm"}), "Regenerating…"] : [icon("refresh","ic sm"), "Generate all five files"]), canGen ? null : "VIEWER is read-only");
 }
 async function exportPack(){
-  if (ui.role === "VIEWER"){ toast(["Governance Guard: VIEWER is read-only","Switch role to MAKER or CHECKER to regenerate the IC pack."],"guard"); return; }
+  if (ui.role === "VIEWER"){ toast(["Viewers are read-only","Switch to Maker or Checker to regenerate the pack."],"guard"); return; }
   if (ui.regenerating) return;
   ui.regenerating = true; if (ui.route==="outputs") render(); else go("outputs");
   try { ui.outputs = await api("/api/regenerate", {}); await load(); toast("IC pack regenerated: 5 deliverables ready","ok"); }
@@ -1921,13 +1705,13 @@ VIEWS.audit = () => {
     list.map(x=>h("button",{class:"chip"+(cur===x?" on":""),onclick:()=>{ set(x); render(); }}, key==="user_or_system_action" ? x.replace(/_/g," ").toLowerCase() : x, h("b",{}, String(count(key,x))))));
   const hashBadge = (lbl, v) => h("button",{class:"hash",title:`${v}\nClick to copy`,onclick:e=>copy(v,e.currentTarget)}, h("span",{class:"faint"}, lbl), short(v,10)+"…", icon("copy","ic sm"));
   return h("div",{},
-    pageHead("Audit trail", "Tamper-evident ledger: each event stores the previous event's SHA-256, so editing any past row breaks every hash after it."),
+    pageHead("Audit log", "Every action, in order. Each entry stores the previous entry's SHA-256 hash, so changing any past row breaks the chain."),
     h("section",{class:"ledger-banner"+(ST.audit_valid?"":" bad")},
       h("div",{class:"lb-ic"}, icon(ST.audit_valid?"policy":"x")),
       h("div",{style:"min-width:0;flex:1"},
-        h("div",{class:"t"}, ST.audit_valid ? "SHA-256 HASH CHAIN VERIFIED — Internal · Statutory · RBI audit trail" : "HASH CHAIN BROKEN — do not rely on this package"),
+        h("div",{class:"t"}, ST.audit_valid ? "Hash chain verified" : "Hash chain broken: do not rely on this package"),
         h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, h("span",{class:"pill "+(ST.audit_valid?"ok":"bad")}, `${all.length} events`), h("span",{class:"pill line"}, icon("db","ic sm"), rd.persistence),
-          h("span",{class:"pill line"}, `Package v${ST.version}`), h("span",{class:"pill line"}, "Re-verified on every load and on /health"))),
+          h("span",{class:"pill line"}, `Package v${ST.version}`), h("span",{class:"pill line"}, "Checked on every load and by /health"))),
       head ? h("div",{style:"text-align:right"}, h("div",{class:"micro",style:"margin-bottom:4px"}, "Head hash"), hashBadge("", head)) : null),
     h("section",{class:"card",style:"padding:14px 16px;margin:16px 0"},
       h("div",{class:"micro",style:"margin-bottom:6px"}, "Actor"), pills("actor", actors, ui.auActor, v=>ui.auActor=v),
@@ -1953,9 +1737,8 @@ function openPalette(){
   if (!ST || $(".scrim")) return;
   const items = [
     ...NAV.flatMap(g=>g[1]).map(([id,l,ic])=>({ic, t:l, k:"Go to", run:()=>go(id)})),
-    {ic:"brief", t:"Executive deal brief", k:"Go to", run:()=>go("brief")},
-    {ic:"refresh", t:"Regenerate all 5 deliverables", k:"Action", run:exportPack},
-    {ic:"spark", t:"Draft IC note narratives", k:"Action", run:()=>{ if (ui.role!=="MAKER") return toast(["Governance Guard: MAKER action","Switch role to MAKER to draft narratives."],"guard"); act("/api/draft-narratives",{},"Narratives drafted from cited facts").then(()=>go("icnote")); }},
+    {ic:"refresh", t:"Generate all five files", k:"Action", run:exportPack},
+    {ic:"spark", t:"Draft IC note narratives", k:"Action", run:()=>{ if (ui.role!=="MAKER") return toast(["Maker step","Switch to Maker to draft narratives."],"guard"); act("/api/draft-narratives",{},"Narratives drafted from cited facts").then(()=>go("icnote")); }},
     ...(!ST.auth || ST.auth.allow_demo_role_switch ? ["MAKER","CHECKER","VIEWER"].map(r=>({ic:"user", t:`Switch role to ${r}`, k:"Role", run:async()=>{ ui.role=r; ui.user=DEFAULT_ACTOR[r]; await load(); render(); toast(`Now acting as ${ui.user} (${r})`); }})) : []),
     ...ST.tests.map(t=>({ic:"policy", t:`${t.rule} · ${t.status}`, k:"Policy", run:()=>go("policy")})),
     ...ST.exceptions.filter(e=>!e.resolved).map(e=>({ic:"exceptions", t:`${prettyField(e.subject)} · ${catLabel(e.category)}`, k:e.severity, run:()=>{ui.excFilter="OPEN"; ui.excCat=e.category; go("exceptions");}})),
@@ -1997,7 +1780,31 @@ $("#railToggle").addEventListener("click", ()=>setRailCollapsed(!$("#app").class
 { let pref = null; try { pref = localStorage.getItem("fp.rail"); } catch(e){}
   setRailCollapsed(pref === null ? innerWidth < 1200 : pref === "1", false); }
 render();
-load().then(render).catch(e=>{ $("#view").replaceChildren(card("Could not load the deal", e.message, h("button",{class:"btn",onclick:()=>location.reload()},"Retry"))); if (ui.route==="brief") $("#brief").replaceChildren(h("div",{class:"b-wrap"}, briefNav(), h("p",{style:"color:#FCA5A5;margin-top:60px"}, "Could not load /api/state: " + e.message))); });
+load().then(render).catch(e=>{ $("#view").replaceChildren(card("Could not load the deal", e.message, h("button",{class:"btn",onclick:()=>location.reload()},"Retry"))); });
+
+
+/* ================= SOURCES ================= */
+const TIER_NAMES = {1:"SEBI offer document (RHP)",2:"Official filing: exchange, issuer, lead manager",3:"Anchor allocation filing",4:"AU investment policy",5:"Dated public snapshot or aggregator",6:"Previous note (format only)"};
+VIEWS.sources = () => {
+  const p = dealRoomParts();
+  const docs = ST.documents.slice().sort((a,b)=>a.tier-b.tier);
+  const reg = card("Document register", "Where sources disagree, the higher tier is pre-selected and a checker confirms it. SEBI and exchange filings outrank aggregators such as Chittorgarh.",
+    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+      h("thead",{}, h("tr",{}, h("th",{},"Tier"), h("th",{},"Document"), h("th",{},"Type"), h("th",{},"Access"), h("th",{},"SHA-256"))),
+      h("tbody",{}, docs.map(x=>h("tr",{},
+        h("td",{}, h("span",{class:"doc-tier",style:`background:${["#14213D","#2B3F6B","#4A5F8C","#6B7280","#9CA3AF","#C3C8D0"][x.tier-1]||"#9CA3AF"}`,title:TIER_NAMES[x.tier]||""}, "T"+x.tier)),
+        h("td",{}, h("div",{style:"color:var(--ink);font-weight:500"}, x.file_name), h("div",{class:"faint mono",style:"font-size:11px"}, x.document_id)),
+        h("td",{}, x.type, h("div",{class:"faint",style:"font-size:11.5px"}, TIER_NAMES[x.tier]||"")),
+        h("td",{}, x.confidentiality==="CONFIDENTIAL" ? h("span",{class:"pill warn"}, icon("lock","ic sm"), "Confidential") : h("span",{class:"pill line"}, "Public")),
+        h("td",{}, /^NOT_COMPUTED/.test(x.checksum||"") ? h("span",{class:"faint",style:"font-size:12px"}, "No file held") : h("button",{class:"hash",title:`${x.checksum}\nClick to copy`,onclick:e=>copy(x.checksum,e.currentTarget)}, short(x.checksum,12)+"…", icon("copy","ic sm")))))))));
+  return h("div",{}, pageHead("Sources", "The filings and market data this package is built from, and where to add more. Mainboard and SME IPOs use the same pipeline."),
+    h("div",{class:"grid g2"}, p.cardA, p.cardB), h("div",{style:"height:14px"}), reg);
+};
+VIEWS.outputs = () => {
+  const p = dealRoomParts();
+  return h("div",{}, pageHead("Sign-off & export", "The maker prepares the package, a different checker approves it, then the five files are generated from the approved state."),
+    p.stepper, h("div",{style:"height:14px"}), p.deliver);
+};
 </script>
 </body>
 </html>
