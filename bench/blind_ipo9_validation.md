@@ -65,6 +65,6 @@ Documents:
 
 ## Blind protocol
 
-Gold set (`bench/gold_set_blind9_v1.json`, SHA-256 `8a4389ec4a64e8e980229a6c5a6528202b61bbad85c560863b3102f803bda03b`) frozen at `2026-12-15T12:17:45+00:00` UTC before the first run (`generated_at` `2026-12-15T12:18:54+00:00`). Code frozen at commit `baebd83`; `verideal/` MD5 fingerprint `579212f0d719da8f87f277e09e9fcca0` identical before, during, and after the run. No rule was changed.
+Gold set (`bench/gold_set_blind9_v1.json`, SHA-256 `8a4389ec4a64e8e980229a6c5a6528202b61bbad85c560863b3102f803bda03b`) frozen at `2026-12-15T12:17:45+00:00` UTC (`12:17:55 UTC` file mtime) before the first run (`generated_at` `2026-12-15T12:18:54+00:00`). Code frozen at commit `baebd83`; `verideal/` MD5 fingerprint `579212f0d719da8f87f277e09e9fcca0` identical before, during, and after the run. No rule was changed. See [`bench/blind_ipo9_protocol_note.md`](blind_ipo9_protocol_note.md) for the correction to `selection_rule.checked_at_utc`.
 
 **Wrong values accepted: 0** across all 69 extracted records audited against `~/Desktop/Blind_IPO9_RHP.pdf`.

@@ -11,7 +11,7 @@ Every number and protocol claim below is taken directly from the repository benc
   - **Travelstack Tech (`bench/blind_ipo5_validation.md`):** Gold set `AU-TRAVELSTACK-BLIND5-20-v1` frozen `2026-12-14T10:09:02+00:00`, commit `0d2eaae`, MD5 `f68c03f07195f235985d0ffeafd473c5` -> **`19/20`**, **`0` wrong values**.
   - **Carlsberg India (`bench/blind_ipo7_validation.md`):** Gold set `AU-CARLSBERG-BLIND7-20-v1` frozen `2026-12-14T17:35:06+00:00`, commit `9df5cc7`, MD5 `d5f1da475453a0b5d3714c4f887987be` -> **`10/20`**, **`6` wrong values**.
   - **Atomberg Technologies (`bench/blind_ipo8_validation.md`):** Gold set `AU-ATOMBERG-BLIND8-20-v1` frozen `2026-12-15T09:43:02+00:00`, commit `2bc4461`, MD5 `5d9a7b2da9c832574325d04d3adb702a` -> **`18/20`**, **`0` wrong values**.
-  - **Anjali LabTech (`bench/blind_ipo9_validation.md`):** Selected per the fixed SEBI Mainboard ROC RHP rule (`Dec 15, 2026`, `0` skipped); gold set `AU-ANJALI-BLIND9-20-v1` frozen `2026-12-15T12:17:45+00:00`, commit `baebd83`, MD5 `579212f0d719da8f87f277e09e9fcca0` -> **`20/20`**, **`0` wrong values** across `69` records.
+  - **Anjali LabTech (`bench/blind_ipo9_validation.md`, `bench/blind_ipo9_protocol_note.md`):** Selected per the fixed SEBI Mainboard ROC RHP rule (`Dec 15, 2026`, `0` skipped); gold set `AU-ANJALI-BLIND9-20-v1` frozen `2026-12-15T12:17:45+00:00` (`12:17:55 UTC` file mtime; see [`bench/blind_ipo9_protocol_note.md`](../bench/blind_ipo9_protocol_note.md)), commit `baebd83`, MD5 `579212f0d719da8f87f277e09e9fcca0` -> **`20/20`**, **`0` wrong values** across `69` records.
 - Historical blind validation reports stay unmodified on record; post-fix re-runs are stored in separate `*_postfix_validation.*` files (`README.md`).
 
 ---
