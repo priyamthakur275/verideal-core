@@ -49,7 +49,7 @@ Stop the stopwatch as soon as all 20 fields, basic ratios, and 5-bullet summary 
 ## Phase B — FolioProof + Human Maker/Checker Review (Stopwatch Running)
 1. **Automated Run:** Note the measured cold pipeline runtime (`40.40 s` on Travelstack Tech in `bench/blind_ipo5_validation.json`, or run live: `python -m verideal.run_demo --empty --ingest ~/Desktop/Blind_IPO5_RHP.pdf --id BLIND5-RHP --tier 1`).
 2. **Human Review (Stopwatch Running):** Open FolioProof on the generated package and perform a full institutional review:
-   - Spot-check extracted values in Evidence Explorer using ProofGraph Cropped Box View.
+   - Spot-check extracted values in Extracted data using the evidence panel's Cropped BBox view.
    - Enter any field flagged as `MISSED` / `MISSING_FIELD` (e.g., `ronw_reported FY2026` on Travelstack Tech) using the RHP page reference.
    - Review the Exceptions Queue and 10 Policy Checks.
    - Inspect the generated `.xlsx` IPO Working and `.docx` / `.pdf` IC Note, then complete Maker prepare + Checker approve.

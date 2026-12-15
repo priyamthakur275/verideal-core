@@ -71,7 +71,7 @@ All arithmetic stays in Python `Decimal` and live Excel formulas; the LLM only d
 
 ## 4. Measured performance (from the repository)
 
-- Cold parse of the 554-page Tonbo RHP: 48.28 s in the latest scorecard run (`bench/rubric_scorecard.md`) and 58.1 s in an earlier run (`bench/real_rhp_result.json`); cached re-parse about 2 s end to end. Peak RSS about 300 MB, so 2 GB of memory leaves wide headroom.
+- Cold parse of the 554-page Tonbo RHP: 49.33 s in the latest scorecard run (`bench/rubric_scorecard.md`) and 58.1 s in an earlier run (`bench/real_rhp_result.json`); cached re-parse 4.07 s end to end. Peak RSS about 300 MB, so 2 GB of memory leaves wide headroom.
 - Per-IPO LLM cost (measured token counts, FX 1 USD = INR 85): INR 0.23 on gemini-3.5-flash-lite, INR 0.34 on gpt-4o-mini, INR 5.66 on gpt-4o, zero on local Ollama or `offline_stub` (`bench/rubric_scorecard.md`).
 - Concurrency: SQLite WAL (`busy_timeout=5000`, serialized writes) for one instance; PostgreSQL for several.
 

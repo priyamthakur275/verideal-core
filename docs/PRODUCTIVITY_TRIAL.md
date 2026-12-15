@@ -31,7 +31,7 @@
 1. Start the local server offline (`VERIDEAL_LLM_PROVIDER=offline_stub uvicorn verideal.app:app --port 8000`) and reset to an empty Mainboard package.
 2. Start the stopwatch and record `Start time`.
 3. In **Sources**, upload the RHP PDF and wait for ingestion.
-4. In **Extracted data**, spot-check values using ProofGraph bounding-box crops and verify/correct any missed or flagged fields.
+4. In **Extracted data**, spot-check values using evidence panel bounding-box crops and verify/correct any missed or flagged fields.
 5. Review **Calculations**, **Policy checks**, **Exceptions**, and **IC note**, complete Maker **Mark prepared**, switch to a different Checker user, **Approve**, and click **Generate all five files**.
 6. Stop the stopwatch and record `End time` and `Elapsed (min)`. Count any remaining `Errors found` after review.
 

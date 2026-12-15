@@ -23,7 +23,7 @@
 ## 5-Minute Walkthrough
 
 ### 1. Overview & Honest Readiness (`0:00 – 0:50`)
-- **Navigate:** **Overview** (`#/brief`).
+- **Navigate:** **Overview** (`#/overview`).
 - **Show:**
   1. Top status banner: **`Not ready for the investment committee`** (red/amber blocker reasons explaining why sign-off or `PENDING` / `SYNTHETIC` AU policy inputs remain incomplete).
   2. **Valuation card** and **Metrics** summary (multiples computed in Python `Decimal` at verified issue price/upper price band; on a loss-making issuer like Atomberg, Valuation displays **`Not meaningful: loss-making`** with links to Policy checks and Exceptions rather than a negative P/E).
@@ -33,7 +33,7 @@
 ### 2. Sources & Document Integrity (`0:50 – 1:30`)
 - **Navigate:** **Sources** (`#/sources`).
 - **Show:**
-  1. The 5-tier AU source hierarchy table (Tiers 1–5: SEBI offer documents outrank exchange filings and dated market aggregators).
+  1. The 6-tier AU source hierarchy table (Tiers 1–6: RHP, official filing, anchor filing, AU policy, dated snapshot, previous note).
   2. Every uploaded document carries a **SHA-256 checksum**, document type, version/date, and retrieved-at timestamp.
   3. Point to the RHP/snapshot upload forms on **Sign-off & export** / **Sources**, where undated snapshots (`HTTP 422`) and `> 24 h` stale market data (`STALE_MARKET_DATA`) are enforced by the server.
 - **Talk track:** *"Every file gets a SHA-256 fingerprint on ingest, and market snapshots are refused if they omit `data_as_of` timestamps."*
@@ -42,10 +42,10 @@
 - **Navigate:** **Extracted data** (`#/evidence`).
 - **Show:**
   1. Filter to **Financial** (`revenue_from_operations`, `restated_profit`, or `ebitda`).
-  2. **Click one record** to open the side inspector (`ProofGraph` evidence pane):
+  2. **Click one record** to open the **evidence panel**:
      - Shows the **verbatim quote** verified word-for-word on that PDF page before acceptance.
      - Click **`Cropped BBox`** and **`Full Page`** to display the exact **cropped bounding box** from the PDF page image (`100%` / `150%` / `200%` zoom or `Fullscreen`).
-- **Talk track:** *"Zero hallucinations pass into the table: if the extracted text is not verbatim on the cited PDF page, ingestion rejects it. One click shows the checker the cropped PDF box or full highlighted page."*
+- **Talk track:** *"No value is accepted without a verbatim quote on the cited page: if the extracted text is not verbatim on the cited PDF page, ingestion rejects it. One click shows the checker the cropped PDF box or full highlighted page."*
 
 ### 4. Policy Checks (`2:25 – 3:10`)
 - **Navigate:** **Policy checks** (`#/policy`).
@@ -80,6 +80,6 @@
 
 1. Switch browser tab directly to the pre-warmed local offline instance at **`http://localhost:8000`** (running `VERIDEAL_LLM_PROVIDER=offline_stub`, zero external network calls).
 2. Run this 30-second sequence:
-   - **0:00–0:10:** On `#/brief`, show the Tonbo/Atomberg scorecard and blocker banner (`Not ready for the investment committee`).
+   - **0:00–0:10:** On `#/overview`, show the Tonbo/Atomberg scorecard and blocker banner (`Not ready for the investment committee`).
    - **0:10–0:20:** Click `#/evidence` -> click any financial record to render the cropped PDF bounding box locally, then jump to `#/policy` to show `PENDING` / `SYNTHETIC` gates.
    - **0:20–0:30:** Switch to `#/outputs` -> show pre-built deliverables in `out/demo/` (already verified on startup), and finish on `#/audit` showing **`Hash chain verified`**.
