@@ -19,6 +19,7 @@ from verideal.recalc import find_soffice  # noqa: E402
 RHP = Path.home() / "Desktop" / "Blind_IPO8_RHP.pdf"
 GOLD = ROOT / "bench" / "gold_set_blind8_v1.json"
 REPORT = ROOT / "bench" / "blind_ipo8_validation.json"
+POSTFIX_REPORT = ROOT / "bench" / "atomberg_postfix_validation.json"
 
 
 def test_blind8_protocol_recorded():
@@ -42,7 +43,7 @@ def test_blind_ipo8_floor_and_safety_invariants(tmp_path):
 
     r = run(str(GOLD), str(RHP), None, str(tmp_path))
     results = [g["result"] for g in r["gold_rows"]]
-    assert r["extraction"]["matched"] >= 18
+    assert r["extraction"]["matched"] >= 20
     assert sum(1 for x in results if x == "WRONG_VALUE") == 0
     assert sum(1 for x in results if x == "WRONG_UNIT") == 0
     assert not [x for x in results if x == "UNVERIFIED_QUOTE"]
@@ -50,3 +51,14 @@ def test_blind_ipo8_floor_and_safety_invariants(tmp_path):
     if find_soffice():
         assert r["numerical"]["workbook_formula_errors"] == 0
         assert r["numerical"]["numerical_accuracy_pct"] == 100.0
+
+
+def test_atomberg_postfix_validation_recorded():
+    assert POSTFIX_REPORT.exists()
+    rep = json.loads(POSTFIX_REPORT.read_text(encoding="utf-8"))
+    assert rep["extraction"]["matched"] == 20
+    assert rep["wrong_values_accepted"] == 0
+    assert rep["numerical"]["workbook_formula_errors"] == 0
+    assert rep["numerical"]["numerical_accuracy_pct"] == 100.0
+    assert rep["conclusion_blocked"] is True
+    assert rep["historical_blind_reference"]["blind_matched"] == 18

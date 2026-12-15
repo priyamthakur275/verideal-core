@@ -26,11 +26,24 @@ STUB_TAG = {("three", "june"): "Q1", ("three", "september"): "Q2", ("three", "de
             ("six", "september"): "H1", ("nine", "december"): "9M"}
 DEFAULT_TAG = {"june": "Q1", "september": "H1", "december": "9M"}
 
-NUM = r"\(?-?\d[\d,]*(?:\.\d+)?\)?%?(?:(?:\^?\(\s*(?:\d{1,2}|[a-z])\s*\))|[#*^@†‡])*"
+_CUR = r"(?:₹|Rs\.?|INR)"
+_DASH = r"[-–—−]"
+_BRACK_NUM = (
+    r"(?:"
+    + _CUR + r"\s*\(\s*\d[\d,]*(?:\.\d+)?\s*%?\s*\)\s*%?"
+    + r"|\(\s*" + _CUR + r"\s*\d[\d,]*(?:\.\d+)?\s*%?\s*\)\s*%?"
+    + r"|\(\s*\d[\d,]*(?:\.\d+)?\s*%\s*\)\s*%?"
+    + r"|\(\s*\d[\d,]*(?:\.\d+)?\s*\)\s*%"
+    + r"|\(\s*(?:\d[\d,]*\.\d+|\d{1,3}(?:,\d{2,3})+|\d{1,3})\s*\)"
+    + r")"
+)
+_PLAIN_NUM = r"(?:" + _DASH + r"\s*)?(?:" + _CUR + r"\s*)?(?:" + _DASH + r"\s*)?\d[\d,]*(?:\.\d+)?%?"
+_CORE_PAT = r"(?:" + _BRACK_NUM + r"|" + _PLAIN_NUM + r")"
+NUM = _CORE_PAT + r"(?:(?:\^?\(\s*(?:\d{1,2}|[a-z])\s*\))|[#*^@†‡])*"
 CELL = r"(?:" + NUM + r"|-)"
 LABEL_FN = r"(?:\s*(?:\^?\s*\(\s*(?:[1-9]\d?|[a-z*#])\s*\)|[#*^@†‡]))*?"
 _MN = re.compile(r"(?:₹|Rs\.?|INR)\s*(?:in\s*)?millions?|in\s*(?:₹|Rs\.?|INR)\s*millions?", re.I)
-_NUM_CORE = re.compile(r"^\(?-?\d[\d,]*(?:\.\d+)?\)?")
+_NUM_CORE = re.compile(r"^" + _CORE_PAT, re.I)
 
 # label regex, field, domain, unit (None = INR_mn when the page states ₹ million)
 ROWS = [
@@ -51,9 +64,11 @@ ROWS = [
     (r"(?:Return\s+on\s+net\s+worth(?:\s*\(\s*[“\"'‘]?RoNW[”\"'’]?\s*\))?|RoNW)\s*\(\s*(?:in\s*)?%\s*\)",
      "ronw_reported", "valuation", "%"),
     (r"(?:Earnings\s+per\s+(?:equity\s+)?share\s*(?:[-–—:]\s*|\(\s*)diluted\s*\)?|"
-     r"Diluted\s+(?:earnings\s+per\s+(?:equity\s+)?share|EPS))\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)",
+     r"Diluted\s+(?:(?:earnings|profit\s*/\s*\(?loss\)?|loss)\s*(?:/\s*\(?loss\)?)?\s*per\s+(?:equity\s+)?share"
+     r"(?:\s+attributable\s+to\s+(?:the\s+)?owners\s+of\s+(?:the\s+)?(?:Holding\s+Company|Parent(?:\s+Company)?))?"
+     r"|EPS))\s*[\(\[]\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*[\)\]]",
      "eps_diluted", "financial", "INR"),
-    (r"(?:[-–—]\s*)?Diluted\s*\(\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*\)", "eps_diluted", "financial", "INR"),
+    (r"(?:[-–—]\s*)?Diluted\s*[\(\[]\s*(?:in\s*)?(?:₹|Rs\.?|INR)\s*[\)\]]", "eps_diluted", "financial", "INR"),
     (r"(?<!anti-)(?:[-–—]\s*)?Diluted\b", "eps_diluted", "financial", "INR"),
     (r"Net\s+cash\s+(?:flows?\s+)?[a-z/(), -]{0,55}?operating\s+activities(?:\s*[-–—]?\s*\(\s*[AI1]\s*\))?",
      "operating_cash_flow", "risk", None),
@@ -141,8 +156,14 @@ def header_periods(text: str) -> list[str] | None:
 
 
 def _clean(v: str) -> str:
-    m = _NUM_CORE.match(v.strip())
-    return m.group(0) if m else v.strip()
+    s = v.strip()
+    m = _NUM_CORE.match(s)
+    if not m:
+        return s
+    core = m.group(0)
+    if core.endswith("%") and not core.startswith("(") and not re.match(r"^(?:₹|Rs\.?|INR)\s*\(", core, re.I):
+        core = core[:-1].rstrip()
+    return core
 
 
 _STMT_BREAK = re.compile(
@@ -400,13 +421,18 @@ class ICDRStandardExtractor:
                         continue
                     n = len(pers)
                     rm = re.compile(
-                        label + LABEL_FN + r"\s+((?:" + CELL + r"\s+){" + str(n - 1) + r"}" + CELL + r")(?=\s|$)(?!\s+" + CELL + r"(?=\s|$))",
+                        label + LABEL_FN + r"\s+((?:" + CELL + r"\s+){" + str(n - 1) + r"}" + CELL + r")(?=\s|$)"
+                        + r"(?!\s+(?!\(\s*[1-9]\d?\s*\)\s+[A-Za-z])" + CELL + r"(?=\s|$))",
                         re.I,
                     ).match(flat, rm0.start())
                     if not rm:
                         continue
+                    from .extraction import parse_number
+
                     cells = re.findall(CELL, rm.group(1))
                     if len(cells) != n or all(c == "-" for c in cells):
+                        continue
+                    if any(c != "-" and parse_number(_clean(c), allow_table_parens=True) is None for c in cells):
                         continue
                     eff_mn = mn or (ctx_ok and stmt_ctx["mn"])
                     u = unit or ("INR_mn" if eff_mn else "UNKNOWN")

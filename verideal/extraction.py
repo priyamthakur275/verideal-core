@@ -118,19 +118,50 @@ _NOTE_OR_RECLASS_GUARD = re.compile(
 
 def _norm(s: str) -> str:
     t = (s or "").replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
-    t = t.replace("\u2013", "-").replace("\u2014", "-")
+    t = t.replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-")
     return re.sub(r"\s+", " ", t).strip().lower()
 
 
-def parse_number(s: str) -> Decimal | None:
-    t = s.strip().replace(",", "")
-    neg = t.startswith("(") and t.endswith(")")
-    t = t.strip("()")
-    try:
-        v = Decimal(t)
-    except InvalidOperation:
+_CUR_TOKEN = r"(?:₹|Rs\.?|INR)"
+_PARENS_NUM_RE = re.compile(
+    r"^(?P<pre>" + _CUR_TOKEN + r"\s*)?\(\s*(?P<in>" + _CUR_TOKEN + r"\s*)?(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<pct_in>%)?\s*\)\s*(?P<pct_out>%)?$",
+    re.I,
+)
+_SIGNED_NUM_RE = re.compile(
+    r"^(?P<s1>[-+]\s*)?(?P<cur>" + _CUR_TOKEN + r"\s*)?(?P<s2>[-+]\s*)?(?P<num>\d[\d,]*(?:\.\d+)?)\s*(?P<pct>%)?$",
+    re.I,
+)
+
+
+def parse_number(s: str, *, allow_table_parens: bool = False) -> Decimal | None:
+    t = re.sub(r"\s+", " ", (s or "").replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-")).strip()
+    if not t:
         return None
-    return -v if neg else v
+    m = _PARENS_NUM_RE.match(t)
+    if m:
+        has_cur = bool(m.group("pre") or m.group("in"))
+        has_pct = bool(m.group("pct_in") or m.group("pct_out"))
+        raw_num = m.group("num")
+        clean = raw_num.replace(",", "")
+        if not has_cur and not has_pct and "." not in raw_num and "," not in raw_num:
+            iv = int(clean)
+            min_table = 1 if allow_table_parens else 100
+            if iv < min_table or (1900 <= iv <= 2099):
+                return None     # reject footnote markers like (2), list markers like (1), and years like (2026)
+        try:
+            return -Decimal(clean)
+        except InvalidOperation:
+            return None
+    m = _SIGNED_NUM_RE.match(t)
+    if m:
+        if m.group("s1") and m.group("s2"):
+            return None
+        sign = "-" if ((m.group("s1") or m.group("s2") or "").strip() == "-") else ""
+        try:
+            return Decimal(sign + m.group("num").replace(",", ""))
+        except InvalidOperation:
+            return None
+    return None
 
 
 def _period(header: str) -> str | None:
@@ -660,7 +691,7 @@ def verify_candidate(c: Candidate, doc: ParsedDocument) -> tuple[bool, str]:
     if c.unit in TEXT_UNITS:
         if not c.value.strip():
             return False, "text value is empty"
-    elif parse_number(c.value) is None:
+    elif parse_number(c.value, allow_table_parens=c.basis in {"restated_consolidated", "icdr_standard"}) is None:
         return False, "value is not a number"
     return True, "ok"
 
@@ -704,7 +735,11 @@ def to_records(cands: list[Candidate], doc: ParsedDocument, document_id: str, ti
             page_ref = f"p.{c.pdf_page}" + (f" (printed {pg.printed_page})" if pg.printed_page else "")
             if c.section_heading:
                 page_ref += f" — {c.section_heading}"
-            val = c.value.strip() if c.unit in TEXT_UNITS else parse_number(c.value)
+            val = (
+                c.value.strip()
+                if c.unit in TEXT_UNITS
+                else parse_number(c.value, allow_table_parens=c.basis in {"restated_consolidated", "icdr_standard"})
+            )
             bbox = _compute_bbox(pdf_doc, pg, c.evidence, c.value, words_cache)
             records.append(ExtractedFieldRecord(
                 record_id=rid, field_name=c.field_name, domain=c.domain, value=val, unit=c.unit,
