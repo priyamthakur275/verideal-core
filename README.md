@@ -65,7 +65,7 @@ Gold set `AU-TONBO-60-v1`, built from Tonbo Imaging's public filings (554-page R
 | Source traceability | 15% | 100% (167/167 records, 70/70 IC facts) | 100% |
 | Policy compliance | 15% | 10/10 rules, conclusion blocked | 10/10 and blocker |
 | Output completeness | 10% | 9/9 note sections, 9/9 sheets | at least 90% |
-| Productivity | 10% | 99.54% (49.33 s cold, 4.07 s cached, against 180 minutes manual) | at least 60% |
+| Productivity | 10% | Machine runtime measured: 49.33 s cold / 4.07 s cached. Manual baseline of 180 min is an ASSUMPTION; no human timing trial completed yet (see docs/PRODUCTIVITY_TRIAL.md) | at least 60% |
 | Usability and auditability | 10% | 5/5 checks | 5/5 |
 
 Weighted score: 100/100. Coverage is 60/60 across all eight domains.
@@ -111,7 +111,7 @@ docker compose up --build
 
 Running without Docker needs Tesseract with the `eng` and `hin` language packs, and LibreOffice for formula recalculation and PDF export. `python scripts/verify_setup.py` checks both.
 
-Packaged source archives (`FolioProof_Source_Code.zip`) omit the raw SEBI filing PDFs under `data/` to keep the upload compact. Download public RHPs from SEBI's Red Herring Documents list (`https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11`) or test pre-loaded filings on the live demo (`https://folioproof-7ums.onrender.com`).
+Packaged source archives (`FolioProof_Source_Code.zip`) omit the raw SEBI filing PDFs under `data/` to keep the upload compact. Download public RHPs from SEBI's Red Herring Documents list (`https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11`) or test pre-loaded filings on the live demo (`https://folioproof-7ums.onrender.com`). With the filings present all 206 tests pass; without them, 22 tests fail and 18 are skipped because they need the omitted PDFs.
 
 Other commands:
 

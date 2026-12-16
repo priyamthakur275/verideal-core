@@ -657,9 +657,9 @@ def build_7_criteria_summary(
             "target_display": ">= 60% time saved",
             "measured_pct": prd_v,
             "measured_display": (
-                f"{prd_v}% saved ({pr['automated_cold_seconds']}s cold"
-                + (f", {pr['automated_warm_seconds']}s cached" if pr.get("automated_warm_seconds") is not None else "")
-                + f" vs {pr['manual_baseline_minutes']:.0f}m manual)"
+                f"Machine runtime measured: {pr['automated_cold_seconds']} s cold"
+                + (f" / {pr['automated_warm_seconds']} s cached" if pr.get("automated_warm_seconds") is not None else "")
+                + f". Manual baseline of {pr['manual_baseline_minutes']:.0f} min is an ASSUMPTION; no human timing trial completed yet (see docs/PRODUCTIVITY_TRIAL.md)"
             ),
             "status": "MET" if prd_v >= 60.0 else "BELOW",
             "points": 10.0 if prd_v >= 60.0 else round(10.0 * max(0.0, prd_v) / 60.0, 2),

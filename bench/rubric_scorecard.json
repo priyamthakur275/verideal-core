@@ -81,7 +81,7 @@
       "weight_pct": 10.0,
       "target_display": ">= 60% time saved",
       "measured_pct": 99.54,
-      "measured_display": "99.54% saved (49.33s cold, 4.07s cached vs 180m manual)",
+      "measured_display": "Machine runtime measured: 49.33 s cold / 4.07 s cached. Manual baseline of 180 min is an ASSUMPTION; no human timing trial completed yet (see docs/PRODUCTIVITY_TRIAL.md)",
       "status": "MET",
       "points": 10.0
     },
