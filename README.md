@@ -111,10 +111,12 @@ docker compose up --build
 
 Running without Docker needs Tesseract with the `eng` and `hin` language packs, and LibreOffice for formula recalculation and PDF export. `python scripts/verify_setup.py` checks both.
 
+Packaged source archives (`FolioProof_Source_Code.zip`) omit the raw SEBI filing PDFs under `data/` to keep the upload compact. Download public RHPs from SEBI's Red Herring Documents list (`https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11`) or test pre-loaded filings on the live demo (`https://folioproof-7ums.onrender.com`).
+
 Other commands:
 
 ```bash
-python -m pytest -q                       # 198 tests, run offline
+python -m pytest -q                       # 206 tests, run offline
 python scripts/eval_gold_set.py           # recompute the rubric scorecard (--cold for cold timing)
 python scripts/run_productivity_trial.py  # runtimes and per-IPO model cost
 python scripts/eval_second_ipo.py --gold bench/gold_set_blind5_v1.json --rhp <path to RHP>

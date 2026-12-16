@@ -642,7 +642,7 @@ const BENCH = [
 /* ---------- session, auth headers ---------- */
 const DEFAULT_ACTOR = {MAKER:"analyst_a", CHECKER:"checker_b", VIEWER:"viewer_c"};
 const ui = { role:"MAKER", user:"analyst_a", route:"brief", domain:"ALL", q:"", sel:null, diffFilter:"ALL",
-  excFilter:"ALL", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null };
+  excFilter:"ALL", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null, regenerating:false, resetting:false };
 let ST = null, DIFF = null, loadingP = null;
 try { const c = localStorage.getItem("fp.rail"); if (c === "1") document.documentElement.dataset.rail = "c"; } catch(e){}
 
@@ -1958,18 +1958,20 @@ function dealRoomParts(){
         h("p",{style:"margin:3px 0 0;font-size:12.5px;color:var(--muted)"}, lr ? (stale ? `Files are from v${lr.version}; the package has changed since (now v${ST.version}). Regenerate to export the current version.` : `Generated at the current version v${lr.version}.`)
           : "Nothing generated on this server yet. One click builds all five files from the current package.")),
       regenBtn(true)),
+    ui.regenerating ? h("div",{style:"margin-bottom:12px"}, inlineAlert("warn", "Generating… about 10 seconds", "Building Excel working, IC note DOCX/PDF, exception report and audit CSV.")) : null,
     h("div",{class:"delivs"}, files));
   return {stepper, cardA, cardB, deliver};
 };
 function regenBtn(big){
   const canGen = ui.role!=="VIEWER";
-  return guardWrap(h("button",{class:"btn "+(big?"gold lg":"gold sm"),disabled:!canGen||ui.regenerating,onclick:exportPack},
-    ui.regenerating ? [h("span",{class:"spin sm"}), "Regenerating…"] : [icon("refresh","ic sm"), "Generate all five files"]), canGen ? null : "VIEWER is read-only");
+  return guardWrap(h("button",{class:"btn "+(big?"gold lg":"gold sm"),disabled:!canGen||ui.regenerating||ui.resetting,onclick:exportPack},
+    ui.regenerating ? [h("span",{class:"spin sm"}), "Generating… about 10 seconds"] : [icon("refresh","ic sm"), "Generate all five files"]), canGen ? null : "VIEWER is read-only");
 }
 async function exportPack(){
   if (ui.role === "VIEWER"){ toast(["Viewers are read-only","Switch to Maker or Checker to regenerate the pack."],"guard"); return; }
-  if (ui.regenerating) return;
+  if (ui.regenerating || ui.resetting) return;
   ui.regenerating = true; if (ui.route==="outputs") render(); else go("outputs");
+  await new Promise(r => requestAnimationFrame(()=>requestAnimationFrame(r)));
   try { ui.outputs = await api("/api/regenerate", {}); await load(); toast("IC pack regenerated: 5 deliverables ready","ok"); }
   catch(e){ errToast(e); }
   finally { ui.regenerating = false; render(); }
@@ -2085,17 +2087,26 @@ VIEWS.sources = () => {
 VIEWS.outputs = () => {
   const p = dealRoomParts();
   const resetBtn = ui.role === "CHECKER"
-    ? h("button",{class:"btn sm",onclick:()=>confirmModal("Reset demo to Tonbo reference?",
-        "This restores the Tonbo Imaging reference filings, pre-drafts all 10 IC note sections, clears earlier overrides or approvals, and records a RESET_DEMO event in the audit chain.",
-        "Reset demo",
-        async()=>{ try {
-          await api("/api/reset", {template:"mainboard", reference:true, predraft:true});
-          ui.outputs = null; IMG.clear();
-          toast("Demo reset to Tonbo reference (IC note pre-drafted)", "ok");
-          await load(); render();
-        } catch(e){ errToast(e); } })}, icon("refresh","ic sm"), "Reset demo")
+    ? h("button",{class:"btn sm",disabled:ui.resetting||ui.regenerating,onclick:()=>{ if (ui.resetting || ui.regenerating) return;
+        confirmModal("Reset demo to Tonbo reference?",
+          "This restores the Tonbo Imaging reference filings, pre-drafts all 10 IC note sections, clears earlier overrides or approvals, and records a RESET_DEMO event in the audit chain.",
+          "Reset demo",
+          async()=>{
+            if (ui.resetting || ui.regenerating) return;
+            ui.resetting = true; render();
+            await new Promise(r => requestAnimationFrame(()=>requestAnimationFrame(r)));
+            try {
+              await api("/api/reset", {template:"mainboard", reference:true, predraft:true});
+              ui.outputs = null; IMG.clear();
+              toast("Demo reset to Tonbo reference (IC note pre-drafted)", "ok");
+              await load();
+            } catch(e){ errToast(e); }
+            finally { ui.resetting = false; render(); }
+          }); }},
+      ui.resetting ? [h("span",{class:"spin sm"}), "Resetting… about 1 minute, please wait"] : [icon("refresh","ic sm"), "Reset demo"])
     : null;
   return h("div",{}, pageHead("Sign-off & export", "The maker prepares the package, a different checker approves it, then the five files are generated from the approved state.", resetBtn),
+    ui.resetting ? h("div",{style:"margin-bottom:14px"}, inlineAlert("warn", "Resetting… about 1 minute, please wait", "Restoring the Tonbo Imaging reference filings, recalculating metrics and pre-drafting all 10 IC note sections.")) : null,
     p.stepper, h("div",{style:"height:14px"}), p.deliver);
 };
 </script>
