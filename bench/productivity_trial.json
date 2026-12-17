@@ -32,6 +32,8 @@
     }
   },
   "productivity": {
+    "baseline_is_assumption": true,
+    "baseline_note": "time_saved_*_pct values use an assumed manual baseline, not a measured human timing trial (see docs/PRODUCTIVITY_TRIAL.md).",
     "manual_baseline_minutes": 180.0,
     "manual_baseline_seconds": 10800.0,
     "manual_baseline_breakdown": [
