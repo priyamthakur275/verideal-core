@@ -121,7 +121,7 @@ label.fl{display:block;font-size:12px;font-weight:500;color:var(--slate);margin:
 .nav a.on .step{background:var(--navy);border-color:var(--navy);color:#fff}
 .nav a .cnt{margin-left:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .nav a .cnt.alert{color:var(--crimson);font-weight:600}
-.nav a .cnt.warn{color:var(--amber);font-weight:600}
+.nav a .cnt.warn{color:var(--amber-ink);font-weight:600}
 .sys{margin:8px;padding:12px;border-top:1px solid var(--line-2);font-size:12px;color:var(--muted);display:grid;gap:5px}
 .sys .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .sys .row b{font-weight:500;color:var(--slate);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
@@ -511,7 +511,7 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
 <div id="app">
   <aside class="rail" aria-label="Primary">
     <div class="rail-top">
-      <a class="brand" href="#/overview" aria-label="FolioProof home">
+      <a class="brand" href="#/overview">
         <span id="emblem-rail"></span>
         <span class="txt"><div class="wm">FolioProof</div><div class="sub">IPO review</div></span>
       </a>
@@ -927,8 +927,8 @@ function renderTop(){
       h("div",{class:"t"}, d ? d.issuer : "Loading…"),
       h("div",{class:"s"}, d ? [d.board, d.rhp ? `RHP ${d.rhp.version_or_date || ""}`.trim() + (d.pages ? `, ${d.pages} pages` : "") : null].filter(Boolean).join(" · ") : "")),
     h("div",{class:"sp"}),
-    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0","aria-label":"Search",onkeydown:e=>{ if (e.key==="Enter") openPalette(); }},
-      icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, pages"), h("span",{class:"kbd"}, /Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K")),
+    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0",onkeydown:e=>{ if (e.key==="Enter") openPalette(); }},
+      icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, pages"), h("span",{class:"kbd","aria-hidden":"true"}, /Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K")),
     h("span",{class:"role-lbl"}, "Role"),
     h("div",{class:"seg",role:"group","aria-label":"Role"}, ["MAKER","CHECKER","VIEWER"].map(r=>h("button",{class:ui.role===r?"on":"",disabled:!demo,title:demo?`Act as ${r.toLowerCase()}`:"Role is set by single sign-on",
       onclick: async ()=>{ if (ui.role===r) return; ui.role = r; ui.user = DEFAULT_ACTOR[r]; await load(); render(); toast(`Acting as ${ui.user} (${r.toLowerCase()})`); }}, r[0] + r.slice(1).toLowerCase()))),
@@ -1195,7 +1195,7 @@ function openIpoAuditModal(b){
         h("dt",{},"Excel reconciliation"), h("dd",{}, b.formulas_reconciled != null ? `${b.formulas_reconciled}/${b.formulas_reconciled} MATCH (${b.numerical_accuracy_pct}%) · ${b.workbook_formula_errors ?? 0} errors in LibreOffice` : "—"),
         h("dt",{},"Governance guard"), h("dd",{}, h("span",{class:"pill "+(b.conclusion_blocked===false?"ok":"bad")}, b.conclusion_blocked===false ? "RELEASED BY CHECKER" : "AUTOMATED CONCLUSION BLOCKED")),
         b.historical_blind_note ? [h("dt",{},"Blind history"), h("dd",{}, b.historical_blind_note)] : null,
-        h("dt",{},"Frozen hashes"), h("dd",{}, hashes.length ? h("div",{class:"row-flex",style:"gap:6px"}, hashes.map(([k,v])=>h("button",{class:"hash","aria-label":`Copy ${k.replace(/_/g," ")} checksum`,title:`${k}: ${v}\nClick to copy`,onclick:e=>copy(String(v),e.currentTarget)}, h("span",{class:"faint"}, k.replace(/_/g," ")+" "), short(String(v),14), icon("copy","ic sm")))) : h("span",{class:"faint"},"Recorded in "+b.src)),
+        h("dt",{},"Frozen hashes"), h("dd",{}, hashes.length ? h("div",{class:"row-flex",style:"gap:6px"}, hashes.map(([k,v])=>h("button",{class:"hash","aria-label":`${k.replace(/_/g," ")} ${short(String(v),14)} — copy checksum`,title:`${k}: ${v}\nClick to copy`,onclick:e=>copy(String(v),e.currentTarget)}, h("span",{class:"faint"}, k.replace(/_/g," ")+" "), short(String(v),14), icon("copy","ic sm")))) : h("span",{class:"faint"},"Recorded in "+b.src)),
         h("dt",{},"Summary"), h("dd",{}, b.note))));
   document.body.appendChild(sc);
   sc.querySelector("button").focus();
@@ -1231,7 +1231,7 @@ VIEWS.evidence = () => {
   const q = h("input",{class:"in",placeholder:"Filter: field, value, period, source…",value:ui.q,"data-role":"evsearch",style:"max-width:320px","aria-label":"Filter records",
     oninput:e=>{ ui.q = e.target.value; fillRows(); }});
   const tbody = h("tbody",{}), counter = h("span",{class:"muted tnum",style:"font-size:12.5px"});
-  const tblwrap = h("div",{class:"tblwrap studio-scroll"});
+  const tblwrap = h("div",{class:"tblwrap studio-scroll",tabindex:"0","aria-label":"Extracted records"});
   function rows(){ const ql = ui.q.toLowerCase();
     return ST.fields.map((f,i)=>[f,i]).sort((x,y)=>x[0].tier-y[0].tier||x[1]-y[1]).map(x=>x[0]).filter(f=>(ui.domain==="ALL"||f.domain===ui.domain) &&
       (hay => ql.replace(/_/g," ").split(/\s+/).filter(Boolean).every(t => hay.includes(t)))([f.field_name,f.value,f.period,periodLabel(f.period),f.source_file,f.page_or_section].join(" ").toLowerCase().replace(/_/g," "))); }
@@ -1898,7 +1898,7 @@ function dealRoomParts(){
       confirmModal(`Switch to the ${l} template?`, [`This starts a new ${l} package (${sub}) and clears the current deal's records, comments and approvals from this session. The audit log of the current package is not carried over.`,
         h("div",{style:"margin-top:8px"}, ref ? "The Tonbo reference filings are reloaded." : "The SME package starts empty: ingest the SME RHP next.")], `Start ${l} package`,
         async()=>{ try { await api("/api/reset",{template:id, reference:ref}); ui.outputs=null; IMG.clear(); toast(`New ${l} package started`,"ok"); await load(); render(); } catch(e){ errToast(e); } }); }},
-      h("div",{style:"font-weight:600"}, l), h("div",{style:"font-size:10.5px;font-weight:550;opacity:.8"}, sub)); }));
+      h("div",{style:"font-weight:600"}, l), h("div",{style:"font-size:10.5px;font-weight:550;color:var(--slate)"}, sub)); }));
   const cardA = h("section",{class:"card up"},
     h("div",{class:"up-h"}, h("div",{}, h("h3",{}, "Add a filing"), h("p",{}, "RHP, DRHP, abridged prospectus or anchor letter, as a PDF. Pick the board first: Mainboard and SME use different templates.")), h("span",{class:"pill line"}, "/api/ingest")),
     h("div",{class:"field"}, h("label",{class:"fl"}, "Deal template"), tplSeg),
@@ -1987,7 +1987,7 @@ VIEWS.audit = () => {
   const rd = ST.readiness;
   const pills = (key, list, cur, set) => h("div",{class:"chips"}, h("button",{class:"chip"+(cur==="ALL"?" on":""),onclick:()=>{ set("ALL"); render(); }}, "All", h("b",{}, String(all.length))),
     list.map(x=>h("button",{class:"chip"+(cur===x?" on":""),onclick:()=>{ set(x); render(); }}, key==="user_or_system_action" ? x.replace(/_/g," ").toLowerCase() : x, h("b",{}, String(count(key,x))))));
-  const hashBadge = (lbl, v) => h("button",{class:"hash","aria-label":`Copy ${lbl||"SHA-256"} hash ${short(v,8)}`,title:`${v}\nClick to copy`,onclick:e=>copy(v,e.currentTarget)}, h("span",{class:"faint"}, lbl), short(v,10)+"…", icon("copy","ic sm"));
+  const hashBadge = (lbl, v) => h("button",{class:"hash","aria-label":`${lbl}${short(v,10)}… — copy SHA-256 hash`,title:`${v}\nClick to copy`,onclick:e=>copy(v,e.currentTarget)}, h("span",{class:"faint"}, lbl), short(v,10)+"…", icon("copy","ic sm"));
   return h("div",{},
     pageHead("Audit log", "Every action, in order. Each entry stores the previous entry's SHA-256 hash, so changing any past row breaks the chain."),
     h("section",{class:"ledger-banner"+(ST.audit_valid?"":" bad")},
@@ -2014,7 +2014,8 @@ VIEWS.audit = () => {
         : [h("tr",{}, h("td",{colspan:5}, h("div",{class:"empty"}, "No events match these filters.")))])))));
 };
 
-function fld(label, input){ return h("div",{class:"field"}, h("label",{class:"fl"}, label), input); }
+let _fid = 0;
+function fld(label, input){ if (!input.id) input.id = "fld-" + (++_fid); return h("div",{class:"field"}, h("label",{class:"fl",for:input.id}, label), input); }
 
 /* ================= COMMAND PALETTE ================= */
 function openPalette(){
@@ -2080,7 +2081,7 @@ VIEWS.sources = () => {
         h("td",{}, h("div",{style:"color:var(--ink);font-weight:500"}, x.file_name), h("div",{class:"faint mono",style:"font-size:11px"}, x.document_id)),
         h("td",{}, x.type, h("div",{class:"faint",style:"font-size:11.5px"}, TIER_NAMES[x.tier]||"")),
         h("td",{}, x.confidentiality==="CONFIDENTIAL" ? h("span",{class:"pill warn"}, icon("lock","ic sm"), "Confidential") : h("span",{class:"pill line"}, "Public")),
-        h("td",{}, /^NOT_COMPUTED/.test(x.checksum||"") ? h("span",{class:"faint",style:"font-size:12px"}, "No file held") : h("button",{class:"hash","aria-label":`Copy SHA-256 checksum for ${x.file_name}`,title:`${x.checksum}\nClick to copy`,onclick:e=>copy(x.checksum,e.currentTarget)}, short(x.checksum,12)+"…", icon("copy","ic sm")))))))));
+        h("td",{}, /^NOT_COMPUTED/.test(x.checksum||"") ? h("span",{class:"faint",style:"font-size:12px"}, "No file held") : h("button",{class:"hash","aria-label":`${short(x.checksum,12)}… — copy SHA-256 checksum for ${x.file_name}`,title:`${x.checksum}\nClick to copy`,onclick:e=>copy(x.checksum,e.currentTarget)}, short(x.checksum,12)+"…", icon("copy","ic sm")))))))));
   return h("div",{}, pageHead("Sources", "The filings and market data this package is built from, and where to add more. Mainboard and SME IPOs use the same pipeline."),
     h("div",{class:"grid g2"}, p.cardA, p.cardB), h("div",{style:"height:14px"}), reg);
 };

@@ -281,7 +281,7 @@ def favicon():
     return Response(status_code=204)
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     s = S()
     store_info = configured_store_info()
@@ -307,7 +307,7 @@ def health():
     }
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def index():
     return (ROOT / "static" / "index.html").read_text()
 
