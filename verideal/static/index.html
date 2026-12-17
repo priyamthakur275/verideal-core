@@ -71,6 +71,7 @@ input.in[disabled],textarea.in[disabled],select.in[disabled]{background:var(--gr
 label.fl{display:block;font-size:12px;font-weight:500;color:var(--slate);margin:0 0 4px}
 .field{margin-bottom:10px}
 .kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;background:#fff;white-space:nowrap}
+.kbd[data-k]::after{content:attr(data-k)}
 
 /* cards & grids */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
@@ -927,8 +928,8 @@ function renderTop(){
       h("div",{class:"t"}, d ? d.issuer : "Loading…"),
       h("div",{class:"s"}, d ? [d.board, d.rhp ? `RHP ${d.rhp.version_or_date || ""}`.trim() + (d.pages ? `, ${d.pages} pages` : "") : null].filter(Boolean).join(" · ") : "")),
     h("div",{class:"sp"}),
-    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0",onkeydown:e=>{ if (e.key==="Enter") openPalette(); }},
-      icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, pages"), h("span",{class:"kbd","aria-hidden":"true"}, /Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K")),
+    h("div",{class:"search",onclick:openPalette,role:"button",tabindex:"0","aria-label":"Search fields, rules, pages",onkeydown:e=>{ if (e.key==="Enter") openPalette(); }},
+      icon("search","ic sm"), h("span",{class:"ph"}, "Search fields, rules, pages"), h("span",{class:"kbd","aria-hidden":"true","data-k":/Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K"})),
     h("span",{class:"role-lbl"}, "Role"),
     h("div",{class:"seg",role:"group","aria-label":"Role"}, ["MAKER","CHECKER","VIEWER"].map(r=>h("button",{class:ui.role===r?"on":"",disabled:!demo,title:demo?`Act as ${r.toLowerCase()}`:"Role is set by single sign-on",
       onclick: async ()=>{ if (ui.role===r) return; ui.role = r; ui.user = DEFAULT_ACTOR[r]; await load(); render(); toast(`Acting as ${ui.user} (${r.toLowerCase()})`); }}, r[0] + r.slice(1).toLowerCase()))),
@@ -1055,7 +1056,7 @@ VIEWS.overview = () => {
 
   const bms = benchList();
   const valid = card("Validation record", `Same extraction code on ${bms.length} SEBI filings. ${blindSummary(bms)}`,
-    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+    h("div",{class:"tblwrap",tabindex:"0","aria-label":"Validation record table",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
       h("thead",{}, h("tr",{}, h("th",{},"Issuer"), h("th",{},"Sector"), h("th",{},"Test"), h("th",{class:"r"},"Result"), h("th",{class:"r"},"Wrong values"), h("th",{class:"r"},"Formula errors"), h("th",{}))),
       h("tbody",{}, bms.map(b=>{ const cm = /(\d+)\/(\d+) matched, (\d+) wrong/.exec(b.historical_blind_note || "");
         return h("tr",{class:"click",onclick:()=>openIpoAuditModal(b)},
@@ -1070,7 +1071,7 @@ VIEWS.overview = () => {
       })))));
 
   const rubric = rs ? card("Verified Rubric Scorecard", `AU's seven evaluation criteria, measured on the Tonbo filings (gold set ${rs.gold_set_id})`,
-    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+    h("div",{class:"tblwrap",tabindex:"0","aria-label":"Verified rubric scorecard table",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
       h("thead",{}, h("tr",{}, h("th",{},"Criterion"), h("th",{class:"r"},"Weight"), h("th",{},"Measured"), h("th",{},"Target"), h("th",{}))),
       h("tbody",{}, rubricRows(rs).map(r=>({...r, disp: String(r.disp).replace(/, ?blocked=True/,", conclusion blocked").replace(/blocked=True/,"conclusion blocked").replace(/(\d)s /g,"$1 s ").replace("9/9 IC + 9/9 sheets","9/9 note sections, 9/9 sheets")})).map(r=>h("tr",{},
         h("td",{style:"color:var(--ink)"}, r.label), h("td",{class:"r tnum"}, r.w+"%"), h("td",{}, r.disp), h("td",{class:"faint"}, r.target),
@@ -1361,7 +1362,7 @@ VIEWS.diff = () => {
     h("div",{class:"row-flex",style:"justify-content:space-between;margin-bottom:14px"},
       h("div",{class:"chips"}, filters.map(([id,l,n])=>h("button",{class:"chip"+(ui.diffFilter===id?" on":""),onclick:()=>{ui.diffFilter=id; render();}}, l, h("b",{}, String(n))))),
       h("span",{class:"faint",style:"font-size:12px"}, `${mat} material · materiality badge is a display heuristic (≥10% material, ≥2% notable), not an AU policy threshold`)),
-    h("section",{class:"card"}, h("div",{class:"tblwrap"}, h("table",{class:"tbl redline"},
+    h("section",{class:"card"}, h("div",{class:"tblwrap",tabindex:"0","aria-label":"Version diff table"}, h("table",{class:"tbl redline"},
       h("thead",{}, h("tr",{}, h("th",{},"Field"), h("th",{},"Period"), h("th",{class:"r"},"DRHP"), h("th",{}), h("th",{class:"r"},"RHP"), h("th",{class:"r"},"Δ change"), h("th",{},"Materiality"), h("th",{class:"r"},""))),
       h("tbody",{}, rows.map(r=>{ const [ml, mc] = materiality(r), target = r.later_record_id || r.earlier_record_id, can = ST.fields.some(f=>f.record_id===target);
         return h("tr",{class:"rl-"+r.status.toLowerCase()},
@@ -1444,7 +1445,7 @@ VIEWS.calc = () => {
     pageHead("Calculations", "Computed in Python on unrounded, cited inputs. If an input is disputed, the metric stays unavailable here and in Excel until a checker picks the source."),
     basis, mults, recon, h("div",{style:"height:16px"}), allocCard,
     h("div",{class:"chips",style:"margin:16px 0 12px"}, filters.map(([id,l,n])=>h("button",{class:"chip"+(ui.calcFilter===id?" on":""),onclick:()=>{ui.calcFilter=id; render();}}, l, h("b",{}, String(n))))),
-    h("section",{class:"card"}, h("div",{class:"tblwrap"}, h("table",{class:"tbl ledger"},
+    h("section",{class:"card"}, h("div",{class:"tblwrap",tabindex:"0","aria-label":"Calculations table"}, h("table",{class:"tbl ledger"},
       h("thead",{}, h("tr",{}, h("th",{},"Metric"), h("th",{},"Formula"), h("th",{},"Cited inputs"), h("th",{class:"r"},"Decimal result"), h("th",{},"Status"))),
       h("tbody",{}, groups.flatMap(g=>[h("tr",{class:"grp"}, h("td",{colspan:5}, g)), ...ms.filter(m=>calcGroup(m)===g).map(m=>{
         const na = m.result==="UNAVAILABLE";
@@ -1545,7 +1546,7 @@ VIEWS.policy = () => {
         h("div",{class:"row-flex",style:"gap:6px;margin-top:8px"}, h("span",{class:"pill warn"}, `${pend} clause refs PENDING`), h("span",{class:"pill syn"}, `${syn} checks on SYNTHETIC inputs`), h("span",{class:"pill line"}, `Policy provenance ${b.policy_provenance||"—"}`))),
       h("div",{class:"tally"}, ["PASS","CONDITIONAL","MANUAL_REVIEW","FAIL"].map(s=>h("div",{}, h("b",{style:`color:${COLOR[s]}`}, String(by(s))), h("span",{}, s.replace("_"," ")))))),
     h("section",{class:"card"},
-      h("div",{class:"tblwrap"},
+      h("div",{class:"tblwrap",tabindex:"0","aria-label":"Policy checks table"},
         h("table",{class:"tbl policy-tbl"},
           h("thead",{}, h("tr",{},
             h("th",{},"Rule"), h("th",{},"AU threshold"), h("th",{},"Input value & citation"),
@@ -2000,7 +2001,7 @@ VIEWS.audit = () => {
     h("section",{class:"card",style:"padding:14px 16px;margin:16px 0"},
       h("div",{class:"micro",style:"margin-bottom:6px"}, "Actor"), pills("actor", actors, ui.auActor, v=>ui.auActor=v),
       h("div",{class:"micro",style:"margin:12px 0 6px"}, "Action"), pills("user_or_system_action", actions, ui.auAction, v=>ui.auAction=v)),
-    h("section",{class:"card"}, h("div",{class:"tblwrap"}, h("table",{class:"tbl ledger-t"},
+    h("section",{class:"card"}, h("div",{class:"tblwrap",tabindex:"0","aria-label":"Audit log table"}, h("table",{class:"tbl ledger-t"},
       h("thead",{}, h("tr",{}, h("th",{},"Ver"), h("th",{},"Timestamp (UTC)"), h("th",{},"Actor"), h("th",{},"Action"), h("th",{},"prev_hash → hash"))),
       h("tbody",{}, rows.length ? rows.map(e=>h("tr",{},
         h("td",{class:"tnum",style:"font-weight:700;color:var(--ink)"}, "v"+e.version),
@@ -2074,7 +2075,7 @@ VIEWS.sources = () => {
   const p = dealRoomParts();
   const docs = ST.documents.slice().sort((a,b)=>a.tier-b.tier);
   const reg = card("Document register", "Where sources disagree, the higher tier is pre-selected and a checker confirms it. SEBI and exchange filings outrank aggregators such as Chittorgarh.",
-    h("div",{class:"tblwrap",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
+    h("div",{class:"tblwrap",tabindex:"0","aria-label":"Document register table",style:"margin:0 -16px -16px;border-top:1px solid var(--line)"}, h("table",{class:"tbl"},
       h("thead",{}, h("tr",{}, h("th",{},"Tier"), h("th",{},"Document"), h("th",{},"Type"), h("th",{},"Access"), h("th",{},"SHA-256"))),
       h("tbody",{}, docs.map(x=>h("tr",{},
         h("td",{}, h("span",{class:"doc-tier",style:`background:${["#14213D","#2B3F6B","#3B4F78","#4B5563","#525D6E","#374151"][x.tier-1]||"#4B5563"}`,title:TIER_NAMES[x.tier]||""}, "T"+x.tier)),
