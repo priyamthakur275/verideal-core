@@ -83,7 +83,7 @@ def build(res: dict, path: str) -> dict:
     # 8-domain coverage summary on README
     all_recs = store.all_effective()
     r0 = len(lines) + 2
-    for j, (hdr, w) in enumerate(zip(["AU Domain", "Label", "Extracted Records", "ProofGraph BBoxes"], [18, 30, 20, 20]), 1):
+    for j, (hdr, w) in enumerate(zip(["AU Domain", "Label", "Extracted Records", "Evidence panel crops"], [18, 30, 20, 22]), 1):
         c = ws.cell(row=r0, column=j, value=hdr)
         c.font, c.fill = HEAD, HEAD_FILL
         ws.column_dimensions[get_column_letter(j)].width = max(ws.column_dimensions[get_column_letter(j)].width or 0, w)
@@ -113,7 +113,7 @@ def build(res: dict, path: str) -> dict:
     ex = wb.create_sheet("Extracted")
     cols = ["Record ID", "Field", "Domain", "Value", "Unit", "Period", "Source file", "Page / section", "Tier",
             "Confidence", "Validation status", "Tag", "Retrieved at", "Note", "Hierarchy use",
-            "Data as of", "ProofGraph BBox"]
+            "Data as of", "Evidence panel crops"]
     _header(ex, cols, [22, 30, 11, 20, 10, 12, 40, 32, 6, 11, 16, 13, 26, 50, 22, 26, 24])
     def _use(r):
         sel, st = store.resolve(r.field_name, r.period)

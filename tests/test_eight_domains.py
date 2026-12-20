@@ -326,7 +326,7 @@ def test_ui_api_ic_note_and_excel_wire_all_eight_domains(tmp_path: Path):
     wb = load_workbook(xlsx_path)
     ex = wb["Extracted"]
     headers = [ex.cell(1, c).value for c in range(1, ex.max_column + 1)]
-    assert "ProofGraph BBox" in headers and "Data as of" in headers
+    assert "Evidence panel crops" in headers and "Data as of" in headers
     excel_domains = {ex.cell(r, 3).value for r in range(2, ex.max_row + 1)}
     assert set(AU_DOMAINS) <= excel_domains
     if find_soffice():
