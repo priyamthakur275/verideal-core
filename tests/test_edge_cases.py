@@ -40,9 +40,12 @@ from verideal.models import (
     ValidationStatus,
 )
 from verideal.persistence import PostgresStateStore, SQLiteStateStore, configured_state_store
-from verideal.pipeline import Session
+from verideal.pipeline import FILINGS, RATING_FILE, REAL_FILINGS, Session
 from verideal.store import FactStore
 from verideal.xlsx_export import build as build_xlsx
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
 H = lambda u, r: {"X-User": u, "X-Role": r}
 SSO = lambda u, r: {"X-Auth-User": u, "X-Auth-Role": r}
@@ -174,6 +177,7 @@ def test_undated_public_snapshot_rejected_422_and_stale_flagged(tmp_path, monkey
 # ---------------------------------------------------------------------------
 # 2. Free-text reviewer comments: persistence, audit chain, .docx, .csv, non-mutation
 # ---------------------------------------------------------------------------
+@_SKIP_TONBO
 def test_reviewer_comments_persist_audit_export_and_never_mutate_originals(tmp_path, monkeypatch):
     db_path = tmp_path / "comments.db"
     monkeypatch.setenv("VERIDEAL_STATE_DB", str(db_path))
@@ -269,6 +273,7 @@ def test_reviewer_comments_persist_audit_export_and_never_mutate_originals(tmp_p
 # ---------------------------------------------------------------------------
 # 3. SSO headers, demo switcher toggle, VIEWER masking, Maker != Checker 403
 # ---------------------------------------------------------------------------
+@pytest.mark.skipif(not RATING_FILE.exists(), reason="licensed rating rationale not present in data/confidential/")
 def test_sso_headers_rbac_viewer_masking_and_self_approval_403(monkeypatch):
     appmod.STATE["session"] = Session()
     client = TestClient(appmod.app)
@@ -467,6 +472,7 @@ def test_negative_pat_zero_denominator_inc42_conflict_and_template_switch(tmp_pa
 # ---------------------------------------------------------------------------
 # 6. /health, Rubric Scorecard card presence/absence, SQLite WAL, Postgres, Docker hygiene
 # ---------------------------------------------------------------------------
+@_SKIP_TONBO
 def test_health_scorecard_sqlite_wal_postgres_and_docker_hygiene(tmp_path, monkeypatch):
     # /health contract
     client = TestClient(appmod.app)

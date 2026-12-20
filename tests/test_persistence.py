@@ -11,7 +11,10 @@ from tests.fixtures.make_fixture import build as build_fixture
 from verideal import app as appmod
 from verideal.models import ExceptionCategory, ValidationStatus
 from verideal.persistence import SQLiteStateStore, configured_db_path
-from verideal.pipeline import Session, apply_demo_review
+from verideal.pipeline import FILINGS, REAL_FILINGS, Session, apply_demo_review
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
 H = lambda u, r: {"X-User": u, "X-Role": r}
 
@@ -31,6 +34,7 @@ def test_default_is_in_memory_without_sqlite(monkeypatch):
     assert appmod.STATE.get("db_path") is None
 
 
+@_SKIP_TONBO
 def test_sqlite_store_roundtrip_preserves_overlays_conflicts_workflow_and_chain(tmp_path):
     db_file = tmp_path / "session.db"
     store = SQLiteStateStore(db_file)
@@ -97,6 +101,7 @@ def test_sqlite_store_roundtrip_preserves_overlays_conflicts_workflow_and_chain(
     assert reloaded.log.verify() is True
 
 
+@_SKIP_TONBO
 def test_app_persists_across_server_restarts_and_detects_db_tampering(tmp_path, monkeypatch):
     db_file = tmp_path / "app_state.db"
     pdf_file = build_fixture(tmp_path / "syn_rhp.pdf")

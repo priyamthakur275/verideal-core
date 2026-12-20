@@ -3,15 +3,20 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 
 from verideal import app as appmod
 from verideal.diff import compute_version_diff
 from verideal.models import Confidentiality, DocumentRecord, ExtractedFieldRecord, SourceTier, ValidationStatus, now_utc
-from verideal.pipeline import Session
+from verideal.pipeline import FILINGS, REAL_FILINGS, Session
 from verideal.store import FactStore
 
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
+
+@_SKIP_TONBO
 def test_tonbo_drhp_to_rhp_diff_detects_ofs_cut_q1_loss_and_unchanged_restated_figures():
     s = Session()
     diff = compute_version_diff(s.store)
@@ -59,6 +64,7 @@ def test_tonbo_drhp_to_rhp_diff_detects_ofs_cut_q1_loss_and_unchanged_restated_f
     assert diff["counts"]["UNCHANGED"] >= 10
 
 
+@_SKIP_TONBO
 def test_version_diff_api_requires_auth_and_returns_structured_rows():
     appmod.reload_state()
     c = TestClient(appmod.app)

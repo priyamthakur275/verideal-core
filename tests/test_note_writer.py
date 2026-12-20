@@ -6,7 +6,9 @@ import pytest
 
 from verideal import llm_narrator as N
 from verideal.note_writer import paragraph, value
-from verideal.pipeline import NARRATIVE_PLACEHOLDER, Session
+from verideal.pipeline import FILINGS, NARRATIVE_PLACEHOLDER, REAL_FILINGS, Session
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
 
 
 @pytest.fixture(scope="module")
@@ -27,6 +29,7 @@ def test_every_section_passes_the_guard(session):
     assert drafted == 8
 
 
+@pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 def test_prose_cites_pages_and_draws_no_conclusion(session):
     val = paragraph(N.section_context(session, "Valuation"))
     assert "(RHP p." in val and "78.83x" in val

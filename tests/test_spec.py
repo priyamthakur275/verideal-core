@@ -12,9 +12,12 @@ from verideal.audit import AuditLog, Workflow
 from verideal.calc import ratio, run_metrics
 from verideal.exceptions import detect, resolve
 from verideal.models import CheckStatus, ExceptionCategory, ExceptionStatus, SourceTier, ValidationStatus
-from verideal.pipeline import DATA, run
+from verideal.pipeline import DATA, FILINGS, REAL_FILINGS, run
 from verideal.policy import evaluate
 from verideal.store import FactStore, load_reference
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
 T0 = datetime(2026, 12, 6, 4, 30, tzinfo=timezone.utc)
 
@@ -115,6 +118,7 @@ def test_calculations_are_unrounded():
     assert ratio(s, "m", "a", "b", "", "", "x").result == Decimal(1) / Decimal(3)
 
 
+@_SKIP_TONBO
 def test_tonbo_reference_values():
     res = run(demo_review=True)
     m = {x.metric: x.result for x in res["metrics"]}
@@ -154,6 +158,7 @@ def test_all_seven_mandatory_checks_and_three_limits_present():
         assert r in t
 
 
+@_SKIP_TONBO
 def test_policy_outcomes_on_reference_and_synthetic_scenario():
     t0, _ = _tests_by_rule()
     assert t0["R3_PROFITABILITY_3Y"].status == CheckStatus.MANUAL_REVIEW    # FY26 PAT conflict unresolved
@@ -171,6 +176,7 @@ def test_policy_outcomes_on_reference_and_synthetic_scenario():
     assert res["conclusion"]["blocked"]
 
 
+@_SKIP_TONBO
 def test_reviewer_verification_turns_profitability_to_pass_without_mutating_source():
     t, res = _tests_by_rule(reviewer_verifies=True, demo_review=True)
     assert t["R3_PROFITABILITY_3Y"].status == CheckStatus.PASS
@@ -213,6 +219,7 @@ def test_conclusion_blocked_when_policy_version_uncertain_even_if_all_pass():
     assert c["blocked"] and any("uncertain" in r for r in c["reasons"])
 
 
+@_SKIP_TONBO
 def test_conflict_blocks_metric_until_reviewer_selects():
     res = run()
     m = {x.metric: x for x in res["metrics"]}

@@ -30,12 +30,14 @@ from verideal.models import (
     now_utc,
 )
 from verideal.parsing import ParsedDocument, ParsedPage
-from verideal.pipeline import Session, run
+from verideal.pipeline import FILINGS, REAL_FILINGS, Session, run
 from verideal.recalc import find_soffice, recalc_copy
 from verideal.store import FactStore
 from verideal.xlsx_export import build
 
 ROOT = Path(__file__).resolve().parent.parent
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 H = lambda u, r: {"X-User": u, "X-Role": r}
 
 
@@ -106,6 +108,7 @@ def _dummy_res(store: FactStore, metrics: list) -> dict:
     }
 
 
+@_SKIP_TONBO
 def test_slash_id_verify_and_correct_routes_and_favicon(_fresh_app_state):
     client = TestClient(appmod.app)
     fav = client.get("/favicon.ico")
@@ -233,6 +236,7 @@ def test_upper_price_band_normalization_and_lower_band_flag(tmp_path):
         assert [ca_v.cell(r, 9).value for r in range(2, ca_v.max_row + 1)] == ["MATCH"] * len(ms)
 
 
+@_SKIP_TONBO
 def test_tonbo_valuation_multiples_and_excel_reconciliation(tmp_path):
     res = run(demo_review=True)
     vb = res["valuation_basis"]
@@ -310,6 +314,7 @@ def test_missing_debt_or_cash_guard_never_assumes_zero(tmp_path):
         assert [ca_v.cell(r, 9).value for r in range(2, ca_v.max_row + 1)] == ["MATCH"] * len(m1)
 
 
+@_SKIP_TONBO
 def test_api_state_exposes_valuation_basis_and_ipo_benchmarks(_fresh_app_state):
     client = TestClient(appmod.app)
     st = client.get("/api/state", headers=H("analyst_a", "MAKER")).json()

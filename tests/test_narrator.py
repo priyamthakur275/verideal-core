@@ -3,7 +3,10 @@ rejected, retried once with feedback, then blocked; unreachable endpoints fall b
 import pytest
 
 from verideal import llm_narrator as N
-from verideal.pipeline import Session, apply_demo_review
+from verideal.pipeline import FILINGS, REAL_FILINGS, Session, apply_demo_review
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
 
 @pytest.fixture(scope="module")
@@ -29,6 +32,7 @@ GROUNDED = ("Revenue from operations fell 22.69% to ₹362.65 crore in FY26 (Ton
             "while restated profit was ₹508.80 million.")
 
 
+@_SKIP_TONBO
 def test_a_grounded_narrative_passes(session):
     ctx = N.section_context(session, "Financial analysis")
     assert N.validate(GROUNDED, ctx) == []
@@ -49,6 +53,7 @@ def test_b_hallucinated_number_is_rejected_retried_then_blocked(session):
     assert session.log.verify()
 
 
+@_SKIP_TONBO
 def test_b2_retry_with_feedback_can_recover(session):
     ctx = N.section_context(session, "Financial analysis")
     client = Scripted("Profit was ₹612.00 million.", GROUNDED)

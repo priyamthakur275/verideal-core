@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,7 +14,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import eval_gold_set as E  # noqa: E402
 from verideal import app as appmod  # noqa: E402
 from verideal.models import AU_DOMAINS  # noqa: E402
+from verideal.pipeline import FILINGS, REAL_FILINGS  # noqa: E402
 from verideal.recalc import find_soffice  # noqa: E402
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
 
 
 def H(u: str, r: str) -> dict[str, str]:
@@ -45,6 +49,7 @@ def test_gold_set_au_v1_schema_and_balance():
         assert str(entry["expected_value"]) != ""
 
 
+@pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 def test_eval_gold_set_scores_all_7_criteria(tmp_path):
     card = E.run_eval(str(ROOT / "bench" / "gold_set_au_v1.json"), str(tmp_path), cold=False, draft=True)
     assert card["extraction"]["scored_fields"] == 60

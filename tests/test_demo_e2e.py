@@ -12,7 +12,9 @@ from PIL import Image
 
 from verideal import app as appmod
 from verideal import llm_narrator as N
-from verideal.pipeline import Session
+from verideal.pipeline import FILINGS, REAL_FILINGS, Session
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
 
 H = lambda u, r: {"X-User": u, "X-Role": r}
 
@@ -24,6 +26,7 @@ def _clean_app_state():
     appmod.STATE.update({"session": Session(), "db_path": None})
 
 
+@pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 def test_full_five_minute_demo_runbook_e2e_with_sqlite_restart(tmp_path, monkeypatch):
     db_path = tmp_path / "demo_rehearsal.db"
     monkeypatch.setenv("VERIDEAL_STATE_DB", str(db_path))

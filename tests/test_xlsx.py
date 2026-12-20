@@ -3,12 +3,15 @@ Uses the portable LibreOffice recalculation in verideal/recalc.py; skipped only 
 import pytest
 from openpyxl import load_workbook
 
-from verideal.pipeline import run
+from verideal.pipeline import FILINGS, REAL_FILINGS, run
 from verideal.recalc import find_soffice, recalc_copy
 from verideal.xlsx_export import build
 
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+
 
 @pytest.mark.skipif(not find_soffice(), reason="LibreOffice not installed (see scripts/verify_setup.py)")
+@pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 def test_formulas_recalculate_and_match_engine(tmp_path):
     p = tmp_path / "w.xlsx"
     build(run(), str(p))

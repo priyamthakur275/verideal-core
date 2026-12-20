@@ -4,16 +4,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import eval_gold_set as E  # noqa: E402
 import verify_setup as V  # noqa: E402
+from verideal.pipeline import FILINGS, REAL_FILINGS  # noqa: E402
+
+_TONBO_PRESENT = all((FILINGS / f).exists() for f, *_ in REAL_FILINGS)
+_SKIP_TONBO = pytest.mark.skipif(not _TONBO_PRESENT, reason="omitted Tonbo SEBI filing PDFs not present in data/filings/")
 
 RUBRIC_KEYS = {"extraction_accuracy_pct", "numerical_accuracy_pct", "source_traceability_pct",
                "ic_note_completeness_pct", "end_to_end_runtime_s"}
 
 
+@_SKIP_TONBO
 def test_eval_cli_outputs_valid_rubric_json(tmp_path):
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "eval_gold_set.py"), "--gold",
                         str(ROOT / "data" / "gold_tonbo_starter.json"), "--out", str(tmp_path), "--json"],
@@ -29,6 +36,7 @@ def test_eval_cli_outputs_valid_rubric_json(tmp_path):
         assert v is None or isinstance(v, (int, float))
 
 
+@_SKIP_TONBO
 def test_eval_reports_misses_instead_of_hiding_them(tmp_path):
     gold = json.loads((ROOT / "data" / "gold_tonbo_starter.json").read_text())
     gold["fields"] = gold["fields"][:3] + [
