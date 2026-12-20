@@ -76,10 +76,17 @@
 
 ---
 
-## 30-Second Fallback (If Live Site Is Slow or Network Drops)
+## 30-Second Fallback (If Live Site Is Cold-Starting or Network Drops)
 
-1. Switch browser tab directly to the pre-warmed local offline instance at **`http://localhost:8000`** (running `VERIDEAL_LLM_PROVIDER=offline_stub`, zero external network calls).
-2. Run this 30-second sequence:
-   - **0:00–0:10:** On `#/overview`, show the Tonbo/Atomberg scorecard and blocker banner (`Not ready for the investment committee`).
-   - **0:10–0:20:** Click `#/evidence` -> click any financial record to render the cropped PDF bounding box locally, then jump to `#/policy` to show `PENDING` / `SYNTHETIC` gates.
-   - **0:20–0:30:** Switch to `#/outputs` -> show pre-built deliverables in `out/demo/` (already verified on startup), and finish on `#/audit` showing **`Hash chain verified`**.
+If `https://folioproof-7ums.onrender.com` shows **`Waking up, about 1 minute`** during the live slot or venue Wi-Fi drops, switch immediately to the pre-warmed local offline instance at **`http://localhost:8000`** (zero external network calls):
+
+```bash
+VERIDEAL_LLM_PROVIDER=offline_stub VERIDEAL_PREDRAFT=1 .venv/bin/python -m uvicorn verideal.app:app --port 8000
+```
+
+Run this 30-second sequence:
+- **0:00–0:10:** On `#/overview`, show the Tonbo/Atomberg scorecard and blocker banner (`Not ready for the investment committee`).
+- **0:10–0:20:** Click `#/evidence` -> click any financial record to render the cropped PDF bounding box locally, then jump to `#/policy` to show `PENDING` / `SYNTHETIC` gates.
+- **0:20–0:30:** Switch to `#/outputs` -> show pre-built deliverables in `out/demo/` (already verified on startup), and finish on `#/audit` showing **`Hash chain verified`**.
+
+Backup evidence files on disk in `bench/`: `bench/rubric_scorecard.md`, `bench/blind_ipo5_validation.json`, `bench/blind_ipo7_validation.json`, `bench/blind_ipo8_validation.json`, `bench/blind_ipo9_validation.json`, and `bench/productivity_trial.json`.
