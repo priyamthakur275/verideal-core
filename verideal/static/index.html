@@ -425,10 +425,14 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
 .tip b{color:#fff}
 .skeleton{background:linear-gradient(90deg,#EEF0F3 25%,#F6F7F9 50%,#EEF0F3 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
-.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+.loading{display:grid;place-items:center;min-height:60vh;padding:16px;color:var(--muted)}
+.loading-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:420px;width:100%;padding:24px 22px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(20,33,61,.08);color:var(--slate);font-size:13.5px;line-height:1.45}
+.loading-card b{color:var(--ink);font-size:15px;font-weight:600}
+.loading-card .elapsed{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .spin{width:24px;height:24px;border-radius:50%;border:2px solid #E2E5EA;border-top-color:var(--navy);animation:sp .8s linear infinite}
 .spin.sm{width:13px;height:13px;border-width:2px;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .spin{ animation: none; } }
 .viewer-banner{display:flex;align-items:center;gap:10px;padding:9px 14px;margin-bottom:14px;border-radius:8px;background:var(--grey-soft);border:1px solid var(--line);color:var(--slate);font-size:12.5px}
 .viewer-banner b{color:var(--ink);font-weight:600}
 .menu-btn,.nav-scrim{display:none}
@@ -523,7 +527,7 @@ code.fx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--
   </aside>
   <div class="main">
     <header class="top" id="top"></header>
-    <main class="view" id="view"><div class="loading"><div class="spin"></div></div></main>
+    <main class="view" id="view"><div class="loading"><div class="loading-card" role="status" aria-live="polite"><div class="spin"></div><b>Loading review workspace…</b><div>Connecting to the FolioProof service.</div></div></div></main>
   </div>
 </div>
 <div id="toasts" aria-live="polite"></div>
@@ -643,7 +647,7 @@ const BENCH = [
 /* ---------- session, auth headers ---------- */
 const DEFAULT_ACTOR = {MAKER:"analyst_a", CHECKER:"checker_b", VIEWER:"viewer_c"};
 const ui = { role:"MAKER", user:"analyst_a", route:"brief", domain:"ALL", q:"", sel:null, diffFilter:"ALL",
-  excFilter:"ALL", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null, regenerating:false, resetting:false };
+  excFilter:"ALL", excCat:"ALL", calcFilter:"ALL", outputs:null, imgMode:"crop", health:null, regenerating:false, resetting:false, waking:false };
 let ST = null, DIFF = null, loadingP = null;
 try { const c = localStorage.getItem("fp.rail"); if (c === "1") document.documentElement.dataset.rail = "c"; } catch(e){}
 
@@ -663,24 +667,59 @@ async function api(path, form, method){
 async function load(){
   if (loadingP) return loadingP;
   loadingP = (async () => {
+    const t0 = Date.now();
+    let st = null, wakingEl = null, tickId = null, slowId = null;
+    const elapsedText = () => `Elapsed: ${Math.max(1, Math.floor((Date.now() - t0) / 1000))}s`;
+    const updateElapsed = () => {
+      if (wakingEl){
+        const el = wakingEl.querySelector(".elapsed");
+        if (el) el.textContent = elapsedText();
+      }
+      if (!ST && ui.waking){
+        const el = $("#view .loading-card .elapsed");
+        if (el) el.textContent = elapsedText();
+      }
+    };
+    const showWaking = () => {
+      if (!ui.waking){
+        ui.waking = true;
+        if (!ST){
+          render();
+        } else if (!wakingEl){
+          wakingEl = h("div",{class:"waking",role:"status","aria-live":"polite"}, h("div",{class:"spin"}), h("div",{},
+            h("b",{}, "Waking up, about 1 minute"),
+            h("div",{class:"faint"}, "The free hosted server sleeps when idle and is starting up. Please wait without reloading — this page connects automatically."),
+            h("div",{class:"faint elapsed",style:"margin-top:4px;font-variant-numeric:tabular-nums"}, elapsedText())));
+          document.body.appendChild(wakingEl);
+        }
+        tickId = setInterval(updateElapsed, 1000);
+      }
+    };
+    const clearWaking = () => {
+      if (slowId !== null){ clearTimeout(slowId); slowId = null; }
+      if (tickId !== null){ clearInterval(tickId); tickId = null; }
+      if (wakingEl){ wakingEl.remove(); wakingEl = null; }
+      ui.waking = false;
+    };
+    slowId = setTimeout(showWaking, 2500);
     try {
-      const t0 = Date.now(); let st = null, waking = null;
       for (;;){
         try { st = await api("/api/state"); break; }
         catch(e){
           const cold = !e.status || e.status >= 502;            // network error or a host that is still starting
-          if (!cold || Date.now() - t0 > 90000) { if (waking) waking.remove(); throw e; }
-          if (!waking){ waking = h("div",{class:"waking",role:"status"}, h("div",{class:"spin"}), h("div",{},
-            h("b",{}, "Starting the review workspace…"), h("div",{class:"faint"}, "The server was idle and is waking up. This usually takes under a minute.")));
-            document.body.appendChild(waking); }
+          if (!cold || Date.now() - t0 > 105000) throw e;
+          showWaking();
           await new Promise(r => setTimeout(r, 3000));
         }
       }
-      if (waking) waking.remove();
+      clearWaking();
       const df = await api("/api/version-diff").catch(()=>null);
       ST = st; DIFF = df;
       if (st.auth && !st.auth.allow_demo_role_switch){ ui.role = st.auth.role; ui.user = st.auth.user; }
-    } finally { loadingP = null; }
+    } finally {
+      clearWaking();
+      loadingP = null;
+    }
   })();
   return loadingP;
 }
@@ -951,8 +990,19 @@ function render(){
     document.title = (ui.route === "overview" || !item ? "Overview" : item[1]) + " · FolioProof"; }
   renderNav(); renderTop();
   const v = $("#view");
-  if (!ST){ v.replaceChildren(h("div",{}, h("div",{class:"skeleton",style:"height:64px"}), h("div",{class:"skeleton",style:"height:110px;margin-top:14px"}),
-    h("div",{class:"grid g2",style:"margin-top:14px"}, [1,2].map(()=>h("div",{class:"skeleton",style:"height:300px"}))))); return; }
+  if (!ST){
+    if (ui.waking){
+      v.replaceChildren(h("div",{class:"loading"},
+        h("div",{class:"loading-card",role:"status","aria-live":"polite"},
+          h("div",{class:"spin"}),
+          h("b",{}, "Waking up, about 1 minute"),
+          h("div",{}, "The free hosted server sleeps when idle and is starting up. Please wait without reloading — this page connects automatically."),
+          h("div",{class:"elapsed"}, "Elapsed: 1s"))));
+      return;
+    }
+    v.replaceChildren(h("div",{}, h("div",{class:"skeleton",style:"height:64px"}), h("div",{class:"skeleton",style:"height:110px;margin-top:14px"}),
+      h("div",{class:"grid g2",style:"margin-top:14px"}, [1,2].map(()=>h("div",{class:"skeleton",style:"height:300px"}))))); return;
+  }
   const y = scrollY, same = v.dataset.route === ui.route;
   const content = VIEWS[ui.route]();
   v.replaceChildren(...(ui.role === "VIEWER" ? [h("div",{class:"viewer-banner",role:"note"}, icon("lock","ic sm"),
